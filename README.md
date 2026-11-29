@@ -1,5 +1,36 @@
-# 캠퍼스 휠체어 길찾기 (초본)
+# 캠퍼스 휠체어 길찾기 (2차 보완본)
 
-휴대폰 주소: https://hyunji-kor.github.io/wheelchair-nav/
+연세대 국제캠퍼스 휠체어 길찾기. 휴대폰 브라우저로 연다.
 
-원본 코드와 설명: https://github.com/Fa1tumn/Mobility-Aware-Accessibility-Map (web/nav, docs/wheelchair-nav.md), 커밋 b5df421에서 복사.
+**휴대폰 주소: https://hyunji-kor.github.io/wheelchair-nav/**
+
+이 저장소에 길찾기 화면, 데이터, 만드는 스크립트, 출입구 등록 자료를 모두 모았다.
+처음 만든 코드는 팀 저장소 [Fa1tumn/Mobility-Aware-Accessibility-Map](https://github.com/Fa1tumn/Mobility-Aware-Accessibility-Map)
+(`web/nav`, `scripts/build_wheelchair_nav.py`, 커밋 `b5df421`)에 있다.
+
+## 폴더
+
+| 위치 | 내용 |
+|---|---|
+| `index.html`, `nav-data.js`, `nav-config.js` | 휴대폰 화면 (GitHub Pages로 그대로 열림) |
+| `entrances/` | 현장 등록 출입구 46건: 원본(`entrances_raw.json`), 지도용(`entrances.geojson`), 표(`entrances.csv`), 사진 사본(`photos/`) |
+| `data/` | 칸 데이터 입력: 경사 2초 창, 편안함, 재질 관측, 격자 설정, 건물 목록, OSM 길, 높이 기준 건물, 출입구 빈 구간 목록 |
+| `scripts/` | `export_entrances.py`(출입구 내려받기) → `build_slope_cells.py`(경사·오르막 방향) → `build_nav_data.py`(화면 데이터) |
+| `navtools/` | 격자·거리 계산. `gird.py`, `campus_grid.py`는 팀 저장소 코드 사본(작성 Fa1tumn) |
+| `sql/nav_reports.sql` | 막힘 신고 공유 표 (Supabase) |
+| `docs/` | 길찾기 설명, 2차 보완 내용, 내일 할 일 |
+| `tests/` | 데이터 검사 |
+
+## 다시 만들기
+
+```bash
+pip install -r requirements.txt
+python -m scripts.export_entrances --env ~/dev/Mobility-Aware-Accessibility-Map/.env   # 출입구 새로 받기 (비밀 키는 조회에만 씀)
+python -m scripts.build_slope_cells
+python -m scripts.build_nav_data
+python -m pytest tests -q
+python -m http.server 8000      # 브라우저에서 http://localhost:8000/
+git add -A && git commit -m "..." && git push    # 1~2분 뒤 휴대폰 주소에 반영
+```
+
+자세한 설명: [docs/navigation.md](docs/navigation.md) · 이번 변경: [docs/2차-보완본.md](docs/2차-보완본.md) · 할 일: [docs/내일-할-일.md](docs/내일-할-일.md)

@@ -1,0 +1,8623 @@
+{
+ "bias_pct_by_day": {
+  "11/19": -0.02,
+  "11/20": 2.39,
+  "11/25": 5.61,
+  "11/27": 6.25
+ },
+ "sign_by_day": {
+  "11/19": 1,
+  "11/20": -1,
+  "11/25": -1,
+  "11/27": -1
+ },
+ "sign_reason": {
+  "11/19": "기준 건물 비교 1건 중 위쪽이 높게 나오는 부호",
+  "11/20": "기준 건물 비교 3건 중 위쪽이 높게 나오는 부호",
+  "11/25": "기준 건물 비교 1건 중 위쪽이 높게 나오는 부호",
+  "11/27": "기준 건물 비교 3건 중 위쪽이 높게 나오는 부호"
+ },
+ "anchor_check": {
+  "11/19": [
+   {
+    "session": "supabase",
+    "upper": [
+     [
+      "지혜관 B",
+      3.4
+     ]
+    ],
+    "lower": [
+     [
+      "종합관",
+      0.35
+     ],
+     [
+      "진리관 C",
+      0.36
+     ],
+     [
+      "진리관 D",
+      0.26
+     ]
+    ],
+    "upper_minus_lower_m": 3.08
+   }
+  ],
+  "11/20": [
+   {
+    "session": "supabase",
+    "upper": [
+     [
+      "종합관",
+      0.99
+     ],
+     [
+      "진리관 A",
+      -0.58
+     ],
+     [
+      "진리관 C",
+      -1.74
+     ]
+    ],
+    "lower": [
+     [
+      "송도학사 D",
+      2.28
+     ]
+    ],
+    "upper_minus_lower_m": -2.72
+   },
+   {
+    "session": "supabase",
+    "upper": [
+     [
+      "지혜관 B",
+      3.48
+     ]
+    ],
+    "lower": [
+     [
+      "송도학사 D",
+      2.28
+     ]
+    ],
+    "upper_minus_lower_m": 1.2
+   },
+   {
+    "session": "supabase",
+    "upper": [
+     [
+      "지혜관 B",
+      3.48
+     ]
+    ],
+    "lower": [
+     [
+      "종합관",
+      0.99
+     ],
+     [
+      "진리관 A",
+      -0.58
+     ],
+     [
+      "진리관 C",
+      -1.74
+     ]
+    ],
+    "upper_minus_lower_m": 3.92
+   }
+  ],
+  "11/25": [
+   {
+    "session": "campus",
+    "upper": [
+     [
+      "지혜관 B",
+      3.24
+     ]
+    ],
+    "lower": [
+     [
+      "진리관 C",
+      -0.3
+     ],
+     [
+      "진리관 D",
+      0.07
+     ]
+    ],
+    "upper_minus_lower_m": 3.36
+   }
+  ],
+  "11/27": [
+   {
+    "session": "block6",
+    "upper": [
+     [
+      "지혜관 A",
+      -0.02
+     ]
+    ],
+    "lower": [
+     [
+      "송도학사 B",
+      -0.13
+     ]
+    ],
+    "upper_minus_lower_m": 0.11
+   },
+   {
+    "session": "ramp_block4",
+    "upper": [
+     [
+      "지혜관 B",
+      3.23
+     ]
+    ],
+    "lower": [
+     [
+      "진리관 D",
+      0.01
+     ]
+    ],
+    "upper_minus_lower_m": 3.22
+   },
+   {
+    "session": "red_block1",
+    "upper": [
+     [
+      "지혜관 C",
+      0.89
+     ]
+    ],
+    "lower": [
+     [
+      "송도학사 D",
+      0.21
+     ]
+    ],
+    "upper_minus_lower_m": 0.68
+   }
+  ]
+ },
+ "direction_sources": {
+  "지형 가정": 511,
+  "주행": 116
+ },
+ "windows": 4033,
+ "cells": {
+  "853": {
+   "slope_abs_median_pct": 0.33,
+   "slope_abs_p90_pct": 1.22,
+   "slope_n": 3,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 1,
+   "up_east": -0.089,
+   "up_north": -0.996,
+   "dir_src": "지형 가정"
+  },
+  "947": {
+   "slope_abs_median_pct": 0.54,
+   "slope_abs_p90_pct": 0.54,
+   "slope_n": 1,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 1,
+   "up_east": 0.295,
+   "up_north": -0.956,
+   "dir_src": "지형 가정"
+  },
+  "948": {
+   "slope_abs_median_pct": 0.1,
+   "slope_abs_p90_pct": 0.62,
+   "slope_n": 5,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.05,
+   "dir_n": 5,
+   "up_east": 0.399,
+   "up_north": -0.917,
+   "dir_src": "지형 가정"
+  },
+  "949": {
+   "slope_abs_median_pct": 0.56,
+   "slope_abs_p90_pct": 1.11,
+   "slope_n": 5,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.19,
+   "dir_n": 5,
+   "up_east": 0.455,
+   "up_north": -0.891,
+   "dir_src": "지형 가정"
+  },
+  "950": {
+   "slope_abs_median_pct": 0.2,
+   "slope_abs_p90_pct": 0.31,
+   "slope_n": 6,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.96,
+   "dir_n": 6,
+   "up_east": 0.454,
+   "up_north": -0.891,
+   "dir_src": "지형 가정"
+  },
+  "951": {
+   "slope_abs_median_pct": 0.17,
+   "slope_abs_p90_pct": 0.2,
+   "slope_n": 5,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.34,
+   "dir_n": 5,
+   "up_east": 0.371,
+   "up_north": -0.928,
+   "dir_src": "지형 가정"
+  },
+  "952": {
+   "slope_abs_median_pct": 0.7,
+   "slope_abs_p90_pct": 0.72,
+   "slope_n": 2,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.06,
+   "dir_n": 2,
+   "up_east": 0.11,
+   "up_north": -0.994,
+   "dir_src": "지형 가정"
+  },
+  "1004": {
+   "slope_abs_median_pct": 1.11,
+   "slope_abs_p90_pct": 1.11,
+   "slope_n": 1,
+   "slope_days": [
+    "11/20"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 1,
+   "up_east": -0.929,
+   "up_north": -0.371,
+   "dir_src": "지형 가정"
+  },
+  "1038": {
+   "slope_abs_median_pct": 0.39,
+   "slope_abs_p90_pct": 0.39,
+   "slope_n": 1,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 1,
+   "up_east": -0.079,
+   "up_north": -0.997,
+   "dir_src": "지형 가정"
+  },
+  "1039": {
+   "slope_abs_median_pct": 0.58,
+   "slope_abs_p90_pct": 0.68,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 4,
+   "up_east": 0.018,
+   "up_north": -1.0,
+   "dir_src": "지형 가정"
+  },
+  "1040": {
+   "slope_abs_median_pct": 1.2,
+   "slope_abs_p90_pct": 2.8,
+   "slope_n": 8,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.88,
+   "dir_n": 7,
+   "up_east": 0.809,
+   "up_north": 0.587,
+   "dir_src": "주행"
+  },
+  "1041": {
+   "slope_abs_median_pct": 0.74,
+   "slope_abs_p90_pct": 1.22,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 4,
+   "up_east": 0.005,
+   "up_north": -1.0,
+   "dir_src": "지형 가정"
+  },
+  "1042": {
+   "slope_abs_median_pct": 1.07,
+   "slope_abs_p90_pct": 1.39,
+   "slope_n": 5,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.86,
+   "dir_n": 5,
+   "up_east": 0.913,
+   "up_north": -0.408,
+   "dir_src": "주행"
+  },
+  "1043": {
+   "slope_abs_median_pct": 0.82,
+   "slope_abs_p90_pct": 1.47,
+   "slope_n": 6,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.33,
+   "dir_n": 6,
+   "up_east": 0.052,
+   "up_north": -0.999,
+   "dir_src": "지형 가정"
+  },
+  "1044": {
+   "slope_abs_median_pct": 0.55,
+   "slope_abs_p90_pct": 0.73,
+   "slope_n": 6,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.98,
+   "dir_n": 6,
+   "up_east": 0.163,
+   "up_north": -0.987,
+   "dir_src": "지형 가정"
+  },
+  "1045": {
+   "slope_abs_median_pct": 0.42,
+   "slope_abs_p90_pct": 0.63,
+   "slope_n": 5,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.83,
+   "dir_n": 5,
+   "up_east": 0.299,
+   "up_north": -0.954,
+   "dir_src": "지형 가정"
+  },
+  "1046": {
+   "slope_abs_median_pct": 0.38,
+   "slope_abs_p90_pct": 0.84,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.57,
+   "dir_n": 4,
+   "up_east": 0.429,
+   "up_north": -0.903,
+   "dir_src": "지형 가정"
+  },
+  "1091": {
+   "slope_abs_median_pct": 0.82,
+   "slope_abs_p90_pct": 0.82,
+   "slope_n": 1,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 1,
+   "up_east": -0.784,
+   "up_north": -0.621,
+   "dir_src": "지형 가정"
+  },
+  "1103": {
+   "slope_abs_median_pct": 5.27,
+   "slope_abs_p90_pct": 5.56,
+   "slope_n": 15,
+   "slope_days": [
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 0.97,
+   "dir_n": 12,
+   "up_east": 0.676,
+   "up_north": 0.737,
+   "dir_src": "주행"
+  },
+  "1104": {
+   "slope_abs_median_pct": 0.67,
+   "slope_abs_p90_pct": 3.66,
+   "slope_n": 4,
+   "slope_days": [
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 0.89,
+   "dir_n": 3,
+   "up_east": 0.361,
+   "up_north": 0.933,
+   "dir_src": "주행"
+  },
+  "1105": {
+   "slope_abs_median_pct": 0.64,
+   "slope_abs_p90_pct": 0.88,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.89,
+   "dir_n": 4,
+   "up_east": -0.92,
+   "up_north": -0.392,
+   "dir_src": "지형 가정"
+  },
+  "1106": {
+   "slope_abs_median_pct": 0.27,
+   "slope_abs_p90_pct": 0.38,
+   "slope_n": 5,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.39,
+   "dir_n": 5,
+   "up_east": -0.925,
+   "up_north": -0.381,
+   "dir_src": "지형 가정"
+  },
+  "1107": {
+   "slope_abs_median_pct": 0.23,
+   "slope_abs_p90_pct": 0.55,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.2,
+   "dir_n": 4,
+   "up_east": -0.929,
+   "up_north": -0.371,
+   "dir_src": "지형 가정"
+  },
+  "1108": {
+   "slope_abs_median_pct": 0.21,
+   "slope_abs_p90_pct": 0.6,
+   "slope_n": 5,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.66,
+   "dir_n": 5,
+   "up_east": -0.931,
+   "up_north": -0.364,
+   "dir_src": "지형 가정"
+  },
+  "1109": {
+   "slope_abs_median_pct": 0.29,
+   "slope_abs_p90_pct": 0.65,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.37,
+   "dir_n": 4,
+   "up_east": -0.933,
+   "up_north": -0.36,
+   "dir_src": "지형 가정"
+  },
+  "1110": {
+   "slope_abs_median_pct": 0.13,
+   "slope_abs_p90_pct": 0.49,
+   "slope_n": 5,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.78,
+   "dir_n": 5,
+   "up_east": -0.933,
+   "up_north": -0.359,
+   "dir_src": "지형 가정"
+  },
+  "1111": {
+   "slope_abs_median_pct": 0.44,
+   "slope_abs_p90_pct": 0.55,
+   "slope_n": 5,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.81,
+   "dir_n": 5,
+   "up_east": -0.932,
+   "up_north": -0.361,
+   "dir_src": "지형 가정"
+  },
+  "1112": {
+   "slope_abs_median_pct": 0.35,
+   "slope_abs_p90_pct": 0.8,
+   "slope_n": 10,
+   "slope_days": [
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 0.48,
+   "dir_n": 10,
+   "up_east": -0.93,
+   "up_north": -0.368,
+   "dir_src": "지형 가정"
+  },
+  "1113": {
+   "slope_abs_median_pct": 0.89,
+   "slope_abs_p90_pct": 1.14,
+   "slope_n": 10,
+   "slope_days": [
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 0.96,
+   "dir_n": 10,
+   "up_east": -0.926,
+   "up_north": -0.377,
+   "dir_src": "지형 가정"
+  },
+  "1114": {
+   "slope_abs_median_pct": 0.28,
+   "slope_abs_p90_pct": 0.68,
+   "slope_n": 5,
+   "slope_days": [
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 5,
+   "up_east": -0.92,
+   "up_north": -0.391,
+   "dir_src": "지형 가정"
+  },
+  "1115": {
+   "slope_abs_median_pct": 0.62,
+   "slope_abs_p90_pct": 0.87,
+   "slope_n": 4,
+   "slope_days": [
+    "11/20"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 4,
+   "up_east": -0.913,
+   "up_north": -0.408,
+   "dir_src": "지형 가정"
+  },
+  "1116": {
+   "slope_abs_median_pct": 0.44,
+   "slope_abs_p90_pct": 0.57,
+   "slope_n": 4,
+   "slope_days": [
+    "11/20"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 4,
+   "up_east": -0.904,
+   "up_north": -0.428,
+   "dir_src": "지형 가정"
+  },
+  "1117": {
+   "slope_abs_median_pct": 0.37,
+   "slope_abs_p90_pct": 0.71,
+   "slope_n": 5,
+   "slope_days": [
+    "11/20"
+   ],
+   "dir_consistency": 0.64,
+   "dir_n": 5,
+   "up_east": -0.893,
+   "up_north": -0.45,
+   "dir_src": "지형 가정"
+  },
+  "1118": {
+   "slope_abs_median_pct": 0.26,
+   "slope_abs_p90_pct": 0.52,
+   "slope_n": 4,
+   "slope_days": [
+    "11/20"
+   ],
+   "dir_consistency": 0.68,
+   "dir_n": 4,
+   "up_east": -0.882,
+   "up_north": -0.472,
+   "dir_src": "지형 가정"
+  },
+  "1119": {
+   "slope_abs_median_pct": 0.37,
+   "slope_abs_p90_pct": 0.58,
+   "slope_n": 5,
+   "slope_days": [
+    "11/20"
+   ],
+   "dir_consistency": 0.73,
+   "dir_n": 5,
+   "up_east": -0.87,
+   "up_north": -0.494,
+   "dir_src": "지형 가정"
+  },
+  "1120": {
+   "slope_abs_median_pct": 0.36,
+   "slope_abs_p90_pct": 0.68,
+   "slope_n": 3,
+   "slope_days": [
+    "11/20"
+   ],
+   "dir_consistency": 0.53,
+   "dir_n": 3,
+   "up_east": -0.858,
+   "up_north": -0.514,
+   "dir_src": "지형 가정"
+  },
+  "1123": {
+   "slope_abs_median_pct": 0.61,
+   "slope_abs_p90_pct": 1.23,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 4,
+   "up_east": -0.816,
+   "up_north": -0.578,
+   "dir_src": "지형 가정"
+  },
+  "1124": {
+   "slope_abs_median_pct": 0.06,
+   "slope_abs_p90_pct": 0.22,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.55,
+   "dir_n": 4,
+   "up_east": -0.793,
+   "up_north": -0.609,
+   "dir_src": "지형 가정"
+  },
+  "1125": {
+   "slope_abs_median_pct": 0.14,
+   "slope_abs_p90_pct": 0.17,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.36,
+   "dir_n": 4,
+   "up_east": -0.76,
+   "up_north": -0.65,
+   "dir_src": "지형 가정"
+  },
+  "1126": {
+   "slope_abs_median_pct": 0.19,
+   "slope_abs_p90_pct": 0.36,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 4,
+   "up_east": -0.715,
+   "up_north": -0.699,
+   "dir_src": "지형 가정"
+  },
+  "1127": {
+   "slope_abs_median_pct": 0.17,
+   "slope_abs_p90_pct": 0.33,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.19,
+   "dir_n": 4,
+   "up_east": -0.664,
+   "up_north": -0.747,
+   "dir_src": "지형 가정"
+  },
+  "1128": {
+   "slope_abs_median_pct": 0.28,
+   "slope_abs_p90_pct": 4.6,
+   "slope_n": 7,
+   "slope_days": [
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 0.53,
+   "dir_n": 7,
+   "up_east": 0.365,
+   "up_north": 0.931,
+   "dir_src": "주행"
+  },
+  "1129": {
+   "slope_abs_median_pct": 0.25,
+   "slope_abs_p90_pct": 0.51,
+   "slope_n": 8,
+   "slope_days": [
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 0.54,
+   "dir_n": 8,
+   "up_east": -0.624,
+   "up_north": -0.781,
+   "dir_src": "지형 가정"
+  },
+  "1130": {
+   "slope_abs_median_pct": 0.13,
+   "slope_abs_p90_pct": 0.25,
+   "slope_n": 8,
+   "slope_days": [
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 0.24,
+   "dir_n": 8,
+   "up_east": -0.672,
+   "up_north": -0.741,
+   "dir_src": "지형 가정"
+  },
+  "1131": {
+   "slope_abs_median_pct": 0.13,
+   "slope_abs_p90_pct": 0.26,
+   "slope_n": 8,
+   "slope_days": [
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 0.2,
+   "dir_n": 8,
+   "up_east": -0.749,
+   "up_north": -0.663,
+   "dir_src": "지형 가정"
+  },
+  "1132": {
+   "slope_abs_median_pct": 0.17,
+   "slope_abs_p90_pct": 0.29,
+   "slope_n": 8,
+   "slope_days": [
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 0.07,
+   "dir_n": 8,
+   "up_east": -0.813,
+   "up_north": -0.582,
+   "dir_src": "지형 가정"
+  },
+  "1133": {
+   "slope_abs_median_pct": 0.22,
+   "slope_abs_p90_pct": 0.78,
+   "slope_n": 7,
+   "slope_days": [
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 0.75,
+   "dir_n": 7,
+   "up_east": -0.835,
+   "up_north": -0.551,
+   "dir_src": "지형 가정"
+  },
+  "1134": {
+   "slope_abs_median_pct": 1.35,
+   "slope_abs_p90_pct": 1.69,
+   "slope_n": 8,
+   "slope_days": [
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 8,
+   "up_east": 0.838,
+   "up_north": -0.545,
+   "dir_src": "주행"
+  },
+  "1135": {
+   "slope_abs_median_pct": 1.49,
+   "slope_abs_p90_pct": 1.71,
+   "slope_n": 8,
+   "slope_days": [
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 8,
+   "up_east": 0.838,
+   "up_north": -0.545,
+   "dir_src": "주행"
+  },
+  "1136": {
+   "slope_abs_median_pct": 1.55,
+   "slope_abs_p90_pct": 1.74,
+   "slope_n": 8,
+   "slope_days": [
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 8,
+   "up_east": 0.831,
+   "up_north": -0.556,
+   "dir_src": "주행"
+  },
+  "1137": {
+   "slope_abs_median_pct": 1.18,
+   "slope_abs_p90_pct": 1.55,
+   "slope_n": 7,
+   "slope_days": [
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 7,
+   "up_east": 0.83,
+   "up_north": -0.558,
+   "dir_src": "주행"
+  },
+  "1138": {
+   "slope_abs_median_pct": 0.15,
+   "slope_abs_p90_pct": 0.57,
+   "slope_n": 4,
+   "slope_days": [
+    "11/20"
+   ],
+   "dir_consistency": 0.66,
+   "dir_n": 4,
+   "up_east": -0.228,
+   "up_north": -0.974,
+   "dir_src": "지형 가정"
+  },
+  "1139": {
+   "slope_abs_median_pct": 5.42,
+   "slope_abs_p90_pct": 6.13,
+   "slope_n": 8,
+   "slope_days": [
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 0.99,
+   "dir_n": 8,
+   "up_east": 0.559,
+   "up_north": 0.829,
+   "dir_src": "주행"
+  },
+  "1202": {
+   "slope_abs_median_pct": 6.05,
+   "slope_abs_p90_pct": 6.56,
+   "slope_n": 8,
+   "slope_days": [
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 8,
+   "up_east": 0.579,
+   "up_north": 0.815,
+   "dir_src": "주행"
+  },
+  "1203": {
+   "slope_abs_median_pct": 6.43,
+   "slope_abs_p90_pct": 6.86,
+   "slope_n": 5,
+   "slope_days": [
+    "11/20"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 5,
+   "up_east": 0.527,
+   "up_north": 0.85,
+   "dir_src": "주행"
+  },
+  "1211": {
+   "slope_abs_median_pct": 1.65,
+   "slope_abs_p90_pct": 2.38,
+   "slope_n": 9,
+   "slope_days": [
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 0.99,
+   "dir_n": 9,
+   "up_east": 0.545,
+   "up_north": 0.838,
+   "dir_src": "주행"
+  },
+  "1213": {
+   "slope_abs_median_pct": 0.68,
+   "slope_abs_p90_pct": 0.93,
+   "slope_n": 3,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 3,
+   "up_east": -0.886,
+   "up_north": -0.463,
+   "dir_src": "지형 가정"
+  },
+  "1214": {
+   "slope_abs_median_pct": 0.46,
+   "slope_abs_p90_pct": 0.68,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.93,
+   "dir_n": 4,
+   "up_east": -0.873,
+   "up_north": -0.487,
+   "dir_src": "지형 가정"
+  },
+  "1215": {
+   "slope_abs_median_pct": 0.54,
+   "slope_abs_p90_pct": 0.73,
+   "slope_n": 5,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 5,
+   "up_east": -0.858,
+   "up_north": -0.514,
+   "dir_src": "지형 가정"
+  },
+  "1216": {
+   "slope_abs_median_pct": 0.23,
+   "slope_abs_p90_pct": 0.65,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.76,
+   "dir_n": 4,
+   "up_east": -0.84,
+   "up_north": -0.543,
+   "dir_src": "지형 가정"
+  },
+  "1217": {
+   "slope_abs_median_pct": 0.44,
+   "slope_abs_p90_pct": 0.74,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 4,
+   "up_east": -0.82,
+   "up_north": -0.572,
+   "dir_src": "지형 가정"
+  },
+  "1218": {
+   "slope_abs_median_pct": 0.61,
+   "slope_abs_p90_pct": 0.98,
+   "slope_n": 5,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 5,
+   "up_east": -0.801,
+   "up_north": -0.599,
+   "dir_src": "지형 가정"
+  },
+  "1219": {
+   "slope_abs_median_pct": 1.44,
+   "slope_abs_p90_pct": 4.16,
+   "slope_n": 7,
+   "slope_days": [
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 0.28,
+   "dir_n": 5,
+   "up_east": -0.783,
+   "up_north": -0.622,
+   "dir_src": "지형 가정"
+  },
+  "1220": {
+   "slope_abs_median_pct": 4.09,
+   "slope_abs_p90_pct": 4.78,
+   "slope_n": 10,
+   "slope_days": [
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 0.96,
+   "dir_n": 9,
+   "up_east": 0.095,
+   "up_north": 0.995,
+   "dir_src": "주행"
+  },
+  "1222": {
+   "slope_abs_median_pct": 1.21,
+   "slope_abs_p90_pct": 1.21,
+   "slope_n": 1,
+   "slope_days": [
+    "11/27"
+   ],
+   "up_east": -0.752,
+   "up_north": -0.659,
+   "dir_src": "지형 가정"
+  },
+  "1227": {
+   "slope_abs_median_pct": 10.11,
+   "slope_abs_p90_pct": 11.42,
+   "slope_n": 5,
+   "slope_days": [
+    "11/20"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 5,
+   "up_east": 0.47,
+   "up_north": 0.883,
+   "dir_src": "주행"
+  },
+  "1238": {
+   "slope_abs_median_pct": 5.45,
+   "slope_abs_p90_pct": 6.19,
+   "slope_n": 7,
+   "slope_days": [
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 7,
+   "up_east": 0.626,
+   "up_north": 0.78,
+   "dir_src": "주행"
+  },
+  "1301": {
+   "slope_abs_median_pct": 6.07,
+   "slope_abs_p90_pct": 6.64,
+   "slope_n": 8,
+   "slope_days": [
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 8,
+   "up_east": 0.62,
+   "up_north": 0.784,
+   "dir_src": "주행"
+  },
+  "1302": {
+   "slope_abs_median_pct": 6.0,
+   "slope_abs_p90_pct": 8.67,
+   "slope_n": 3,
+   "slope_days": [
+    "11/20"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 3,
+   "up_east": 0.673,
+   "up_north": 0.74,
+   "dir_src": "주행"
+  },
+  "1310": {
+   "slope_abs_median_pct": 1.67,
+   "slope_abs_p90_pct": 3.42,
+   "slope_n": 8,
+   "slope_days": [
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 8,
+   "up_east": 0.606,
+   "up_north": 0.795,
+   "dir_src": "주행"
+  },
+  "1319": {
+   "slope_abs_median_pct": 4.79,
+   "slope_abs_p90_pct": 6.21,
+   "slope_n": 5,
+   "slope_days": [
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 0.98,
+   "dir_n": 5,
+   "up_east": 0.501,
+   "up_north": 0.865,
+   "dir_src": "주행"
+  },
+  "1320": {
+   "slope_abs_median_pct": 5.13,
+   "slope_abs_p90_pct": 6.97,
+   "slope_n": 3,
+   "slope_days": [
+    "11/20"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 3,
+   "up_east": 0.48,
+   "up_north": 0.877,
+   "dir_src": "주행"
+  },
+  "1326": {
+   "slope_abs_median_pct": 7.92,
+   "slope_abs_p90_pct": 10.24,
+   "slope_n": 4,
+   "slope_days": [
+    "11/20"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 4,
+   "up_east": 0.325,
+   "up_north": 0.946,
+   "dir_src": "주행"
+  },
+  "1337": {
+   "slope_abs_median_pct": 5.88,
+   "slope_abs_p90_pct": 6.47,
+   "slope_n": 9,
+   "slope_days": [
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 9,
+   "up_east": 0.668,
+   "up_north": 0.744,
+   "dir_src": "주행"
+  },
+  "1400": {
+   "slope_abs_median_pct": 7.05,
+   "slope_abs_p90_pct": 7.37,
+   "slope_n": 9,
+   "slope_days": [
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 9,
+   "up_east": 0.589,
+   "up_north": 0.808,
+   "dir_src": "주행"
+  },
+  "1401": {
+   "slope_abs_median_pct": 6.32,
+   "slope_abs_p90_pct": 7.33,
+   "slope_n": 4,
+   "slope_days": [
+    "11/20"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 4,
+   "up_east": 0.625,
+   "up_north": 0.78,
+   "dir_src": "주행"
+  },
+  "1409": {
+   "slope_abs_median_pct": 5.7,
+   "slope_abs_p90_pct": 6.21,
+   "slope_n": 9,
+   "slope_days": [
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 9,
+   "up_east": 0.628,
+   "up_north": 0.779,
+   "dir_src": "주행"
+  },
+  "1418": {
+   "slope_abs_median_pct": 4.41,
+   "slope_abs_p90_pct": 4.64,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 4,
+   "up_east": 0.552,
+   "up_north": 0.834,
+   "dir_src": "주행"
+  },
+  "1419": {
+   "slope_abs_median_pct": 4.35,
+   "slope_abs_p90_pct": 4.58,
+   "slope_n": 5,
+   "slope_days": [
+    "11/20"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 5,
+   "up_east": 0.518,
+   "up_north": 0.856,
+   "dir_src": "주행"
+  },
+  "1426": {
+   "slope_abs_median_pct": 2.04,
+   "slope_abs_p90_pct": 5.44,
+   "slope_n": 4,
+   "slope_days": [
+    "11/20"
+   ],
+   "dir_consistency": 0.99,
+   "dir_n": 4,
+   "up_east": 0.293,
+   "up_north": 0.956,
+   "dir_src": "주행"
+  },
+  "1436": {
+   "slope_abs_median_pct": 5.58,
+   "slope_abs_p90_pct": 7.57,
+   "slope_n": 7,
+   "slope_days": [
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 7,
+   "up_east": 0.615,
+   "up_north": 0.789,
+   "dir_src": "주행"
+  },
+  "1499": {
+   "slope_abs_median_pct": 5.05,
+   "slope_abs_p90_pct": 6.03,
+   "slope_n": 9,
+   "slope_days": [
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 0.99,
+   "dir_n": 9,
+   "up_east": 0.531,
+   "up_north": 0.847,
+   "dir_src": "주행"
+  },
+  "1500": {
+   "slope_abs_median_pct": 4.64,
+   "slope_abs_p90_pct": 5.66,
+   "slope_n": 5,
+   "slope_days": [
+    "11/20"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 5,
+   "up_east": 0.608,
+   "up_north": 0.794,
+   "dir_src": "주행"
+  },
+  "1508": {
+   "slope_abs_median_pct": 5.67,
+   "slope_abs_p90_pct": 5.97,
+   "slope_n": 8,
+   "slope_days": [
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 8,
+   "up_east": 0.594,
+   "up_north": 0.804,
+   "dir_src": "주행"
+  },
+  "1517": {
+   "slope_abs_median_pct": 4.79,
+   "slope_abs_p90_pct": 5.35,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 4,
+   "up_east": 0.62,
+   "up_north": 0.784,
+   "dir_src": "주행"
+  },
+  "1518": {
+   "slope_abs_median_pct": 4.71,
+   "slope_abs_p90_pct": 5.31,
+   "slope_n": 4,
+   "slope_days": [
+    "11/20"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 4,
+   "up_east": 0.582,
+   "up_north": 0.813,
+   "dir_src": "주행"
+  },
+  "1525": {
+   "slope_abs_median_pct": 0.38,
+   "slope_abs_p90_pct": 0.62,
+   "slope_n": 4,
+   "slope_days": [
+    "11/20"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 4,
+   "up_east": -0.326,
+   "up_north": -0.945,
+   "dir_src": "지형 가정"
+  },
+  "1535": {
+   "slope_abs_median_pct": 4.49,
+   "slope_abs_p90_pct": 5.32,
+   "slope_n": 10,
+   "slope_days": [
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 10,
+   "up_east": 0.569,
+   "up_north": 0.822,
+   "dir_src": "주행"
+  },
+  "1598": {
+   "slope_abs_median_pct": 0.92,
+   "slope_abs_p90_pct": 1.7,
+   "slope_n": 8,
+   "slope_days": [
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 8,
+   "up_east": 0.507,
+   "up_north": 0.862,
+   "dir_src": "주행"
+  },
+  "1599": {
+   "slope_abs_median_pct": 0.67,
+   "slope_abs_p90_pct": 0.9,
+   "slope_n": 4,
+   "slope_days": [
+    "11/20"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 4,
+   "up_east": -0.783,
+   "up_north": -0.622,
+   "dir_src": "지형 가정"
+  },
+  "1607": {
+   "slope_abs_median_pct": 5.73,
+   "slope_abs_p90_pct": 6.14,
+   "slope_n": 6,
+   "slope_days": [
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 6,
+   "up_east": 0.586,
+   "up_north": 0.81,
+   "dir_src": "주행"
+  },
+  "1608": {
+   "slope_abs_median_pct": 5.95,
+   "slope_abs_p90_pct": 6.27,
+   "slope_n": 3,
+   "slope_days": [
+    "11/20"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 3,
+   "up_east": 0.599,
+   "up_north": 0.8,
+   "dir_src": "주행"
+  },
+  "1616": {
+   "slope_abs_median_pct": 4.79,
+   "slope_abs_p90_pct": 5.36,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 4,
+   "up_east": 0.632,
+   "up_north": 0.775,
+   "dir_src": "주행"
+  },
+  "1617": {
+   "slope_abs_median_pct": 4.6,
+   "slope_abs_p90_pct": 5.43,
+   "slope_n": 5,
+   "slope_days": [
+    "11/20"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 5,
+   "up_east": 0.538,
+   "up_north": 0.843,
+   "dir_src": "주행"
+  },
+  "1624": {
+   "slope_abs_median_pct": 0.55,
+   "slope_abs_p90_pct": 0.66,
+   "slope_n": 3,
+   "slope_days": [
+    "11/20"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 3,
+   "up_east": -0.367,
+   "up_north": -0.93,
+   "dir_src": "지형 가정"
+  },
+  "1634": {
+   "slope_abs_median_pct": 5.4,
+   "slope_abs_p90_pct": 5.62,
+   "slope_n": 7,
+   "slope_days": [
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 7,
+   "up_east": 0.642,
+   "up_north": 0.766,
+   "dir_src": "주행"
+  },
+  "1697": {
+   "slope_abs_median_pct": 0.55,
+   "slope_abs_p90_pct": 0.67,
+   "slope_n": 8,
+   "slope_days": [
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 8,
+   "up_east": -0.738,
+   "up_north": -0.675,
+   "dir_src": "지형 가정"
+  },
+  "1698": {
+   "slope_abs_median_pct": 0.31,
+   "slope_abs_p90_pct": 0.79,
+   "slope_n": 6,
+   "slope_days": [
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 6,
+   "up_east": -0.751,
+   "up_north": -0.66,
+   "dir_src": "지형 가정"
+  },
+  "1706": {
+   "slope_abs_median_pct": 5.94,
+   "slope_abs_p90_pct": 6.54,
+   "slope_n": 5,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 5,
+   "up_east": 0.602,
+   "up_north": 0.798,
+   "dir_src": "주행"
+  },
+  "1707": {
+   "slope_abs_median_pct": 5.99,
+   "slope_abs_p90_pct": 6.21,
+   "slope_n": 4,
+   "slope_days": [
+    "11/20"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 4,
+   "up_east": 0.592,
+   "up_north": 0.806,
+   "dir_src": "주행"
+  },
+  "1715": {
+   "slope_abs_median_pct": 0.69,
+   "slope_abs_p90_pct": 2.72,
+   "slope_n": 5,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 5,
+   "up_east": 0.635,
+   "up_north": 0.772,
+   "dir_src": "주행"
+  },
+  "1716": {
+   "slope_abs_median_pct": 0.66,
+   "slope_abs_p90_pct": 2.12,
+   "slope_n": 4,
+   "slope_days": [
+    "11/20"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 4,
+   "up_east": 0.566,
+   "up_north": 0.824,
+   "dir_src": "주행"
+  },
+  "1722": {
+   "slope_abs_median_pct": 0.77,
+   "slope_abs_p90_pct": 1.0,
+   "slope_n": 4,
+   "slope_days": [
+    "11/20"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 4,
+   "up_east": -0.958,
+   "up_north": -0.286,
+   "dir_src": "지형 가정"
+  },
+  "1733": {
+   "slope_abs_median_pct": 4.27,
+   "slope_abs_p90_pct": 5.49,
+   "slope_n": 8,
+   "slope_days": [
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 7,
+   "up_east": 0.653,
+   "up_north": 0.757,
+   "dir_src": "주행"
+  },
+  "1796": {
+   "slope_abs_median_pct": 0.39,
+   "slope_abs_p90_pct": 0.61,
+   "slope_n": 2,
+   "slope_days": [
+    "11/20"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 2,
+   "up_east": -0.702,
+   "up_north": -0.712,
+   "dir_src": "지형 가정"
+  },
+  "1797": {
+   "slope_abs_median_pct": 0.29,
+   "slope_abs_p90_pct": 2.13,
+   "slope_n": 17,
+   "slope_days": [
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 0.69,
+   "dir_n": 12,
+   "up_east": -0.718,
+   "up_north": -0.696,
+   "dir_src": "지형 가정"
+  },
+  "1805": {
+   "slope_abs_median_pct": 1.33,
+   "slope_abs_p90_pct": 4.45,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 2,
+   "up_east": 0.631,
+   "up_north": 0.776,
+   "dir_src": "주행"
+  },
+  "1806": {
+   "slope_abs_median_pct": 1.68,
+   "slope_abs_p90_pct": 5.09,
+   "slope_n": 4,
+   "slope_days": [
+    "11/20"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 4,
+   "up_east": 0.621,
+   "up_north": 0.784,
+   "dir_src": "주행"
+  },
+  "1814": {
+   "slope_abs_median_pct": 0.08,
+   "slope_abs_p90_pct": 0.43,
+   "slope_n": 5,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.12,
+   "dir_n": 5,
+   "up_east": 0.155,
+   "up_north": -0.988,
+   "dir_src": "지형 가정"
+  },
+  "1815": {
+   "slope_abs_median_pct": 0.19,
+   "slope_abs_p90_pct": 0.27,
+   "slope_n": 5,
+   "slope_days": [
+    "11/20"
+   ],
+   "dir_consistency": 0.24,
+   "dir_n": 5,
+   "up_east": 0.279,
+   "up_north": -0.96,
+   "dir_src": "지형 가정"
+  },
+  "1821": {
+   "slope_abs_median_pct": 0.04,
+   "slope_abs_p90_pct": 0.11,
+   "slope_n": 3,
+   "slope_days": [
+    "11/20"
+   ],
+   "dir_consistency": 0.89,
+   "dir_n": 3,
+   "up_east": -0.999,
+   "up_north": 0.049,
+   "dir_src": "지형 가정"
+  },
+  "1825": {
+   "slope_abs_median_pct": 0.7,
+   "slope_abs_p90_pct": 0.72,
+   "slope_n": 3,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 3,
+   "up_east": 0.937,
+   "up_north": 0.349,
+   "dir_src": "지형 가정"
+  },
+  "1826": {
+   "slope_abs_median_pct": 0.61,
+   "slope_abs_p90_pct": 0.77,
+   "slope_n": 5,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 5,
+   "up_east": 0.587,
+   "up_north": 0.81,
+   "dir_src": "지형 가정"
+  },
+  "1827": {
+   "slope_abs_median_pct": 0.62,
+   "slope_abs_p90_pct": 0.67,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 4,
+   "up_east": 0.035,
+   "up_north": 0.999,
+   "dir_src": "지형 가정"
+  },
+  "1828": {
+   "slope_abs_median_pct": 0.55,
+   "slope_abs_p90_pct": 0.58,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 4,
+   "up_east": -0.468,
+   "up_north": 0.884,
+   "dir_src": "지형 가정"
+  },
+  "1829": {
+   "slope_abs_median_pct": 0.64,
+   "slope_abs_p90_pct": 0.88,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 4,
+   "up_east": -0.833,
+   "up_north": 0.554,
+   "dir_src": "지형 가정"
+  },
+  "1832": {
+   "slope_abs_median_pct": 1.11,
+   "slope_abs_p90_pct": 1.23,
+   "slope_n": 3,
+   "slope_days": [
+    "11/20"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 3,
+   "up_east": -0.682,
+   "up_north": -0.731,
+   "dir_src": "지형 가정"
+  },
+  "1894": {
+   "slope_abs_median_pct": 0.71,
+   "slope_abs_p90_pct": 0.88,
+   "slope_n": 2,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.98,
+   "dir_n": 2,
+   "up_east": -0.645,
+   "up_north": -0.764,
+   "dir_src": "지형 가정"
+  },
+  "1895": {
+   "slope_abs_median_pct": 0.72,
+   "slope_abs_p90_pct": 0.86,
+   "slope_n": 5,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.98,
+   "dir_n": 5,
+   "up_east": -0.665,
+   "up_north": -0.747,
+   "dir_src": "지형 가정"
+  },
+  "1896": {
+   "slope_abs_median_pct": 0.48,
+   "slope_abs_p90_pct": 0.91,
+   "slope_n": 20,
+   "slope_days": [
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 0.95,
+   "dir_n": 18,
+   "up_east": -0.683,
+   "up_north": -0.73,
+   "dir_src": "지형 가정"
+  },
+  "1905": {
+   "slope_abs_median_pct": 0.53,
+   "slope_abs_p90_pct": 0.83,
+   "slope_n": 5,
+   "slope_days": [
+    "11/20"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 5,
+   "up_east": -0.725,
+   "up_north": -0.689,
+   "dir_src": "지형 가정"
+  },
+  "1913": {
+   "slope_abs_median_pct": 0.32,
+   "slope_abs_p90_pct": 0.76,
+   "slope_n": 5,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.85,
+   "dir_n": 5,
+   "up_east": 0.334,
+   "up_north": -0.943,
+   "dir_src": "지형 가정"
+  },
+  "1914": {
+   "slope_abs_median_pct": 0.27,
+   "slope_abs_p90_pct": 0.62,
+   "slope_n": 4,
+   "slope_days": [
+    "11/20"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 4,
+   "up_east": 0.563,
+   "up_north": -0.827,
+   "dir_src": "지형 가정"
+  },
+  "1919": {
+   "slope_abs_median_pct": 0.86,
+   "slope_abs_p90_pct": 1.2,
+   "slope_n": 3,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.99,
+   "dir_n": 3,
+   "up_east": -0.847,
+   "up_north": 0.531,
+   "dir_src": "지형 가정"
+  },
+  "1920": {
+   "slope_abs_median_pct": 0.47,
+   "slope_abs_p90_pct": 0.85,
+   "slope_n": 10,
+   "slope_days": [
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 0.75,
+   "dir_n": 10,
+   "up_east": -0.939,
+   "up_north": 0.345,
+   "dir_src": "지형 가정"
+  },
+  "1921": {
+   "slope_abs_median_pct": 0.39,
+   "slope_abs_p90_pct": 1.22,
+   "slope_n": 9,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.93,
+   "dir_n": 9,
+   "up_east": -0.998,
+   "up_north": 0.067,
+   "dir_src": "지형 가정"
+  },
+  "1922": {
+   "slope_abs_median_pct": 0.52,
+   "slope_abs_p90_pct": 1.68,
+   "slope_n": 8,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.71,
+   "dir_n": 8,
+   "up_east": -0.849,
+   "up_north": -0.528,
+   "dir_src": "지형 가정"
+  },
+  "1923": {
+   "slope_abs_median_pct": 0.58,
+   "slope_abs_p90_pct": 0.77,
+   "slope_n": 8,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.12,
+   "dir_n": 8,
+   "up_east": 0.983,
+   "up_north": -0.184,
+   "dir_src": "지형 가정"
+  },
+  "1924": {
+   "slope_abs_median_pct": 0.77,
+   "slope_abs_p90_pct": 0.91,
+   "slope_n": 6,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 6,
+   "up_east": 0.875,
+   "up_north": 0.484,
+   "dir_src": "지형 가정"
+  },
+  "1925": {
+   "slope_abs_median_pct": 0.4,
+   "slope_abs_p90_pct": 0.52,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 4,
+   "up_east": 0.507,
+   "up_north": 0.862,
+   "dir_src": "지형 가정"
+  },
+  "1926": {
+   "slope_abs_median_pct": 0.52,
+   "slope_abs_p90_pct": 0.67,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.55,
+   "dir_n": 4,
+   "up_east": -0.015,
+   "up_north": 1.0,
+   "dir_src": "지형 가정"
+  },
+  "1927": {
+   "slope_abs_median_pct": 0.5,
+   "slope_abs_p90_pct": 0.57,
+   "slope_n": 5,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.92,
+   "dir_n": 5,
+   "up_east": -0.554,
+   "up_north": 0.833,
+   "dir_src": "지형 가정"
+  },
+  "1928": {
+   "slope_abs_median_pct": 0.51,
+   "slope_abs_p90_pct": 0.74,
+   "slope_n": 5,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.63,
+   "dir_n": 5,
+   "up_east": -0.926,
+   "up_north": 0.377,
+   "dir_src": "지형 가정"
+  },
+  "1929": {
+   "slope_abs_median_pct": 1.0,
+   "slope_abs_p90_pct": 2.08,
+   "slope_n": 7,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.51,
+   "dir_n": 7,
+   "up_east": -0.518,
+   "up_north": -0.855,
+   "dir_src": "주행"
+  },
+  "1931": {
+   "slope_abs_median_pct": 0.47,
+   "slope_abs_p90_pct": 0.85,
+   "slope_n": 4,
+   "slope_days": [
+    "11/20"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 4,
+   "up_east": -0.611,
+   "up_north": -0.791,
+   "dir_src": "지형 가정"
+  },
+  "1932": {
+   "slope_abs_median_pct": 0.6,
+   "slope_abs_p90_pct": 5.23,
+   "slope_n": 5,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.9,
+   "dir_n": 5,
+   "up_east": 0.758,
+   "up_north": 0.652,
+   "dir_src": "주행"
+  },
+  "1933": {
+   "slope_abs_median_pct": 0.19,
+   "slope_abs_p90_pct": 0.27,
+   "slope_n": 5,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.04,
+   "dir_n": 5,
+   "up_east": -0.164,
+   "up_north": -0.986,
+   "dir_src": "지형 가정"
+  },
+  "1934": {
+   "slope_abs_median_pct": 0.51,
+   "slope_abs_p90_pct": 0.75,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 4,
+   "up_east": 0.066,
+   "up_north": -0.998,
+   "dir_src": "지형 가정"
+  },
+  "1935": {
+   "slope_abs_median_pct": 0.54,
+   "slope_abs_p90_pct": 0.73,
+   "slope_n": 5,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 5,
+   "up_east": 0.302,
+   "up_north": -0.953,
+   "dir_src": "지형 가정"
+  },
+  "1936": {
+   "slope_abs_median_pct": 0.29,
+   "slope_abs_p90_pct": 0.65,
+   "slope_n": 5,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.3,
+   "dir_n": 5,
+   "up_east": 0.531,
+   "up_north": -0.847,
+   "dir_src": "지형 가정"
+  },
+  "1937": {
+   "slope_abs_median_pct": 0.4,
+   "slope_abs_p90_pct": 0.95,
+   "slope_n": 5,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 5,
+   "up_east": 0.729,
+   "up_north": -0.684,
+   "dir_src": "지형 가정"
+  },
+  "1938": {
+   "slope_abs_median_pct": 0.04,
+   "slope_abs_p90_pct": 0.29,
+   "slope_n": 5,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 5,
+   "up_east": 0.875,
+   "up_north": -0.484,
+   "dir_src": "지형 가정"
+  },
+  "1939": {
+   "slope_abs_median_pct": 0.86,
+   "slope_abs_p90_pct": 1.54,
+   "slope_n": 6,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.72,
+   "dir_n": 6,
+   "up_east": 0.962,
+   "up_north": -0.273,
+   "dir_src": "지형 가정"
+  },
+  "1993": {
+   "slope_abs_median_pct": 0.29,
+   "slope_abs_p90_pct": 0.81,
+   "slope_n": 5,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 5,
+   "up_east": -0.602,
+   "up_north": -0.798,
+   "dir_src": "지형 가정"
+  },
+  "1995": {
+   "slope_abs_median_pct": 0.17,
+   "slope_abs_p90_pct": 0.45,
+   "slope_n": 19,
+   "slope_days": [
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 0.04,
+   "dir_n": 18,
+   "up_east": -0.646,
+   "up_north": -0.763,
+   "dir_src": "지형 가정"
+  },
+  "2003": {
+   "slope_abs_median_pct": 0.17,
+   "slope_abs_p90_pct": 0.2,
+   "slope_n": 3,
+   "slope_days": [
+    "11/20"
+   ],
+   "dir_consistency": 0.09,
+   "dir_n": 3,
+   "up_east": -0.729,
+   "up_north": -0.685,
+   "dir_src": "지형 가정"
+  },
+  "2004": {
+   "slope_abs_median_pct": 0.39,
+   "slope_abs_p90_pct": 0.39,
+   "slope_n": 1,
+   "slope_days": [
+    "11/20"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 1,
+   "up_east": -0.72,
+   "up_north": -0.694,
+   "dir_src": "지형 가정"
+  },
+  "2012": {
+   "slope_abs_median_pct": 1.83,
+   "slope_abs_p90_pct": 2.37,
+   "slope_n": 3,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 2,
+   "up_east": -0.521,
+   "up_north": -0.854,
+   "dir_src": "주행"
+  },
+  "2013": {
+   "slope_abs_median_pct": 0.04,
+   "slope_abs_p90_pct": 0.31,
+   "slope_n": 5,
+   "slope_days": [
+    "11/20"
+   ],
+   "dir_consistency": 0.77,
+   "dir_n": 5,
+   "up_east": 0.733,
+   "up_north": -0.68,
+   "dir_src": "지형 가정"
+  },
+  "2018": {
+   "slope_abs_median_pct": 0.54,
+   "slope_abs_p90_pct": 0.7,
+   "slope_n": 10,
+   "slope_days": [
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 0.61,
+   "dir_n": 10,
+   "up_east": -0.62,
+   "up_north": 0.785,
+   "dir_src": "지형 가정"
+  },
+  "2020": {
+   "slope_abs_median_pct": 0.32,
+   "slope_abs_p90_pct": 0.49,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.13,
+   "dir_n": 4,
+   "up_east": -0.98,
+   "up_north": 0.197,
+   "dir_src": "지형 가정"
+  },
+  "2030": {
+   "slope_abs_median_pct": 0.33,
+   "slope_abs_p90_pct": 0.93,
+   "slope_n": 5,
+   "slope_days": [
+    "11/20"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 5,
+   "up_east": -0.538,
+   "up_north": -0.843,
+   "dir_src": "지형 가정"
+  },
+  "2031": {
+   "slope_abs_median_pct": 0.72,
+   "slope_abs_p90_pct": 1.24,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 4,
+   "up_east": -0.371,
+   "up_north": -0.929,
+   "dir_src": "지형 가정"
+  },
+  "2038": {
+   "slope_abs_median_pct": 0.04,
+   "slope_abs_p90_pct": 0.04,
+   "slope_n": 2,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.22,
+   "dir_n": 2,
+   "up_east": 0.93,
+   "up_north": -0.367,
+   "dir_src": "지형 가정"
+  },
+  "2039": {
+   "slope_abs_median_pct": 0.28,
+   "slope_abs_p90_pct": 0.29,
+   "slope_n": 3,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.99,
+   "dir_n": 3,
+   "up_east": 0.988,
+   "up_north": -0.154,
+   "dir_src": "지형 가정"
+  },
+  "2092": {
+   "slope_abs_median_pct": 0.51,
+   "slope_abs_p90_pct": 0.51,
+   "slope_n": 1,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 1,
+   "up_east": -0.556,
+   "up_north": -0.831,
+   "dir_src": "지형 가정"
+  },
+  "2093": {
+   "slope_abs_median_pct": 0.31,
+   "slope_abs_p90_pct": 0.42,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.29,
+   "dir_n": 4,
+   "up_east": -0.583,
+   "up_north": -0.813,
+   "dir_src": "지형 가정"
+  },
+  "2094": {
+   "slope_abs_median_pct": 0.55,
+   "slope_abs_p90_pct": 1.88,
+   "slope_n": 20,
+   "slope_days": [
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 0.82,
+   "dir_n": 19,
+   "up_east": -0.607,
+   "up_north": -0.794,
+   "dir_src": "지형 가정"
+  },
+  "2095": {
+   "slope_abs_median_pct": 0.31,
+   "slope_abs_p90_pct": 0.51,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 4,
+   "up_east": -0.631,
+   "up_north": -0.776,
+   "dir_src": "지형 가정"
+  },
+  "2096": {
+   "slope_abs_median_pct": 0.25,
+   "slope_abs_p90_pct": 0.58,
+   "slope_n": 5,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.12,
+   "dir_n": 5,
+   "up_east": -0.652,
+   "up_north": -0.758,
+   "dir_src": "지형 가정"
+  },
+  "2097": {
+   "slope_abs_median_pct": 0.12,
+   "slope_abs_p90_pct": 0.45,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.41,
+   "dir_n": 4,
+   "up_east": -0.671,
+   "up_north": -0.741,
+   "dir_src": "지형 가정"
+  },
+  "2098": {
+   "slope_abs_median_pct": 0.25,
+   "slope_abs_p90_pct": 0.4,
+   "slope_n": 5,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.24,
+   "dir_n": 5,
+   "up_east": -0.688,
+   "up_north": -0.726,
+   "dir_src": "지형 가정"
+  },
+  "2099": {
+   "slope_abs_median_pct": 0.09,
+   "slope_abs_p90_pct": 0.27,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.87,
+   "dir_n": 4,
+   "up_east": -0.701,
+   "up_north": -0.713,
+   "dir_src": "지형 가정"
+  },
+  "2100": {
+   "slope_abs_median_pct": 0.26,
+   "slope_abs_p90_pct": 0.48,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 4,
+   "up_east": -0.712,
+   "up_north": -0.702,
+   "dir_src": "지형 가정"
+  },
+  "2101": {
+   "slope_abs_median_pct": 0.23,
+   "slope_abs_p90_pct": 0.42,
+   "slope_n": 5,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.65,
+   "dir_n": 5,
+   "up_east": -0.719,
+   "up_north": -0.695,
+   "dir_src": "지형 가정"
+  },
+  "2102": {
+   "slope_abs_median_pct": 0.59,
+   "slope_abs_p90_pct": 1.61,
+   "slope_n": 11,
+   "slope_days": [
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 0.43,
+   "dir_n": 11,
+   "up_east": -0.721,
+   "up_north": -0.693,
+   "dir_src": "지형 가정"
+  },
+  "2103": {
+   "slope_abs_median_pct": 0.56,
+   "slope_abs_p90_pct": 1.08,
+   "slope_n": 4,
+   "slope_days": [
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 0.07,
+   "dir_n": 4,
+   "up_east": -0.718,
+   "up_north": -0.696,
+   "dir_src": "지형 가정"
+  },
+  "2112": {
+   "slope_abs_median_pct": 0.65,
+   "slope_abs_p90_pct": 0.83,
+   "slope_n": 4,
+   "slope_days": [
+    "11/20"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 4,
+   "up_east": 0.701,
+   "up_north": -0.713,
+   "dir_src": "지형 가정"
+  },
+  "2117": {
+   "slope_abs_median_pct": 0.37,
+   "slope_abs_p90_pct": 0.73,
+   "slope_n": 10,
+   "slope_days": [
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 0.57,
+   "dir_n": 10,
+   "up_east": -0.551,
+   "up_north": 0.834,
+   "dir_src": "지형 가정"
+  },
+  "2118": {
+   "slope_abs_median_pct": 0.39,
+   "slope_abs_p90_pct": 0.7,
+   "slope_n": 3,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 3,
+   "up_east": -0.867,
+   "up_north": 0.498,
+   "dir_src": "지형 가정"
+  },
+  "2119": {
+   "slope_abs_median_pct": 0.49,
+   "slope_abs_p90_pct": 0.49,
+   "slope_n": 1,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 1,
+   "up_east": -0.995,
+   "up_north": 0.096,
+   "dir_src": "지형 가정"
+  },
+  "2129": {
+   "slope_abs_median_pct": 0.59,
+   "slope_abs_p90_pct": 0.72,
+   "slope_n": 4,
+   "slope_days": [
+    "11/20"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 4,
+   "up_east": -0.486,
+   "up_north": -0.874,
+   "dir_src": "지형 가정"
+  },
+  "2130": {
+   "slope_abs_median_pct": 0.42,
+   "slope_abs_p90_pct": 0.6,
+   "slope_n": 6,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 6,
+   "up_east": -0.367,
+   "up_north": -0.93,
+   "dir_src": "지형 가정"
+  },
+  "2138": {
+   "slope_abs_median_pct": 0.61,
+   "slope_abs_p90_pct": 0.96,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 4,
+   "up_east": 0.96,
+   "up_north": -0.28,
+   "dir_src": "지형 가정"
+  },
+  "2192": {
+   "slope_abs_median_pct": 0.11,
+   "slope_abs_p90_pct": 0.48,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.41,
+   "dir_n": 4,
+   "up_east": -0.537,
+   "up_north": -0.843,
+   "dir_src": "지형 가정"
+  },
+  "2193": {
+   "slope_abs_median_pct": 0.5,
+   "slope_abs_p90_pct": 1.43,
+   "slope_n": 9,
+   "slope_days": [
+    "11/20"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 9,
+   "up_east": -0.566,
+   "up_north": -0.824,
+   "dir_src": "지형 가정"
+  },
+  "2194": {
+   "slope_abs_median_pct": 0.45,
+   "slope_abs_p90_pct": 0.95,
+   "slope_n": 5,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.34,
+   "dir_n": 5,
+   "up_east": -0.593,
+   "up_north": -0.805,
+   "dir_src": "지형 가정"
+  },
+  "2195": {
+   "slope_abs_median_pct": 0.25,
+   "slope_abs_p90_pct": 0.42,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.11,
+   "dir_n": 4,
+   "up_east": -0.619,
+   "up_north": -0.786,
+   "dir_src": "지형 가정"
+  },
+  "2196": {
+   "slope_abs_median_pct": 0.3,
+   "slope_abs_p90_pct": 0.42,
+   "slope_n": 5,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.29,
+   "dir_n": 5,
+   "up_east": -0.642,
+   "up_north": -0.767,
+   "dir_src": "지형 가정"
+  },
+  "2197": {
+   "slope_abs_median_pct": 0.44,
+   "slope_abs_p90_pct": 0.64,
+   "slope_n": 5,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.39,
+   "dir_n": 5,
+   "up_east": -0.663,
+   "up_north": -0.749,
+   "dir_src": "지형 가정"
+  },
+  "2198": {
+   "slope_abs_median_pct": 0.11,
+   "slope_abs_p90_pct": 0.28,
+   "slope_n": 5,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.73,
+   "dir_n": 5,
+   "up_east": -0.681,
+   "up_north": -0.732,
+   "dir_src": "지형 가정"
+  },
+  "2199": {
+   "slope_abs_median_pct": 0.12,
+   "slope_abs_p90_pct": 0.45,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.4,
+   "dir_n": 4,
+   "up_east": -0.696,
+   "up_north": -0.718,
+   "dir_src": "지형 가정"
+  },
+  "2200": {
+   "slope_abs_median_pct": 0.35,
+   "slope_abs_p90_pct": 0.87,
+   "slope_n": 5,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.54,
+   "dir_n": 5,
+   "up_east": -0.708,
+   "up_north": -0.707,
+   "dir_src": "지형 가정"
+  },
+  "2201": {
+   "slope_abs_median_pct": 1.17,
+   "slope_abs_p90_pct": 1.59,
+   "slope_n": 9,
+   "slope_days": [
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 0.31,
+   "dir_n": 9,
+   "up_east": -0.715,
+   "up_north": -0.699,
+   "dir_src": "지형 가정"
+  },
+  "2202": {
+   "slope_abs_median_pct": 0.73,
+   "slope_abs_p90_pct": 1.1,
+   "slope_n": 7,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.38,
+   "dir_n": 7,
+   "up_east": -0.718,
+   "up_north": -0.696,
+   "dir_src": "지형 가정"
+  },
+  "2203": {
+   "slope_abs_median_pct": 0.24,
+   "slope_abs_p90_pct": 0.71,
+   "slope_n": 9,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.53,
+   "dir_n": 9,
+   "up_east": -0.716,
+   "up_north": -0.698,
+   "dir_src": "지형 가정"
+  },
+  "2204": {
+   "slope_abs_median_pct": 0.39,
+   "slope_abs_p90_pct": 0.98,
+   "slope_n": 10,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.57,
+   "dir_n": 10,
+   "up_east": -0.707,
+   "up_north": -0.707,
+   "dir_src": "지형 가정"
+  },
+  "2205": {
+   "slope_abs_median_pct": 0.22,
+   "slope_abs_p90_pct": 0.48,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.15,
+   "dir_n": 4,
+   "up_east": -0.689,
+   "up_north": -0.725,
+   "dir_src": "지형 가정"
+  },
+  "2206": {
+   "slope_abs_median_pct": 0.21,
+   "slope_abs_p90_pct": 0.46,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.76,
+   "dir_n": 4,
+   "up_east": -0.66,
+   "up_north": -0.751,
+   "dir_src": "지형 가정"
+  },
+  "2207": {
+   "slope_abs_median_pct": 0.12,
+   "slope_abs_p90_pct": 0.4,
+   "slope_n": 5,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.76,
+   "dir_n": 5,
+   "up_east": -0.615,
+   "up_north": -0.788,
+   "dir_src": "지형 가정"
+  },
+  "2208": {
+   "slope_abs_median_pct": 0.21,
+   "slope_abs_p90_pct": 0.35,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.38,
+   "dir_n": 4,
+   "up_east": -0.545,
+   "up_north": -0.838,
+   "dir_src": "지형 가정"
+  },
+  "2209": {
+   "slope_abs_median_pct": 0.55,
+   "slope_abs_p90_pct": 0.86,
+   "slope_n": 5,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.66,
+   "dir_n": 5,
+   "up_east": -0.434,
+   "up_north": -0.901,
+   "dir_src": "지형 가정"
+  },
+  "2211": {
+   "slope_abs_median_pct": 0.53,
+   "slope_abs_p90_pct": 0.6,
+   "slope_n": 4,
+   "slope_days": [
+    "11/20"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 4,
+   "up_east": 0.105,
+   "up_north": -0.994,
+   "dir_src": "지형 가정"
+  },
+  "2216": {
+   "slope_abs_median_pct": 0.25,
+   "slope_abs_p90_pct": 1.54,
+   "slope_n": 9,
+   "slope_days": [
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 0.77,
+   "dir_n": 9,
+   "up_east": -0.835,
+   "up_north": 0.55,
+   "dir_src": "지형 가정"
+  },
+  "2217": {
+   "slope_abs_median_pct": 0.56,
+   "slope_abs_p90_pct": 1.02,
+   "slope_n": 8,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.63,
+   "dir_n": 8,
+   "up_east": -0.992,
+   "up_north": 0.126,
+   "dir_src": "지형 가정"
+  },
+  "2228": {
+   "slope_abs_median_pct": 0.57,
+   "slope_abs_p90_pct": 1.21,
+   "slope_n": 4,
+   "slope_days": [
+    "11/20"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 4,
+   "up_east": -0.459,
+   "up_north": -0.888,
+   "dir_src": "지형 가정"
+  },
+  "2229": {
+   "slope_abs_median_pct": 0.68,
+   "slope_abs_p90_pct": 0.82,
+   "slope_n": 5,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.98,
+   "dir_n": 5,
+   "up_east": -0.374,
+   "up_north": -0.927,
+   "dir_src": "지형 가정"
+  },
+  "2237": {
+   "slope_abs_median_pct": 0.38,
+   "slope_abs_p90_pct": 0.52,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 4,
+   "up_east": 0.89,
+   "up_north": -0.455,
+   "dir_src": "지형 가정"
+  },
+  "2291": {
+   "slope_abs_median_pct": 0.89,
+   "slope_abs_p90_pct": 1.03,
+   "slope_n": 5,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.99,
+   "dir_n": 5,
+   "up_east": -0.489,
+   "up_north": -0.872,
+   "dir_src": "지형 가정"
+  },
+  "2292": {
+   "slope_abs_median_pct": 1.03,
+   "slope_abs_p90_pct": 1.23,
+   "slope_n": 8,
+   "slope_days": [
+    "11/20"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 8,
+   "up_east": 0.638,
+   "up_north": 0.77,
+   "dir_src": "주행"
+  },
+  "2296": {
+   "slope_abs_median_pct": 0.43,
+   "slope_abs_p90_pct": 0.88,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.52,
+   "dir_n": 4,
+   "up_east": -0.637,
+   "up_north": -0.771,
+   "dir_src": "지형 가정"
+  },
+  "2297": {
+   "slope_abs_median_pct": 0.14,
+   "slope_abs_p90_pct": 0.5,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.5,
+   "dir_n": 4,
+   "up_east": -0.66,
+   "up_north": -0.751,
+   "dir_src": "지형 가정"
+  },
+  "2298": {
+   "slope_abs_median_pct": 0.22,
+   "slope_abs_p90_pct": 0.53,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.26,
+   "dir_n": 4,
+   "up_east": -0.68,
+   "up_north": -0.733,
+   "dir_src": "지형 가정"
+  },
+  "2299": {
+   "slope_abs_median_pct": 0.37,
+   "slope_abs_p90_pct": 0.37,
+   "slope_n": 1,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 1,
+   "up_east": -0.697,
+   "up_north": -0.717,
+   "dir_src": "지형 가정"
+  },
+  "2300": {
+   "slope_abs_median_pct": 1.02,
+   "slope_abs_p90_pct": 1.06,
+   "slope_n": 3,
+   "slope_days": [
+    "11/20"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 3,
+   "up_east": -0.71,
+   "up_north": -0.704,
+   "dir_src": "지형 가정"
+  },
+  "2302": {
+   "slope_abs_median_pct": 0.38,
+   "slope_abs_p90_pct": 0.5,
+   "slope_n": 3,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.96,
+   "dir_n": 3,
+   "up_east": -0.724,
+   "up_north": -0.69,
+   "dir_src": "지형 가정"
+  },
+  "2303": {
+   "slope_abs_median_pct": 0.98,
+   "slope_abs_p90_pct": 0.98,
+   "slope_n": 1,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 1,
+   "up_east": -0.723,
+   "up_north": -0.691,
+   "dir_src": "지형 가정"
+  },
+  "2304": {
+   "slope_abs_median_pct": 0.84,
+   "slope_abs_p90_pct": 1.45,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.99,
+   "dir_n": 4,
+   "up_east": -0.716,
+   "up_north": -0.698,
+   "dir_src": "지형 가정"
+  },
+  "2308": {
+   "slope_abs_median_pct": 0.31,
+   "slope_abs_p90_pct": 0.84,
+   "slope_n": 5,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.15,
+   "dir_n": 5,
+   "up_east": -0.606,
+   "up_north": -0.796,
+   "dir_src": "지형 가정"
+  },
+  "2309": {
+   "slope_abs_median_pct": 0.4,
+   "slope_abs_p90_pct": 0.46,
+   "slope_n": 5,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.5,
+   "dir_n": 5,
+   "up_east": -0.555,
+   "up_north": -0.832,
+   "dir_src": "지형 가정"
+  },
+  "2310": {
+   "slope_abs_median_pct": 0.77,
+   "slope_abs_p90_pct": 2.15,
+   "slope_n": 19,
+   "slope_days": [
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 0.44,
+   "dir_n": 11,
+   "up_east": -0.508,
+   "up_north": -0.861,
+   "dir_src": "지형 가정"
+  },
+  "2311": {
+   "slope_abs_median_pct": 0.62,
+   "slope_abs_p90_pct": 1.2,
+   "slope_n": 3,
+   "slope_days": [
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 0.97,
+   "dir_n": 3,
+   "up_east": -0.505,
+   "up_north": -0.863,
+   "dir_src": "지형 가정"
+  },
+  "2314": {
+   "slope_abs_median_pct": 2.28,
+   "slope_abs_p90_pct": 2.79,
+   "slope_n": 3,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.96,
+   "dir_n": 3,
+   "up_east": 0.775,
+   "up_north": 0.632,
+   "dir_src": "주행"
+  },
+  "2315": {
+   "slope_abs_median_pct": 0.61,
+   "slope_abs_p90_pct": 1.25,
+   "slope_n": 9,
+   "slope_days": [
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 0.87,
+   "dir_n": 9,
+   "up_east": -0.964,
+   "up_north": -0.267,
+   "dir_src": "지형 가정"
+  },
+  "2316": {
+   "slope_abs_median_pct": 0.74,
+   "slope_abs_p90_pct": 0.94,
+   "slope_n": 5,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.97,
+   "dir_n": 5,
+   "up_east": -0.928,
+   "up_north": -0.373,
+   "dir_src": "지형 가정"
+  },
+  "2327": {
+   "slope_abs_median_pct": 0.84,
+   "slope_abs_p90_pct": 1.13,
+   "slope_n": 10,
+   "slope_days": [
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 0.98,
+   "dir_n": 10,
+   "up_east": -0.449,
+   "up_north": -0.893,
+   "dir_src": "지형 가정"
+  },
+  "2336": {
+   "slope_abs_median_pct": 0.08,
+   "slope_abs_p90_pct": 0.31,
+   "slope_n": 5,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.82,
+   "dir_n": 5,
+   "up_east": 0.745,
+   "up_north": -0.667,
+   "dir_src": "지형 가정"
+  },
+  "2337": {
+   "slope_abs_median_pct": 0.4,
+   "slope_abs_p90_pct": 0.97,
+   "slope_n": 6,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.84,
+   "dir_n": 6,
+   "up_east": 0.889,
+   "up_north": -0.458,
+   "dir_src": "지형 가정"
+  },
+  "2338": {
+   "slope_abs_median_pct": 0.25,
+   "slope_abs_p90_pct": 0.33,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.66,
+   "dir_n": 4,
+   "up_east": 0.972,
+   "up_north": -0.236,
+   "dir_src": "지형 가정"
+  },
+  "2339": {
+   "slope_abs_median_pct": 0.33,
+   "slope_abs_p90_pct": 0.43,
+   "slope_n": 5,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 5,
+   "up_east": 1.0,
+   "up_north": -0.023,
+   "dir_src": "지형 가정"
+  },
+  "2340": {
+   "slope_abs_median_pct": 0.08,
+   "slope_abs_p90_pct": 0.23,
+   "slope_n": 5,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.92,
+   "dir_n": 5,
+   "up_east": 0.986,
+   "up_north": 0.169,
+   "dir_src": "지형 가정"
+  },
+  "2341": {
+   "slope_abs_median_pct": 0.29,
+   "slope_abs_p90_pct": 1.09,
+   "slope_n": 5,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.05,
+   "dir_n": 5,
+   "up_east": 0.941,
+   "up_north": 0.34,
+   "dir_src": "지형 가정"
+  },
+  "2342": {
+   "slope_abs_median_pct": 0.44,
+   "slope_abs_p90_pct": 1.11,
+   "slope_n": 6,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.26,
+   "dir_n": 6,
+   "up_east": 0.872,
+   "up_north": 0.489,
+   "dir_src": "지형 가정"
+  },
+  "2391": {
+   "slope_abs_median_pct": 0.66,
+   "slope_abs_p90_pct": 0.98,
+   "slope_n": 13,
+   "slope_days": [
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 13,
+   "up_east": -0.475,
+   "up_north": -0.88,
+   "dir_src": "지형 가정"
+  },
+  "2394": {
+   "slope_abs_median_pct": 0.82,
+   "slope_abs_p90_pct": 0.97,
+   "slope_n": 3,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 3,
+   "up_east": -0.58,
+   "up_north": -0.815,
+   "dir_src": "지형 가정"
+  },
+  "2395": {
+   "slope_abs_median_pct": 1.72,
+   "slope_abs_p90_pct": 1.72,
+   "slope_n": 2,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.98,
+   "dir_n": 2,
+   "up_east": 0.932,
+   "up_north": 0.362,
+   "dir_src": "주행"
+  },
+  "2398": {
+   "slope_abs_median_pct": 0.52,
+   "slope_abs_p90_pct": 0.83,
+   "slope_n": 6,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.09,
+   "dir_n": 6,
+   "up_east": -0.686,
+   "up_north": -0.727,
+   "dir_src": "지형 가정"
+  },
+  "2399": {
+   "slope_abs_median_pct": 0.81,
+   "slope_abs_p90_pct": 1.62,
+   "slope_n": 11,
+   "slope_days": [
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 0.79,
+   "dir_n": 11,
+   "up_east": -0.705,
+   "up_north": -0.709,
+   "dir_src": "지형 가정"
+  },
+  "2400": {
+   "slope_abs_median_pct": 0.37,
+   "slope_abs_p90_pct": 0.54,
+   "slope_n": 5,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.83,
+   "dir_n": 5,
+   "up_east": -0.72,
+   "up_north": -0.694,
+   "dir_src": "지형 가정"
+  },
+  "2401": {
+   "slope_abs_median_pct": 1.81,
+   "slope_abs_p90_pct": 2.03,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.95,
+   "dir_n": 4,
+   "up_east": 0.347,
+   "up_north": 0.938,
+   "dir_src": "주행"
+  },
+  "2402": {
+   "slope_abs_median_pct": 0.43,
+   "slope_abs_p90_pct": 1.14,
+   "slope_n": 3,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.66,
+   "dir_n": 3,
+   "up_east": -0.737,
+   "up_north": -0.676,
+   "dir_src": "지형 가정"
+  },
+  "2403": {
+   "slope_abs_median_pct": 1.04,
+   "slope_abs_p90_pct": 1.2,
+   "slope_n": 5,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.84,
+   "dir_n": 5,
+   "up_east": -0.739,
+   "up_north": -0.674,
+   "dir_src": "지형 가정"
+  },
+  "2406": {
+   "slope_abs_median_pct": 0.85,
+   "slope_abs_p90_pct": 1.79,
+   "slope_n": 6,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.81,
+   "dir_n": 6,
+   "up_east": -0.71,
+   "up_north": -0.704,
+   "dir_src": "지형 가정"
+  },
+  "2407": {
+   "slope_abs_median_pct": 0.54,
+   "slope_abs_p90_pct": 0.63,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.54,
+   "dir_n": 4,
+   "up_east": -0.69,
+   "up_north": -0.723,
+   "dir_src": "지형 가정"
+  },
+  "2410": {
+   "slope_abs_median_pct": 0.12,
+   "slope_abs_p90_pct": 0.91,
+   "slope_n": 9,
+   "slope_days": [
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 0.65,
+   "dir_n": 9,
+   "up_east": -0.666,
+   "up_north": -0.746,
+   "dir_src": "지형 가정"
+  },
+  "2413": {
+   "slope_abs_median_pct": 0.73,
+   "slope_abs_p90_pct": 0.73,
+   "slope_n": 1,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 1,
+   "up_east": -0.795,
+   "up_north": -0.607,
+   "dir_src": "지형 가정"
+  },
+  "2414": {
+   "slope_abs_median_pct": 0.48,
+   "slope_abs_p90_pct": 1.06,
+   "slope_n": 8,
+   "slope_days": [
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 0.67,
+   "dir_n": 8,
+   "up_east": -0.814,
+   "up_north": -0.581,
+   "dir_src": "지형 가정"
+  },
+  "2415": {
+   "slope_abs_median_pct": 0.38,
+   "slope_abs_p90_pct": 0.5,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 4,
+   "up_east": -0.809,
+   "up_north": -0.587,
+   "dir_src": "지형 가정"
+  },
+  "2426": {
+   "slope_abs_median_pct": 0.39,
+   "slope_abs_p90_pct": 1.04,
+   "slope_n": 9,
+   "slope_days": [
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 0.98,
+   "dir_n": 9,
+   "up_east": -0.447,
+   "up_north": -0.894,
+   "dir_src": "지형 가정"
+  },
+  "2435": {
+   "slope_abs_median_pct": 0.3,
+   "slope_abs_p90_pct": 0.39,
+   "slope_n": 5,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.43,
+   "dir_n": 5,
+   "up_east": 0.51,
+   "up_north": -0.86,
+   "dir_src": "지형 가정"
+  },
+  "2436": {
+   "slope_abs_median_pct": 0.2,
+   "slope_abs_p90_pct": 0.68,
+   "slope_n": 5,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.76,
+   "dir_n": 5,
+   "up_east": 0.697,
+   "up_north": -0.717,
+   "dir_src": "지형 가정"
+  },
+  "2441": {
+   "slope_abs_median_pct": 0.33,
+   "slope_abs_p90_pct": 0.57,
+   "slope_n": 5,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 5,
+   "up_east": 0.943,
+   "up_north": 0.332,
+   "dir_src": "지형 가정"
+  },
+  "2490": {
+   "slope_abs_median_pct": 0.57,
+   "slope_abs_p90_pct": 0.88,
+   "slope_n": 15,
+   "slope_days": [
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 0.28,
+   "dir_n": 15,
+   "up_east": -0.425,
+   "up_north": -0.905,
+   "dir_src": "지형 가정"
+  },
+  "2494": {
+   "slope_abs_median_pct": 0.08,
+   "slope_abs_p90_pct": 0.31,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.85,
+   "dir_n": 4,
+   "up_east": -0.582,
+   "up_north": -0.813,
+   "dir_src": "지형 가정"
+  },
+  "2497": {
+   "slope_abs_median_pct": 0.6,
+   "slope_abs_p90_pct": 2.12,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.76,
+   "dir_n": 4,
+   "up_east": -0.694,
+   "up_north": -0.72,
+   "dir_src": "주행"
+  },
+  "2498": {
+   "slope_abs_median_pct": 0.78,
+   "slope_abs_p90_pct": 1.63,
+   "slope_n": 10,
+   "slope_days": [
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 0.79,
+   "dir_n": 10,
+   "up_east": -0.699,
+   "up_north": -0.715,
+   "dir_src": "지형 가정"
+  },
+  "2501": {
+   "slope_abs_median_pct": 0.45,
+   "slope_abs_p90_pct": 0.66,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.5,
+   "dir_n": 4,
+   "up_east": -0.75,
+   "up_north": -0.661,
+   "dir_src": "지형 가정"
+  },
+  "2502": {
+   "slope_abs_median_pct": 0.96,
+   "slope_abs_p90_pct": 1.43,
+   "slope_n": 5,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.96,
+   "dir_n": 5,
+   "up_east": -0.759,
+   "up_north": -0.651,
+   "dir_src": "지형 가정"
+  },
+  "2504": {
+   "slope_abs_median_pct": 1.43,
+   "slope_abs_p90_pct": 1.43,
+   "slope_n": 1,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 1,
+   "up_east": -0.761,
+   "up_north": -0.649,
+   "dir_src": "지형 가정"
+  },
+  "2505": {
+   "slope_abs_median_pct": 0.57,
+   "slope_abs_p90_pct": 1.49,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 4,
+   "up_east": -0.754,
+   "up_north": -0.657,
+   "dir_src": "지형 가정"
+  },
+  "2506": {
+   "slope_abs_median_pct": 0.41,
+   "slope_abs_p90_pct": 1.23,
+   "slope_n": 5,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.9,
+   "dir_n": 5,
+   "up_east": -0.742,
+   "up_north": -0.67,
+   "dir_src": "지형 가정"
+  },
+  "2509": {
+   "slope_abs_median_pct": 0.38,
+   "slope_abs_p90_pct": 0.93,
+   "slope_n": 4,
+   "slope_days": [
+    "11/20"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 4,
+   "up_east": -0.702,
+   "up_north": -0.712,
+   "dir_src": "지형 가정"
+  },
+  "2510": {
+   "slope_abs_median_pct": 0.95,
+   "slope_abs_p90_pct": 1.16,
+   "slope_n": 6,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.99,
+   "dir_n": 6,
+   "up_east": -0.705,
+   "up_north": -0.709,
+   "dir_src": "지형 가정"
+  },
+  "2513": {
+   "slope_abs_median_pct": 0.33,
+   "slope_abs_p90_pct": 1.16,
+   "slope_n": 7,
+   "slope_days": [
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 0.65,
+   "dir_n": 7,
+   "up_east": -0.755,
+   "up_north": -0.656,
+   "dir_src": "지형 가정"
+  },
+  "2514": {
+   "slope_abs_median_pct": 0.44,
+   "slope_abs_p90_pct": 0.53,
+   "slope_n": 5,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 5,
+   "up_east": -0.755,
+   "up_north": -0.656,
+   "dir_src": "지형 가정"
+  },
+  "2525": {
+   "slope_abs_median_pct": 0.21,
+   "slope_abs_p90_pct": 0.33,
+   "slope_n": 8,
+   "slope_days": [
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 0.67,
+   "dir_n": 8,
+   "up_east": -0.448,
+   "up_north": -0.894,
+   "dir_src": "지형 가정"
+  },
+  "2534": {
+   "slope_abs_median_pct": 1.32,
+   "slope_abs_p90_pct": 2.12,
+   "slope_n": 6,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.74,
+   "dir_n": 6,
+   "up_east": 0.079,
+   "up_north": -0.997,
+   "dir_src": "주행"
+  },
+  "2535": {
+   "slope_abs_median_pct": 0.29,
+   "slope_abs_p90_pct": 0.39,
+   "slope_n": 2,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 2,
+   "up_east": 0.407,
+   "up_north": -0.914,
+   "dir_src": "지형 가정"
+  },
+  "2540": {
+   "slope_abs_median_pct": 0.21,
+   "slope_abs_p90_pct": 0.66,
+   "slope_n": 5,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.69,
+   "dir_n": 5,
+   "up_east": 1.0,
+   "up_north": 0.007,
+   "dir_src": "지형 가정"
+  },
+  "2587": {
+   "slope_abs_median_pct": 0.96,
+   "slope_abs_p90_pct": 0.96,
+   "slope_n": 1,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 1,
+   "up_east": -0.273,
+   "up_north": -0.962,
+   "dir_src": "지형 가정"
+  },
+  "2588": {
+   "slope_abs_median_pct": 0.3,
+   "slope_abs_p90_pct": 0.5,
+   "slope_n": 5,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.64,
+   "dir_n": 5,
+   "up_east": -0.322,
+   "up_north": -0.947,
+   "dir_src": "지형 가정"
+  },
+  "2589": {
+   "slope_abs_median_pct": 1.34,
+   "slope_abs_p90_pct": 1.76,
+   "slope_n": 11,
+   "slope_days": [
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 0.78,
+   "dir_n": 11,
+   "up_east": -0.292,
+   "up_north": -0.956,
+   "dir_src": "주행"
+  },
+  "2593": {
+   "slope_abs_median_pct": 0.21,
+   "slope_abs_p90_pct": 0.32,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.19,
+   "dir_n": 4,
+   "up_east": -0.552,
+   "up_north": -0.834,
+   "dir_src": "지형 가정"
+  },
+  "2594": {
+   "slope_abs_median_pct": 0.18,
+   "slope_abs_p90_pct": 0.19,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.42,
+   "dir_n": 4,
+   "up_east": -0.592,
+   "up_north": -0.806,
+   "dir_src": "지형 가정"
+  },
+  "2595": {
+   "slope_abs_median_pct": 0.34,
+   "slope_abs_p90_pct": 0.59,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.29,
+   "dir_n": 4,
+   "up_east": -0.629,
+   "up_north": -0.778,
+   "dir_src": "지형 가정"
+  },
+  "2596": {
+   "slope_abs_median_pct": 0.38,
+   "slope_abs_p90_pct": 0.83,
+   "slope_n": 5,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 5,
+   "up_east": -0.662,
+   "up_north": -0.749,
+   "dir_src": "지형 가정"
+  },
+  "2597": {
+   "slope_abs_median_pct": 1.19,
+   "slope_abs_p90_pct": 2.12,
+   "slope_n": 12,
+   "slope_days": [
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 0.94,
+   "dir_n": 12,
+   "up_east": -0.727,
+   "up_north": -0.686,
+   "dir_src": "주행"
+  },
+  "2599": {
+   "slope_abs_median_pct": 0.73,
+   "slope_abs_p90_pct": 0.79,
+   "slope_n": 3,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.28,
+   "dir_n": 3,
+   "up_east": -0.743,
+   "up_north": -0.67,
+   "dir_src": "지형 가정"
+  },
+  "2600": {
+   "slope_abs_median_pct": 0.07,
+   "slope_abs_p90_pct": 0.27,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.84,
+   "dir_n": 4,
+   "up_east": -0.762,
+   "up_north": -0.647,
+   "dir_src": "지형 가정"
+  },
+  "2601": {
+   "slope_abs_median_pct": 1.08,
+   "slope_abs_p90_pct": 3.53,
+   "slope_n": 9,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.89,
+   "dir_n": 8,
+   "up_east": 0.276,
+   "up_north": -0.961,
+   "dir_src": "주행"
+  },
+  "2602": {
+   "slope_abs_median_pct": 0.43,
+   "slope_abs_p90_pct": 0.89,
+   "slope_n": 5,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.11,
+   "dir_n": 5,
+   "up_east": -0.789,
+   "up_north": -0.614,
+   "dir_src": "지형 가정"
+  },
+  "2603": {
+   "slope_abs_median_pct": 0.55,
+   "slope_abs_p90_pct": 0.98,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.32,
+   "dir_n": 4,
+   "up_east": -0.796,
+   "up_north": -0.605,
+   "dir_src": "지형 가정"
+  },
+  "2605": {
+   "slope_abs_median_pct": 1.31,
+   "slope_abs_p90_pct": 1.58,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 4,
+   "up_east": -0.722,
+   "up_north": -0.692,
+   "dir_src": "주행"
+  },
+  "2607": {
+   "slope_abs_median_pct": 0.31,
+   "slope_abs_p90_pct": 1.24,
+   "slope_n": 6,
+   "slope_days": [
+    "11/20"
+   ],
+   "dir_consistency": 0.82,
+   "dir_n": 6,
+   "up_east": -0.767,
+   "up_north": -0.642,
+   "dir_src": "지형 가정"
+  },
+  "2608": {
+   "slope_abs_median_pct": 3.39,
+   "slope_abs_p90_pct": 4.52,
+   "slope_n": 2,
+   "slope_days": [
+    "11/20"
+   ],
+   "dir_consistency": 0.97,
+   "dir_n": 2,
+   "up_east": -0.982,
+   "up_north": -0.187,
+   "dir_src": "주행"
+  },
+  "2609": {
+   "slope_abs_median_pct": 0.23,
+   "slope_abs_p90_pct": 0.23,
+   "slope_n": 1,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 1,
+   "up_east": -0.728,
+   "up_north": -0.685,
+   "dir_src": "지형 가정"
+  },
+  "2610": {
+   "slope_abs_median_pct": 0.14,
+   "slope_abs_p90_pct": 0.3,
+   "slope_n": 5,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.17,
+   "dir_n": 5,
+   "up_east": -0.723,
+   "up_north": -0.69,
+   "dir_src": "지형 가정"
+  },
+  "2611": {
+   "slope_abs_median_pct": 0.23,
+   "slope_abs_p90_pct": 0.73,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.98,
+   "dir_n": 4,
+   "up_east": -0.73,
+   "up_north": -0.683,
+   "dir_src": "지형 가정"
+  },
+  "2612": {
+   "slope_abs_median_pct": 1.24,
+   "slope_abs_p90_pct": 1.39,
+   "slope_n": 3,
+   "slope_days": [
+    "11/20"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 3,
+   "up_east": -0.728,
+   "up_north": -0.685,
+   "dir_src": "주행"
+  },
+  "2613": {
+   "slope_abs_median_pct": 0.32,
+   "slope_abs_p90_pct": 0.78,
+   "slope_n": 5,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.94,
+   "dir_n": 5,
+   "up_east": -0.732,
+   "up_north": -0.682,
+   "dir_src": "지형 가정"
+  },
+  "2619": {
+   "slope_abs_median_pct": 0.37,
+   "slope_abs_p90_pct": 1.94,
+   "slope_n": 8,
+   "slope_days": [
+    "11/19",
+    "11/25",
+    "11/27"
+   ],
+   "dir_consistency": 0.71,
+   "dir_n": 3,
+   "up_east": -0.574,
+   "up_north": -0.819,
+   "dir_src": "지형 가정"
+  },
+  "2620": {
+   "slope_abs_median_pct": 0.07,
+   "slope_abs_p90_pct": 1.19,
+   "slope_n": 23,
+   "slope_days": [
+    "11/25"
+   ],
+   "dir_consistency": 0.62,
+   "dir_n": 5,
+   "up_east": 0.075,
+   "up_north": -0.997,
+   "dir_src": "주행"
+  },
+  "2624": {
+   "slope_abs_median_pct": 0.13,
+   "slope_abs_p90_pct": 0.32,
+   "slope_n": 9,
+   "slope_days": [
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 0.61,
+   "dir_n": 9,
+   "up_east": -0.448,
+   "up_north": -0.894,
+   "dir_src": "지형 가정"
+  },
+  "2633": {
+   "slope_abs_median_pct": 0.53,
+   "slope_abs_p90_pct": 1.12,
+   "slope_n": 5,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.87,
+   "dir_n": 5,
+   "up_east": 0.043,
+   "up_north": -0.999,
+   "dir_src": "지형 가정"
+  },
+  "2634": {
+   "slope_abs_median_pct": 0.17,
+   "slope_abs_p90_pct": 0.36,
+   "slope_n": 5,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.44,
+   "dir_n": 5,
+   "up_east": 0.132,
+   "up_north": -0.991,
+   "dir_src": "지형 가정"
+  },
+  "2635": {
+   "slope_abs_median_pct": 0.27,
+   "slope_abs_p90_pct": 0.59,
+   "slope_n": 5,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.48,
+   "dir_n": 5,
+   "up_east": 0.226,
+   "up_north": -0.974,
+   "dir_src": "지형 가정"
+  },
+  "2636": {
+   "slope_abs_median_pct": 0.3,
+   "slope_abs_p90_pct": 0.51,
+   "slope_n": 5,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.02,
+   "dir_n": 5,
+   "up_east": 0.328,
+   "up_north": -0.945,
+   "dir_src": "지형 가정"
+  },
+  "2637": {
+   "slope_abs_median_pct": 0.31,
+   "slope_abs_p90_pct": 0.48,
+   "slope_n": 5,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.04,
+   "dir_n": 5,
+   "up_east": 0.442,
+   "up_north": -0.897,
+   "dir_src": "지형 가정"
+  },
+  "2638": {
+   "slope_abs_median_pct": 0.29,
+   "slope_abs_p90_pct": 0.47,
+   "slope_n": 5,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.28,
+   "dir_n": 5,
+   "up_east": 0.573,
+   "up_north": -0.82,
+   "dir_src": "지형 가정"
+  },
+  "2639": {
+   "slope_abs_median_pct": 0.49,
+   "slope_abs_p90_pct": 0.67,
+   "slope_n": 2,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.99,
+   "dir_n": 2,
+   "up_east": 0.729,
+   "up_north": -0.685,
+   "dir_src": "지형 가정"
+  },
+  "2686": {
+   "slope_abs_median_pct": 0.65,
+   "slope_abs_p90_pct": 1.69,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.6,
+   "dir_n": 4,
+   "up_east": -0.204,
+   "up_north": -0.979,
+   "dir_src": "지형 가정"
+  },
+  "2688": {
+   "slope_abs_median_pct": 0.71,
+   "slope_abs_p90_pct": 1.0,
+   "slope_n": 9,
+   "slope_days": [
+    "11/20"
+   ],
+   "dir_consistency": 0.83,
+   "dir_n": 9,
+   "up_east": -0.314,
+   "up_north": -0.949,
+   "dir_src": "지형 가정"
+  },
+  "2690": {
+   "slope_abs_median_pct": 0.21,
+   "slope_abs_p90_pct": 0.71,
+   "slope_n": 4,
+   "slope_days": [
+    "11/20"
+   ],
+   "dir_consistency": 0.41,
+   "dir_n": 4,
+   "up_east": -0.421,
+   "up_north": -0.907,
+   "dir_src": "지형 가정"
+  },
+  "2691": {
+   "slope_abs_median_pct": 0.23,
+   "slope_abs_p90_pct": 0.43,
+   "slope_n": 4,
+   "slope_days": [
+    "11/20"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 4,
+   "up_east": -0.472,
+   "up_north": -0.882,
+   "dir_src": "지형 가정"
+  },
+  "2692": {
+   "slope_abs_median_pct": 0.07,
+   "slope_abs_p90_pct": 0.45,
+   "slope_n": 4,
+   "slope_days": [
+    "11/20"
+   ],
+   "dir_consistency": 0.98,
+   "dir_n": 4,
+   "up_east": -0.52,
+   "up_north": -0.854,
+   "dir_src": "지형 가정"
+  },
+  "2693": {
+   "slope_abs_median_pct": 0.22,
+   "slope_abs_p90_pct": 0.4,
+   "slope_n": 4,
+   "slope_days": [
+    "11/20"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 4,
+   "up_east": -0.566,
+   "up_north": -0.825,
+   "dir_src": "지형 가정"
+  },
+  "2694": {
+   "slope_abs_median_pct": 0.19,
+   "slope_abs_p90_pct": 0.21,
+   "slope_n": 4,
+   "slope_days": [
+    "11/20"
+   ],
+   "dir_consistency": 0.27,
+   "dir_n": 4,
+   "up_east": -0.608,
+   "up_north": -0.794,
+   "dir_src": "지형 가정"
+  },
+  "2695": {
+   "slope_abs_median_pct": 0.07,
+   "slope_abs_p90_pct": 0.24,
+   "slope_n": 4,
+   "slope_days": [
+    "11/20"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 4,
+   "up_east": -0.648,
+   "up_north": -0.762,
+   "dir_src": "지형 가정"
+  },
+  "2696": {
+   "slope_abs_median_pct": 0.33,
+   "slope_abs_p90_pct": 1.4,
+   "slope_n": 13,
+   "slope_days": [
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 0.75,
+   "dir_n": 13,
+   "up_east": -0.684,
+   "up_north": -0.729,
+   "dir_src": "지형 가정"
+  },
+  "2697": {
+   "slope_abs_median_pct": 0.25,
+   "slope_abs_p90_pct": 0.42,
+   "slope_n": 5,
+   "slope_days": [
+    "11/20"
+   ],
+   "dir_consistency": 0.48,
+   "dir_n": 5,
+   "up_east": -0.718,
+   "up_north": -0.696,
+   "dir_src": "지형 가정"
+  },
+  "2698": {
+   "slope_abs_median_pct": 0.38,
+   "slope_abs_p90_pct": 1.26,
+   "slope_n": 9,
+   "slope_days": [
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 0.65,
+   "dir_n": 9,
+   "up_east": -0.747,
+   "up_north": -0.664,
+   "dir_src": "지형 가정"
+  },
+  "2699": {
+   "slope_abs_median_pct": 0.11,
+   "slope_abs_p90_pct": 0.23,
+   "slope_n": 4,
+   "slope_days": [
+    "11/20"
+   ],
+   "dir_consistency": 0.96,
+   "dir_n": 4,
+   "up_east": -0.774,
+   "up_north": -0.633,
+   "dir_src": "지형 가정"
+  },
+  "2700": {
+   "slope_abs_median_pct": 0.17,
+   "slope_abs_p90_pct": 0.26,
+   "slope_n": 3,
+   "slope_days": [
+    "11/20"
+   ],
+   "dir_consistency": 0.03,
+   "dir_n": 3,
+   "up_east": -0.797,
+   "up_north": -0.604,
+   "dir_src": "지형 가정"
+  },
+  "2701": {
+   "slope_abs_median_pct": 1.01,
+   "slope_abs_p90_pct": 1.17,
+   "slope_n": 3,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.31,
+   "dir_n": 3,
+   "up_east": -0.817,
+   "up_north": -0.577,
+   "dir_src": "지형 가정"
+  },
+  "2702": {
+   "slope_abs_median_pct": 0.2,
+   "slope_abs_p90_pct": 0.4,
+   "slope_n": 5,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.69,
+   "dir_n": 5,
+   "up_east": -0.834,
+   "up_north": -0.552,
+   "dir_src": "지형 가정"
+  },
+  "2703": {
+   "slope_abs_median_pct": 0.04,
+   "slope_abs_p90_pct": 0.21,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.92,
+   "dir_n": 4,
+   "up_east": -0.848,
+   "up_north": -0.53,
+   "dir_src": "지형 가정"
+  },
+  "2704": {
+   "slope_abs_median_pct": 0.64,
+   "slope_abs_p90_pct": 1.36,
+   "slope_n": 7,
+   "slope_days": [
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 0.74,
+   "dir_n": 7,
+   "up_east": -0.86,
+   "up_north": -0.511,
+   "dir_src": "지형 가정"
+  },
+  "2705": {
+   "slope_abs_median_pct": 0.4,
+   "slope_abs_p90_pct": 0.63,
+   "slope_n": 5,
+   "slope_days": [
+    "11/20"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 5,
+   "up_east": -0.868,
+   "up_north": -0.496,
+   "dir_src": "지형 가정"
+  },
+  "2706": {
+   "slope_abs_median_pct": 0.78,
+   "slope_abs_p90_pct": 1.67,
+   "slope_n": 13,
+   "slope_days": [
+    "11/19",
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 0.55,
+   "dir_n": 13,
+   "up_east": -0.871,
+   "up_north": -0.491,
+   "dir_src": "지형 가정"
+  },
+  "2707": {
+   "slope_abs_median_pct": 0.98,
+   "slope_abs_p90_pct": 1.57,
+   "slope_n": 11,
+   "slope_days": [
+    "11/19",
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 0.67,
+   "dir_n": 11,
+   "up_east": -0.863,
+   "up_north": -0.505,
+   "dir_src": "지형 가정"
+  },
+  "2708": {
+   "slope_abs_median_pct": 0.74,
+   "slope_abs_p90_pct": 1.22,
+   "slope_n": 11,
+   "slope_days": [
+    "11/19",
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 0.89,
+   "dir_n": 11,
+   "up_east": -0.832,
+   "up_north": -0.554,
+   "dir_src": "지형 가정"
+  },
+  "2709": {
+   "slope_abs_median_pct": 0.86,
+   "slope_abs_p90_pct": 1.22,
+   "slope_n": 12,
+   "slope_days": [
+    "11/19",
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 12,
+   "up_east": -0.778,
+   "up_north": -0.629,
+   "dir_src": "지형 가정"
+  },
+  "2710": {
+   "slope_abs_median_pct": 0.35,
+   "slope_abs_p90_pct": 0.85,
+   "slope_n": 14,
+   "slope_days": [
+    "11/19",
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 0.42,
+   "dir_n": 14,
+   "up_east": -0.729,
+   "up_north": -0.685,
+   "dir_src": "지형 가정"
+  },
+  "2711": {
+   "slope_abs_median_pct": 1.26,
+   "slope_abs_p90_pct": 2.04,
+   "slope_n": 4,
+   "slope_days": [
+    "11/19",
+    "11/20"
+   ],
+   "dir_consistency": 0.74,
+   "dir_n": 4,
+   "up_east": -0.603,
+   "up_north": -0.798,
+   "dir_src": "주행"
+  },
+  "2712": {
+   "slope_abs_median_pct": 0.34,
+   "slope_abs_p90_pct": 0.64,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 4,
+   "up_east": -0.693,
+   "up_north": -0.721,
+   "dir_src": "지형 가정"
+  },
+  "2713": {
+   "slope_abs_median_pct": 0.49,
+   "slope_abs_p90_pct": 0.49,
+   "slope_n": 1,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 1,
+   "up_east": -0.674,
+   "up_north": -0.739,
+   "dir_src": "지형 가정"
+  },
+  "2718": {
+   "slope_abs_median_pct": 1.13,
+   "slope_abs_p90_pct": 2.57,
+   "slope_n": 20,
+   "slope_days": [
+    "11/25",
+    "11/27"
+   ],
+   "dir_consistency": 0.47,
+   "dir_n": 7,
+   "up_east": -0.531,
+   "up_north": -0.847,
+   "dir_src": "지형 가정"
+  },
+  "2719": {
+   "slope_abs_median_pct": 0.68,
+   "slope_abs_p90_pct": 1.77,
+   "slope_n": 7,
+   "slope_days": [
+    "11/20",
+    "11/25",
+    "11/27"
+   ],
+   "dir_consistency": 0.56,
+   "dir_n": 7,
+   "up_east": -0.502,
+   "up_north": -0.865,
+   "dir_src": "지형 가정"
+  },
+  "2720": {
+   "slope_abs_median_pct": 0.36,
+   "slope_abs_p90_pct": 0.64,
+   "slope_n": 17,
+   "slope_days": [
+    "11/20",
+    "11/25",
+    "11/27"
+   ],
+   "dir_consistency": 0.87,
+   "dir_n": 17,
+   "up_east": -0.476,
+   "up_north": -0.879,
+   "dir_src": "지형 가정"
+  },
+  "2721": {
+   "slope_abs_median_pct": 0.19,
+   "slope_abs_p90_pct": 0.34,
+   "slope_n": 4,
+   "slope_days": [
+    "11/25",
+    "11/27"
+   ],
+   "dir_consistency": 0.99,
+   "dir_n": 4,
+   "up_east": -0.459,
+   "up_north": -0.888,
+   "dir_src": "지형 가정"
+  },
+  "2723": {
+   "slope_abs_median_pct": 0.37,
+   "slope_abs_p90_pct": 0.67,
+   "slope_n": 8,
+   "slope_days": [
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 0.42,
+   "dir_n": 8,
+   "up_east": -0.455,
+   "up_north": -0.891,
+   "dir_src": "지형 가정"
+  },
+  "2732": {
+   "slope_abs_median_pct": 0.49,
+   "slope_abs_p90_pct": 0.62,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.7,
+   "dir_n": 4,
+   "up_east": -0.063,
+   "up_north": -0.998,
+   "dir_src": "지형 가정"
+  },
+  "2785": {
+   "slope_abs_median_pct": 0.36,
+   "slope_abs_p90_pct": 0.59,
+   "slope_n": 5,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.84,
+   "dir_n": 5,
+   "up_east": -0.132,
+   "up_north": -0.991,
+   "dir_src": "지형 가정"
+  },
+  "2787": {
+   "slope_abs_median_pct": 0.7,
+   "slope_abs_p90_pct": 0.81,
+   "slope_n": 5,
+   "slope_days": [
+    "11/20"
+   ],
+   "dir_consistency": 0.46,
+   "dir_n": 5,
+   "up_east": -0.254,
+   "up_north": -0.967,
+   "dir_src": "지형 가정"
+  },
+  "2788": {
+   "slope_abs_median_pct": 0.53,
+   "slope_abs_p90_pct": 0.8,
+   "slope_n": 4,
+   "slope_days": [
+    "11/20"
+   ],
+   "dir_consistency": 0.17,
+   "dir_n": 4,
+   "up_east": -0.315,
+   "up_north": -0.949,
+   "dir_src": "지형 가정"
+  },
+  "2789": {
+   "slope_abs_median_pct": 0.11,
+   "slope_abs_p90_pct": 0.11,
+   "slope_n": 1,
+   "slope_days": [
+    "11/20"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 1,
+   "up_east": -0.374,
+   "up_north": -0.927,
+   "dir_src": "지형 가정"
+  },
+  "2795": {
+   "slope_abs_median_pct": 0.1,
+   "slope_abs_p90_pct": 0.37,
+   "slope_n": 9,
+   "slope_days": [
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 0.76,
+   "dir_n": 9,
+   "up_east": -0.675,
+   "up_north": -0.738,
+   "dir_src": "지형 가정"
+  },
+  "2797": {
+   "slope_abs_median_pct": 0.05,
+   "slope_abs_p90_pct": 0.48,
+   "slope_n": 3,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.9,
+   "dir_n": 3,
+   "up_east": -0.75,
+   "up_north": -0.661,
+   "dir_src": "지형 가정"
+  },
+  "2798": {
+   "slope_abs_median_pct": 0.18,
+   "slope_abs_p90_pct": 0.28,
+   "slope_n": 5,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.36,
+   "dir_n": 5,
+   "up_east": -0.784,
+   "up_north": -0.621,
+   "dir_src": "지형 가정"
+  },
+  "2799": {
+   "slope_abs_median_pct": 0.26,
+   "slope_abs_p90_pct": 0.38,
+   "slope_n": 7,
+   "slope_days": [
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 0.44,
+   "dir_n": 7,
+   "up_east": -0.814,
+   "up_north": -0.581,
+   "dir_src": "지형 가정"
+  },
+  "2800": {
+   "slope_abs_median_pct": 0.33,
+   "slope_abs_p90_pct": 0.39,
+   "slope_n": 6,
+   "slope_days": [
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 0.44,
+   "dir_n": 6,
+   "up_east": -0.842,
+   "up_north": -0.539,
+   "dir_src": "지형 가정"
+  },
+  "2801": {
+   "slope_abs_median_pct": 0.17,
+   "slope_abs_p90_pct": 0.32,
+   "slope_n": 4,
+   "slope_days": [
+    "11/20"
+   ],
+   "dir_consistency": 0.78,
+   "dir_n": 4,
+   "up_east": -0.87,
+   "up_north": -0.494,
+   "dir_src": "지형 가정"
+  },
+  "2802": {
+   "slope_abs_median_pct": 0.17,
+   "slope_abs_p90_pct": 0.19,
+   "slope_n": 5,
+   "slope_days": [
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 0.94,
+   "dir_n": 5,
+   "up_east": -0.897,
+   "up_north": -0.443,
+   "dir_src": "지형 가정"
+  },
+  "2803": {
+   "slope_abs_median_pct": 0.31,
+   "slope_abs_p90_pct": 0.44,
+   "slope_n": 2,
+   "slope_days": [
+    "11/20"
+   ],
+   "dir_consistency": 0.55,
+   "dir_n": 2,
+   "up_east": -0.925,
+   "up_north": -0.38,
+   "dir_src": "지형 가정"
+  },
+  "2805": {
+   "slope_abs_median_pct": 0.74,
+   "slope_abs_p90_pct": 1.29,
+   "slope_n": 12,
+   "slope_days": [
+    "11/19",
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 0.56,
+   "dir_n": 10,
+   "up_east": -0.985,
+   "up_north": -0.175,
+   "dir_src": "지형 가정"
+  },
+  "2806": {
+   "slope_abs_median_pct": 0.55,
+   "slope_abs_p90_pct": 0.63,
+   "slope_n": 3,
+   "slope_days": [
+    "11/20"
+   ],
+   "dir_consistency": 0.61,
+   "dir_n": 3,
+   "up_east": -1.0,
+   "up_north": 0.003,
+   "dir_src": "지형 가정"
+  },
+  "2809": {
+   "slope_abs_median_pct": 0.1,
+   "slope_abs_p90_pct": 0.17,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 4,
+   "up_east": -0.455,
+   "up_north": -0.89,
+   "dir_src": "지형 가정"
+  },
+  "2810": {
+   "slope_abs_median_pct": 0.65,
+   "slope_abs_p90_pct": 2.18,
+   "slope_n": 3,
+   "slope_days": [
+    "11/19"
+   ],
+   "dir_consistency": 0.64,
+   "dir_n": 3,
+   "up_east": 0.159,
+   "up_north": -0.987,
+   "dir_src": "주행"
+  },
+  "2811": {
+   "slope_abs_median_pct": 0.4,
+   "slope_abs_p90_pct": 0.4,
+   "slope_n": 1,
+   "slope_days": [
+    "11/19"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 1,
+   "up_east": -0.497,
+   "up_north": -0.868,
+   "dir_src": "지형 가정"
+  },
+  "2812": {
+   "slope_abs_median_pct": 1.05,
+   "slope_abs_p90_pct": 1.21,
+   "slope_n": 5,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 5,
+   "up_east": -0.324,
+   "up_north": -0.946,
+   "dir_src": "주행"
+  },
+  "2818": {
+   "slope_abs_median_pct": 0.34,
+   "slope_abs_p90_pct": 0.78,
+   "slope_n": 6,
+   "slope_days": [
+    "11/19",
+    "11/20"
+   ],
+   "dir_consistency": 0.63,
+   "dir_n": 3,
+   "up_east": -0.37,
+   "up_north": -0.929,
+   "dir_src": "지형 가정"
+  },
+  "2819": {
+   "slope_abs_median_pct": 0.6,
+   "slope_abs_p90_pct": 1.06,
+   "slope_n": 18,
+   "slope_days": [
+    "11/20"
+   ],
+   "dir_consistency": 0.19,
+   "dir_n": 10,
+   "up_east": -0.359,
+   "up_north": -0.933,
+   "dir_src": "지형 가정"
+  },
+  "2820": {
+   "slope_abs_median_pct": 0.33,
+   "slope_abs_p90_pct": 0.61,
+   "slope_n": 10,
+   "slope_days": [
+    "11/20",
+    "11/25",
+    "11/27"
+   ],
+   "dir_consistency": 0.09,
+   "dir_n": 10,
+   "up_east": -0.383,
+   "up_north": -0.924,
+   "dir_src": "지형 가정"
+  },
+  "2821": {
+   "slope_abs_median_pct": 0.22,
+   "slope_abs_p90_pct": 0.55,
+   "slope_n": 17,
+   "slope_days": [
+    "11/20",
+    "11/25",
+    "11/27"
+   ],
+   "dir_consistency": 0.32,
+   "dir_n": 17,
+   "up_east": -0.43,
+   "up_north": -0.903,
+   "dir_src": "지형 가정"
+  },
+  "2822": {
+   "slope_abs_median_pct": 0.46,
+   "slope_abs_p90_pct": 0.78,
+   "slope_n": 9,
+   "slope_days": [
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 0.87,
+   "dir_n": 9,
+   "up_east": -0.49,
+   "up_north": -0.872,
+   "dir_src": "지형 가정"
+  },
+  "2831": {
+   "slope_abs_median_pct": 0.45,
+   "slope_abs_p90_pct": 0.69,
+   "slope_n": 5,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.79,
+   "dir_n": 5,
+   "up_east": -0.073,
+   "up_north": -0.997,
+   "dir_src": "지형 가정"
+  },
+  "2885": {
+   "slope_abs_median_pct": 0.29,
+   "slope_abs_p90_pct": 0.7,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.13,
+   "dir_n": 4,
+   "up_east": -0.123,
+   "up_north": -0.992,
+   "dir_src": "지형 가정"
+  },
+  "2886": {
+   "slope_abs_median_pct": 0.59,
+   "slope_abs_p90_pct": 0.77,
+   "slope_n": 9,
+   "slope_days": [
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 0.73,
+   "dir_n": 9,
+   "up_east": -0.191,
+   "up_north": -0.982,
+   "dir_src": "지형 가정"
+  },
+  "2894": {
+   "slope_abs_median_pct": 0.21,
+   "slope_abs_p90_pct": 0.47,
+   "slope_n": 8,
+   "slope_days": [
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 0.85,
+   "dir_n": 8,
+   "up_east": -0.662,
+   "up_north": -0.749,
+   "dir_src": "지형 가정"
+  },
+  "2904": {
+   "slope_abs_median_pct": 0.24,
+   "slope_abs_p90_pct": 0.53,
+   "slope_n": 11,
+   "slope_days": [
+    "11/19",
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 0.63,
+   "dir_n": 11,
+   "up_east": -0.995,
+   "up_north": 0.1,
+   "dir_src": "지형 가정"
+  },
+  "2908": {
+   "slope_abs_median_pct": 0.07,
+   "slope_abs_p90_pct": 0.09,
+   "slope_n": 2,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 2,
+   "up_east": 0.967,
+   "up_north": 0.256,
+   "dir_src": "지형 가정"
+  },
+  "2909": {
+   "slope_abs_median_pct": 0.19,
+   "slope_abs_p90_pct": 0.32,
+   "slope_n": 2,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.89,
+   "dir_n": 2,
+   "up_east": 0.756,
+   "up_north": -0.655,
+   "dir_src": "지형 가정"
+  },
+  "2910": {
+   "slope_abs_median_pct": 0.55,
+   "slope_abs_p90_pct": 1.12,
+   "slope_n": 3,
+   "slope_days": [
+    "11/19"
+   ],
+   "dir_consistency": 0.46,
+   "dir_n": 3,
+   "up_east": 0.108,
+   "up_north": -0.994,
+   "dir_src": "지형 가정"
+  },
+  "2911": {
+   "slope_abs_median_pct": 0.73,
+   "slope_abs_p90_pct": 1.06,
+   "slope_n": 7,
+   "slope_days": [
+    "11/19",
+    "11/27"
+   ],
+   "dir_consistency": 0.71,
+   "dir_n": 7,
+   "up_east": -0.358,
+   "up_north": -0.934,
+   "dir_src": "지형 가정"
+  },
+  "2912": {
+   "slope_abs_median_pct": 0.25,
+   "slope_abs_p90_pct": 0.66,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.74,
+   "dir_n": 4,
+   "up_east": -0.601,
+   "up_north": -0.799,
+   "dir_src": "지형 가정"
+  },
+  "2913": {
+   "slope_abs_median_pct": 0.26,
+   "slope_abs_p90_pct": 0.54,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 4,
+   "up_east": -0.722,
+   "up_north": -0.692,
+   "dir_src": "지형 가정"
+  },
+  "2914": {
+   "slope_abs_median_pct": 0.64,
+   "slope_abs_p90_pct": 0.84,
+   "slope_n": 5,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 5,
+   "up_east": -0.702,
+   "up_north": -0.713,
+   "dir_src": "지형 가정"
+  },
+  "2915": {
+   "slope_abs_median_pct": 0.63,
+   "slope_abs_p90_pct": 0.95,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 4,
+   "up_east": -0.235,
+   "up_north": -0.972,
+   "dir_src": "지형 가정"
+  },
+  "2916": {
+   "slope_abs_median_pct": 0.41,
+   "slope_abs_p90_pct": 0.62,
+   "slope_n": 9,
+   "slope_days": [
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 0.8,
+   "dir_n": 9,
+   "up_east": 0.146,
+   "up_north": -0.989,
+   "dir_src": "지형 가정"
+  },
+  "2917": {
+   "slope_abs_median_pct": 0.52,
+   "slope_abs_p90_pct": 0.97,
+   "slope_n": 15,
+   "slope_days": [
+    "11/19",
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 0.33,
+   "dir_n": 15,
+   "up_east": 0.098,
+   "up_north": -0.995,
+   "dir_src": "지형 가정"
+  },
+  "2918": {
+   "slope_abs_median_pct": 0.25,
+   "slope_abs_p90_pct": 0.7,
+   "slope_n": 15,
+   "slope_days": [
+    "11/19",
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 0.16,
+   "dir_n": 14,
+   "up_east": -0.053,
+   "up_north": -0.999,
+   "dir_src": "지형 가정"
+  },
+  "2919": {
+   "slope_abs_median_pct": 0.38,
+   "slope_abs_p90_pct": 0.71,
+   "slope_n": 14,
+   "slope_days": [
+    "11/19",
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 0.66,
+   "dir_n": 14,
+   "up_east": -0.223,
+   "up_north": -0.975,
+   "dir_src": "지형 가정"
+  },
+  "2920": {
+   "slope_abs_median_pct": 0.55,
+   "slope_abs_p90_pct": 0.95,
+   "slope_n": 14,
+   "slope_days": [
+    "11/19",
+    "11/20",
+    "11/25",
+    "11/27"
+   ],
+   "dir_consistency": 0.38,
+   "dir_n": 14,
+   "up_east": -0.406,
+   "up_north": -0.914,
+   "dir_src": "지형 가정"
+  },
+  "2921": {
+   "slope_abs_median_pct": 0.42,
+   "slope_abs_p90_pct": 0.89,
+   "slope_n": 17,
+   "slope_days": [
+    "11/20",
+    "11/25",
+    "11/27"
+   ],
+   "dir_consistency": 0.69,
+   "dir_n": 17,
+   "up_east": -0.612,
+   "up_north": -0.791,
+   "dir_src": "지형 가정"
+  },
+  "2922": {
+   "slope_abs_median_pct": 0.34,
+   "slope_abs_p90_pct": 0.52,
+   "slope_n": 3,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.35,
+   "dir_n": 3,
+   "up_east": -0.84,
+   "up_north": -0.542,
+   "dir_src": "지형 가정"
+  },
+  "2924": {
+   "slope_abs_median_pct": 0.18,
+   "slope_abs_p90_pct": 0.37,
+   "slope_n": 6,
+   "slope_days": [
+    "11/25",
+    "11/27"
+   ],
+   "dir_consistency": 0.56,
+   "dir_n": 6,
+   "up_east": -0.13,
+   "up_north": 0.992,
+   "dir_src": "지형 가정"
+  },
+  "2925": {
+   "slope_abs_median_pct": 0.06,
+   "slope_abs_p90_pct": 0.58,
+   "slope_n": 9,
+   "slope_days": [
+    "11/25",
+    "11/27"
+   ],
+   "dir_consistency": 0.75,
+   "dir_n": 9,
+   "up_east": 0.955,
+   "up_north": 0.298,
+   "dir_src": "지형 가정"
+  },
+  "2926": {
+   "slope_abs_median_pct": 0.26,
+   "slope_abs_p90_pct": 0.37,
+   "slope_n": 10,
+   "slope_days": [
+    "11/25",
+    "11/27"
+   ],
+   "dir_consistency": 0.69,
+   "dir_n": 10,
+   "up_east": 0.934,
+   "up_north": -0.356,
+   "dir_src": "지형 가정"
+  },
+  "2927": {
+   "slope_abs_median_pct": 0.33,
+   "slope_abs_p90_pct": 0.41,
+   "slope_n": 9,
+   "slope_days": [
+    "11/25",
+    "11/27"
+   ],
+   "dir_consistency": 0.14,
+   "dir_n": 9,
+   "up_east": 0.682,
+   "up_north": -0.731,
+   "dir_src": "지형 가정"
+  },
+  "2928": {
+   "slope_abs_median_pct": 0.21,
+   "slope_abs_p90_pct": 0.41,
+   "slope_n": 8,
+   "slope_days": [
+    "11/25",
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 8,
+   "up_east": 0.404,
+   "up_north": -0.915,
+   "dir_src": "지형 가정"
+  },
+  "2929": {
+   "slope_abs_median_pct": 0.27,
+   "slope_abs_p90_pct": 0.85,
+   "slope_n": 8,
+   "slope_days": [
+    "11/25",
+    "11/27"
+   ],
+   "dir_consistency": 0.95,
+   "dir_n": 8,
+   "up_east": 0.168,
+   "up_north": -0.986,
+   "dir_src": "지형 가정"
+  },
+  "2930": {
+   "slope_abs_median_pct": 1.56,
+   "slope_abs_p90_pct": 2.22,
+   "slope_n": 7,
+   "slope_days": [
+    "11/25",
+    "11/27"
+   ],
+   "dir_consistency": 0.72,
+   "dir_n": 7,
+   "up_east": -0.597,
+   "up_north": -0.803,
+   "dir_src": "주행"
+  },
+  "2985": {
+   "slope_abs_median_pct": 0.15,
+   "slope_abs_p90_pct": 0.6,
+   "slope_n": 8,
+   "slope_days": [
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 0.28,
+   "dir_n": 8,
+   "up_east": -0.125,
+   "up_north": -0.992,
+   "dir_src": "지형 가정"
+  },
+  "2993": {
+   "slope_abs_median_pct": 0.32,
+   "slope_abs_p90_pct": 0.55,
+   "slope_n": 9,
+   "slope_days": [
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 0.83,
+   "dir_n": 9,
+   "up_east": -0.647,
+   "up_north": -0.763,
+   "dir_src": "지형 가정"
+  },
+  "3003": {
+   "slope_abs_median_pct": 0.53,
+   "slope_abs_p90_pct": 1.03,
+   "slope_n": 10,
+   "slope_days": [
+    "11/19",
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 0.38,
+   "dir_n": 10,
+   "up_east": -0.992,
+   "up_north": 0.124,
+   "dir_src": "지형 가정"
+  },
+  "3008": {
+   "slope_abs_median_pct": 0.57,
+   "slope_abs_p90_pct": 0.81,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.93,
+   "dir_n": 4,
+   "up_east": 0.644,
+   "up_north": -0.765,
+   "dir_src": "지형 가정"
+  },
+  "3009": {
+   "slope_abs_median_pct": 0.51,
+   "slope_abs_p90_pct": 1.0,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 4,
+   "up_east": 0.292,
+   "up_north": -0.956,
+   "dir_src": "지형 가정"
+  },
+  "3010": {
+   "slope_abs_median_pct": 0.35,
+   "slope_abs_p90_pct": 2.35,
+   "slope_n": 7,
+   "slope_days": [
+    "11/19",
+    "11/27"
+   ],
+   "dir_consistency": 0.82,
+   "dir_n": 7,
+   "up_east": 0.456,
+   "up_north": -0.89,
+   "dir_src": "주행"
+  },
+  "3011": {
+   "slope_abs_median_pct": 0.36,
+   "slope_abs_p90_pct": 1.18,
+   "slope_n": 8,
+   "slope_days": [
+    "11/19",
+    "11/27"
+   ],
+   "dir_consistency": 0.63,
+   "dir_n": 8,
+   "up_east": -0.804,
+   "up_north": -0.595,
+   "dir_src": "지형 가정"
+  },
+  "3012": {
+   "slope_abs_median_pct": 0.07,
+   "slope_abs_p90_pct": 2.18,
+   "slope_n": 5,
+   "slope_days": [
+    "11/19",
+    "11/27"
+   ],
+   "dir_consistency": 0.81,
+   "dir_n": 3,
+   "up_east": -0.966,
+   "up_north": 0.259,
+   "dir_src": "지형 가정"
+  },
+  "3014": {
+   "slope_abs_median_pct": 1.66,
+   "slope_abs_p90_pct": 4.15,
+   "slope_n": 4,
+   "slope_days": [
+    "11/19",
+    "11/20",
+    "11/25"
+   ],
+   "dir_consistency": 0.92,
+   "dir_n": 3,
+   "up_east": 1.0,
+   "up_north": -0.024,
+   "dir_src": "주행"
+  },
+  "3015": {
+   "slope_abs_median_pct": 0.42,
+   "slope_abs_p90_pct": 0.67,
+   "slope_n": 5,
+   "slope_days": [
+    "11/25"
+   ],
+   "dir_consistency": 0.3,
+   "dir_n": 5,
+   "up_east": 0.998,
+   "up_north": -0.07,
+   "dir_src": "지형 가정"
+  },
+  "3016": {
+   "slope_abs_median_pct": 0.23,
+   "slope_abs_p90_pct": 0.56,
+   "slope_n": 5,
+   "slope_days": [
+    "11/25"
+   ],
+   "dir_consistency": 0.7,
+   "dir_n": 5,
+   "up_east": 0.768,
+   "up_north": -0.64,
+   "dir_src": "지형 가정"
+  },
+  "3017": {
+   "slope_abs_median_pct": 0.22,
+   "slope_abs_p90_pct": 0.32,
+   "slope_n": 4,
+   "slope_days": [
+    "11/25"
+   ],
+   "dir_consistency": 0.61,
+   "dir_n": 4,
+   "up_east": 0.396,
+   "up_north": -0.918,
+   "dir_src": "지형 가정"
+  },
+  "3018": {
+   "slope_abs_median_pct": 0.13,
+   "slope_abs_p90_pct": 0.46,
+   "slope_n": 5,
+   "slope_days": [
+    "11/25"
+   ],
+   "dir_consistency": 0.79,
+   "dir_n": 5,
+   "up_east": 0.008,
+   "up_north": -1.0,
+   "dir_src": "지형 가정"
+  },
+  "3019": {
+   "slope_abs_median_pct": 0.11,
+   "slope_abs_p90_pct": 0.31,
+   "slope_n": 5,
+   "slope_days": [
+    "11/19",
+    "11/25"
+   ],
+   "dir_consistency": 0.95,
+   "dir_n": 5,
+   "up_east": -0.403,
+   "up_north": -0.915,
+   "dir_src": "지형 가정"
+  },
+  "3020": {
+   "slope_abs_median_pct": 0.42,
+   "slope_abs_p90_pct": 0.8,
+   "slope_n": 15,
+   "slope_days": [
+    "11/19",
+    "11/20",
+    "11/25"
+   ],
+   "dir_consistency": 0.32,
+   "dir_n": 15,
+   "up_east": -0.84,
+   "up_north": -0.542,
+   "dir_src": "지형 가정"
+  },
+  "3021": {
+   "slope_abs_median_pct": 0.41,
+   "slope_abs_p90_pct": 0.55,
+   "slope_n": 13,
+   "slope_days": [
+    "11/25",
+    "11/27"
+   ],
+   "dir_consistency": 0.28,
+   "dir_n": 13,
+   "up_east": -0.969,
+   "up_north": 0.245,
+   "dir_src": "지형 가정"
+  },
+  "3022": {
+   "slope_abs_median_pct": 0.26,
+   "slope_abs_p90_pct": 0.52,
+   "slope_n": 14,
+   "slope_days": [
+    "11/25",
+    "11/27"
+   ],
+   "dir_consistency": 0.48,
+   "dir_n": 14,
+   "up_east": -0.489,
+   "up_north": 0.872,
+   "dir_src": "지형 가정"
+  },
+  "3023": {
+   "slope_abs_median_pct": 0.09,
+   "slope_abs_p90_pct": 0.4,
+   "slope_n": 9,
+   "slope_days": [
+    "11/25"
+   ],
+   "dir_consistency": 0.84,
+   "dir_n": 9,
+   "up_east": 0.199,
+   "up_north": 0.98,
+   "dir_src": "지형 가정"
+  },
+  "3024": {
+   "slope_abs_median_pct": 0.22,
+   "slope_abs_p90_pct": 0.77,
+   "slope_n": 5,
+   "slope_days": [
+    "11/25"
+   ],
+   "dir_consistency": 0.11,
+   "dir_n": 5,
+   "up_east": 0.779,
+   "up_north": 0.627,
+   "dir_src": "지형 가정"
+  },
+  "3025": {
+   "slope_abs_median_pct": 0.19,
+   "slope_abs_p90_pct": 0.22,
+   "slope_n": 5,
+   "slope_days": [
+    "11/25"
+   ],
+   "dir_consistency": 0.73,
+   "dir_n": 5,
+   "up_east": 0.999,
+   "up_north": 0.052,
+   "dir_src": "지형 가정"
+  },
+  "3026": {
+   "slope_abs_median_pct": 0.15,
+   "slope_abs_p90_pct": 0.17,
+   "slope_n": 4,
+   "slope_days": [
+    "11/25"
+   ],
+   "dir_consistency": 0.4,
+   "dir_n": 4,
+   "up_east": 0.892,
+   "up_north": -0.453,
+   "dir_src": "지형 가정"
+  },
+  "3027": {
+   "slope_abs_median_pct": 0.16,
+   "slope_abs_p90_pct": 0.42,
+   "slope_n": 6,
+   "slope_days": [
+    "11/25"
+   ],
+   "dir_consistency": 0.83,
+   "dir_n": 6,
+   "up_east": 0.62,
+   "up_north": -0.784,
+   "dir_src": "지형 가정"
+  },
+  "3028": {
+   "slope_abs_median_pct": 0.31,
+   "slope_abs_p90_pct": 0.69,
+   "slope_n": 5,
+   "slope_days": [
+    "11/25"
+   ],
+   "dir_consistency": 0.19,
+   "dir_n": 5,
+   "up_east": 0.314,
+   "up_north": -0.949,
+   "dir_src": "지형 가정"
+  },
+  "3084": {
+   "slope_abs_median_pct": 0.3,
+   "slope_abs_p90_pct": 0.69,
+   "slope_n": 8,
+   "slope_days": [
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 0.16,
+   "dir_n": 8,
+   "up_east": -0.057,
+   "up_north": -0.998,
+   "dir_src": "지형 가정"
+  },
+  "3092": {
+   "slope_abs_median_pct": 0.48,
+   "slope_abs_p90_pct": 1.79,
+   "slope_n": 10,
+   "slope_days": [
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 0.37,
+   "dir_n": 10,
+   "up_east": -0.627,
+   "up_north": -0.779,
+   "dir_src": "지형 가정"
+  },
+  "3102": {
+   "slope_abs_median_pct": 0.39,
+   "slope_abs_p90_pct": 0.68,
+   "slope_n": 11,
+   "slope_days": [
+    "11/19",
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 0.6,
+   "dir_n": 11,
+   "up_east": -1.0,
+   "up_north": -0.005,
+   "dir_src": "지형 가정"
+  },
+  "3111": {
+   "slope_abs_median_pct": 0.22,
+   "slope_abs_p90_pct": 0.28,
+   "slope_n": 2,
+   "slope_days": [
+    "11/19"
+   ],
+   "dir_consistency": 0.35,
+   "dir_n": 2,
+   "up_east": -0.765,
+   "up_north": 0.644,
+   "dir_src": "지형 가정"
+  },
+  "3112": {
+   "slope_abs_median_pct": 0.15,
+   "slope_abs_p90_pct": 0.2,
+   "slope_n": 2,
+   "slope_days": [
+    "11/19"
+   ],
+   "dir_consistency": 0.44,
+   "dir_n": 2,
+   "up_east": -0.228,
+   "up_north": 0.974,
+   "dir_src": "지형 가정"
+  },
+  "3113": {
+   "slope_abs_median_pct": 0.75,
+   "slope_abs_p90_pct": 1.72,
+   "slope_n": 5,
+   "slope_days": [
+    "11/25"
+   ],
+   "dir_consistency": 0.99,
+   "dir_n": 4,
+   "up_east": 0.596,
+   "up_north": 0.803,
+   "dir_src": "지형 가정"
+  },
+  "3119": {
+   "slope_abs_median_pct": 0.52,
+   "slope_abs_p90_pct": 1.09,
+   "slope_n": 13,
+   "slope_days": [
+    "11/19",
+    "11/20",
+    "11/25",
+    "11/27"
+   ],
+   "dir_consistency": 0.96,
+   "dir_n": 12,
+   "up_east": -0.962,
+   "up_north": -0.274,
+   "dir_src": "지형 가정"
+  },
+  "3120": {
+   "slope_abs_median_pct": 0.6,
+   "slope_abs_p90_pct": 0.86,
+   "slope_n": 6,
+   "slope_days": [
+    "11/25"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 6,
+   "up_east": -0.897,
+   "up_north": 0.443,
+   "dir_src": "지형 가정"
+  },
+  "3183": {
+   "slope_abs_median_pct": 0.29,
+   "slope_abs_p90_pct": 0.66,
+   "slope_n": 10,
+   "slope_days": [
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 0.8,
+   "dir_n": 10,
+   "up_east": 0.012,
+   "up_north": -1.0,
+   "dir_src": "지형 가정"
+  },
+  "3191": {
+   "slope_abs_median_pct": 0.21,
+   "slope_abs_p90_pct": 0.58,
+   "slope_n": 9,
+   "slope_days": [
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 0.53,
+   "dir_n": 9,
+   "up_east": -0.603,
+   "up_north": -0.798,
+   "dir_src": "지형 가정"
+  },
+  "3201": {
+   "slope_abs_median_pct": 0.27,
+   "slope_abs_p90_pct": 0.46,
+   "slope_n": 13,
+   "slope_days": [
+    "11/19",
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 0.7,
+   "dir_n": 13,
+   "up_east": -0.986,
+   "up_north": -0.165,
+   "dir_src": "지형 가정"
+  },
+  "3218": {
+   "slope_abs_median_pct": 0.33,
+   "slope_abs_p90_pct": 0.62,
+   "slope_n": 16,
+   "slope_days": [
+    "11/19",
+    "11/20",
+    "11/25",
+    "11/27"
+   ],
+   "dir_consistency": 0.46,
+   "dir_n": 16,
+   "up_east": -0.963,
+   "up_north": -0.271,
+   "dir_src": "지형 가정"
+  },
+  "3219": {
+   "slope_abs_median_pct": 0.14,
+   "slope_abs_p90_pct": 0.18,
+   "slope_n": 3,
+   "slope_days": [
+    "11/25"
+   ],
+   "dir_consistency": 0.77,
+   "dir_n": 3,
+   "up_east": -0.964,
+   "up_north": 0.265,
+   "dir_src": "지형 가정"
+  },
+  "3282": {
+   "slope_abs_median_pct": 0.53,
+   "slope_abs_p90_pct": 0.89,
+   "slope_n": 10,
+   "slope_days": [
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 0.97,
+   "dir_n": 10,
+   "up_east": 0.082,
+   "up_north": -0.997,
+   "dir_src": "지형 가정"
+  },
+  "3290": {
+   "slope_abs_median_pct": 0.29,
+   "slope_abs_p90_pct": 0.58,
+   "slope_n": 9,
+   "slope_days": [
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 0.99,
+   "dir_n": 9,
+   "up_east": -0.574,
+   "up_north": -0.819,
+   "dir_src": "지형 가정"
+  },
+  "3300": {
+   "slope_abs_median_pct": 2.13,
+   "slope_abs_p90_pct": 3.17,
+   "slope_n": 11,
+   "slope_days": [
+    "11/19",
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 11,
+   "up_east": -0.691,
+   "up_north": -0.723,
+   "dir_src": "주행"
+  },
+  "3317": {
+   "slope_abs_median_pct": 0.26,
+   "slope_abs_p90_pct": 0.69,
+   "slope_n": 18,
+   "slope_days": [
+    "11/19",
+    "11/20",
+    "11/25",
+    "11/27"
+   ],
+   "dir_consistency": 0.41,
+   "dir_n": 18,
+   "up_east": -0.902,
+   "up_north": -0.432,
+   "dir_src": "지형 가정"
+  },
+  "3318": {
+   "slope_abs_median_pct": 0.28,
+   "slope_abs_p90_pct": 0.54,
+   "slope_n": 4,
+   "slope_days": [
+    "11/25"
+   ],
+   "dir_consistency": 0.62,
+   "dir_n": 4,
+   "up_east": -0.998,
+   "up_north": -0.064,
+   "dir_src": "지형 가정"
+  },
+  "3381": {
+   "slope_abs_median_pct": 0.79,
+   "slope_abs_p90_pct": 3.82,
+   "slope_n": 8,
+   "slope_days": [
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 8,
+   "up_east": -0.656,
+   "up_north": -0.754,
+   "dir_src": "주행"
+  },
+  "3389": {
+   "slope_abs_median_pct": 0.24,
+   "slope_abs_p90_pct": 0.56,
+   "slope_n": 9,
+   "slope_days": [
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 0.87,
+   "dir_n": 9,
+   "up_east": -0.539,
+   "up_north": -0.842,
+   "dir_src": "지형 가정"
+  },
+  "3399": {
+   "slope_abs_median_pct": 4.09,
+   "slope_abs_p90_pct": 4.59,
+   "slope_n": 11,
+   "slope_days": [
+    "11/19",
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 11,
+   "up_east": -0.639,
+   "up_north": -0.77,
+   "dir_src": "주행"
+  },
+  "3416": {
+   "slope_abs_median_pct": 0.79,
+   "slope_abs_p90_pct": 8.82,
+   "slope_n": 21,
+   "slope_days": [
+    "11/19",
+    "11/20",
+    "11/25",
+    "11/27"
+   ],
+   "dir_consistency": 0.94,
+   "dir_n": 21,
+   "up_east": -0.599,
+   "up_north": -0.8,
+   "dir_src": "주행"
+  },
+  "3417": {
+   "slope_abs_median_pct": 1.72,
+   "slope_abs_p90_pct": 2.96,
+   "slope_n": 2,
+   "slope_days": [
+    "11/25"
+   ],
+   "dir_consistency": 0.91,
+   "dir_n": 2,
+   "up_east": -0.78,
+   "up_north": -0.626,
+   "dir_src": "주행"
+  },
+  "3480": {
+   "slope_abs_median_pct": 4.18,
+   "slope_abs_p90_pct": 6.21,
+   "slope_n": 14,
+   "slope_days": [
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 0.95,
+   "dir_n": 13,
+   "up_east": -0.649,
+   "up_north": -0.76,
+   "dir_src": "주행"
+  },
+  "3481": {
+   "slope_abs_median_pct": 0.84,
+   "slope_abs_p90_pct": 0.84,
+   "slope_n": 1,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 1,
+   "up_east": 0.102,
+   "up_north": -0.995,
+   "dir_src": "지형 가정"
+  },
+  "3486": {
+   "slope_abs_median_pct": 0.34,
+   "slope_abs_p90_pct": 0.56,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.11,
+   "dir_n": 4,
+   "up_east": -0.375,
+   "up_north": -0.927,
+   "dir_src": "지형 가정"
+  },
+  "3487": {
+   "slope_abs_median_pct": 0.19,
+   "slope_abs_p90_pct": 0.59,
+   "slope_n": 5,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.3,
+   "dir_n": 5,
+   "up_east": -0.433,
+   "up_north": -0.901,
+   "dir_src": "지형 가정"
+  },
+  "3488": {
+   "slope_abs_median_pct": 0.38,
+   "slope_abs_p90_pct": 0.84,
+   "slope_n": 9,
+   "slope_days": [
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 0.85,
+   "dir_n": 9,
+   "up_east": -0.496,
+   "up_north": -0.868,
+   "dir_src": "지형 가정"
+  },
+  "3498": {
+   "slope_abs_median_pct": 5.49,
+   "slope_abs_p90_pct": 9.62,
+   "slope_n": 14,
+   "slope_days": [
+    "11/19",
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 14,
+   "up_east": -0.596,
+   "up_north": -0.803,
+   "dir_src": "주행"
+  },
+  "3515": {
+   "slope_abs_median_pct": 6.92,
+   "slope_abs_p90_pct": 7.79,
+   "slope_n": 22,
+   "slope_days": [
+    "11/19",
+    "11/20",
+    "11/25",
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 22,
+   "up_east": -0.606,
+   "up_north": -0.796,
+   "dir_src": "주행"
+  },
+  "3516": {
+   "slope_abs_median_pct": 5.88,
+   "slope_abs_p90_pct": 5.88,
+   "slope_n": 1,
+   "slope_days": [
+    "11/25"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 1,
+   "up_east": -0.792,
+   "up_north": -0.61,
+   "dir_src": "지형 가정"
+  },
+  "3579": {
+   "slope_abs_median_pct": 5.96,
+   "slope_abs_p90_pct": 10.54,
+   "slope_n": 10,
+   "slope_days": [
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 10,
+   "up_east": -0.634,
+   "up_north": -0.774,
+   "dir_src": "주행"
+  },
+  "3580": {
+   "slope_abs_median_pct": 0.56,
+   "slope_abs_p90_pct": 0.65,
+   "slope_n": 3,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.19,
+   "dir_n": 3,
+   "up_east": 0.16,
+   "up_north": -0.987,
+   "dir_src": "지형 가정"
+  },
+  "3581": {
+   "slope_abs_median_pct": 0.21,
+   "slope_abs_p90_pct": 0.41,
+   "slope_n": 5,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.31,
+   "dir_n": 5,
+   "up_east": 0.023,
+   "up_north": -1.0,
+   "dir_src": "지형 가정"
+  },
+  "3582": {
+   "slope_abs_median_pct": 0.58,
+   "slope_abs_p90_pct": 0.78,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.78,
+   "dir_n": 4,
+   "up_east": -0.107,
+   "up_north": -0.994,
+   "dir_src": "지형 가정"
+  },
+  "3583": {
+   "slope_abs_median_pct": 0.38,
+   "slope_abs_p90_pct": 0.56,
+   "slope_n": 5,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.76,
+   "dir_n": 5,
+   "up_east": -0.219,
+   "up_north": -0.976,
+   "dir_src": "지형 가정"
+  },
+  "3584": {
+   "slope_abs_median_pct": 0.2,
+   "slope_abs_p90_pct": 0.32,
+   "slope_n": 5,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.19,
+   "dir_n": 5,
+   "up_east": -0.301,
+   "up_north": -0.954,
+   "dir_src": "지형 가정"
+  },
+  "3587": {
+   "slope_abs_median_pct": 5.83,
+   "slope_abs_p90_pct": 12.0,
+   "slope_n": 5,
+   "slope_days": [
+    "11/20"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 5,
+   "up_east": -0.463,
+   "up_north": -0.887,
+   "dir_src": "주행"
+  },
+  "3597": {
+   "slope_abs_median_pct": 7.15,
+   "slope_abs_p90_pct": 8.27,
+   "slope_n": 11,
+   "slope_days": [
+    "11/19",
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 11,
+   "up_east": -0.626,
+   "up_north": -0.78,
+   "dir_src": "주행"
+  },
+  "3614": {
+   "slope_abs_median_pct": 6.32,
+   "slope_abs_p90_pct": 6.77,
+   "slope_n": 17,
+   "slope_days": [
+    "11/19",
+    "11/20",
+    "11/25",
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 17,
+   "up_east": -0.618,
+   "up_north": -0.786,
+   "dir_src": "주행"
+  },
+  "3615": {
+   "slope_abs_median_pct": 6.34,
+   "slope_abs_p90_pct": 6.63,
+   "slope_n": 4,
+   "slope_days": [
+    "11/25"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 4,
+   "up_east": -0.523,
+   "up_north": -0.853,
+   "dir_src": "주행"
+  },
+  "3678": {
+   "slope_abs_median_pct": 4.96,
+   "slope_abs_p90_pct": 5.92,
+   "slope_n": 8,
+   "slope_days": [
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 8,
+   "up_east": -0.624,
+   "up_north": -0.781,
+   "dir_src": "주행"
+  },
+  "3686": {
+   "slope_abs_median_pct": 9.83,
+   "slope_abs_p90_pct": 10.21,
+   "slope_n": 3,
+   "slope_days": [
+    "11/20"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 3,
+   "up_east": -0.469,
+   "up_north": -0.883,
+   "dir_src": "주행"
+  },
+  "3696": {
+   "slope_abs_median_pct": 6.73,
+   "slope_abs_p90_pct": 7.41,
+   "slope_n": 14,
+   "slope_days": [
+    "11/19",
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 14,
+   "up_east": -0.576,
+   "up_north": -0.817,
+   "dir_src": "주행"
+  },
+  "3713": {
+   "slope_abs_median_pct": 5.87,
+   "slope_abs_p90_pct": 6.33,
+   "slope_n": 17,
+   "slope_days": [
+    "11/19",
+    "11/20",
+    "11/25",
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 17,
+   "up_east": -0.594,
+   "up_north": -0.804,
+   "dir_src": "주행"
+  },
+  "3714": {
+   "slope_abs_median_pct": 6.25,
+   "slope_abs_p90_pct": 6.31,
+   "slope_n": 4,
+   "slope_days": [
+    "11/25"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 4,
+   "up_east": -0.572,
+   "up_north": -0.82,
+   "dir_src": "주행"
+  },
+  "3777": {
+   "slope_abs_median_pct": 5.59,
+   "slope_abs_p90_pct": 5.87,
+   "slope_n": 9,
+   "slope_days": [
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 9,
+   "up_east": -0.585,
+   "up_north": -0.811,
+   "dir_src": "주행"
+  },
+  "3785": {
+   "slope_abs_median_pct": 9.34,
+   "slope_abs_p90_pct": 10.83,
+   "slope_n": 5,
+   "slope_days": [
+    "11/20"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 5,
+   "up_east": -0.576,
+   "up_north": -0.817,
+   "dir_src": "주행"
+  },
+  "3794": {
+   "slope_abs_median_pct": 4.32,
+   "slope_abs_p90_pct": 4.65,
+   "slope_n": 3,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 3,
+   "up_east": -0.932,
+   "up_north": -0.363,
+   "dir_src": "주행"
+  },
+  "3795": {
+   "slope_abs_median_pct": 5.81,
+   "slope_abs_p90_pct": 6.35,
+   "slope_n": 9,
+   "slope_days": [
+    "11/19",
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 0.98,
+   "dir_n": 9,
+   "up_east": -0.637,
+   "up_north": -0.771,
+   "dir_src": "주행"
+  },
+  "3812": {
+   "slope_abs_median_pct": 6.42,
+   "slope_abs_p90_pct": 6.78,
+   "slope_n": 17,
+   "slope_days": [
+    "11/19",
+    "11/20",
+    "11/25",
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 17,
+   "up_east": -0.6,
+   "up_north": -0.8,
+   "dir_src": "주행"
+  },
+  "3813": {
+   "slope_abs_median_pct": 5.94,
+   "slope_abs_p90_pct": 6.79,
+   "slope_n": 5,
+   "slope_days": [
+    "11/25"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 5,
+   "up_east": -0.649,
+   "up_north": -0.761,
+   "dir_src": "주행"
+  },
+  "3823": {
+   "slope_abs_median_pct": 0.5,
+   "slope_abs_p90_pct": 0.85,
+   "slope_n": 5,
+   "slope_days": [
+    "11/25",
+    "11/27"
+   ],
+   "dir_consistency": 0.97,
+   "dir_n": 5,
+   "up_east": -0.962,
+   "up_north": -0.274,
+   "dir_src": "지형 가정"
+  },
+  "3824": {
+   "slope_abs_median_pct": 0.27,
+   "slope_abs_p90_pct": 0.63,
+   "slope_n": 17,
+   "slope_days": [
+    "11/25",
+    "11/27"
+   ],
+   "dir_consistency": 0.52,
+   "dir_n": 17,
+   "up_east": -0.974,
+   "up_north": -0.228,
+   "dir_src": "지형 가정"
+  },
+  "3825": {
+   "slope_abs_median_pct": 0.25,
+   "slope_abs_p90_pct": 1.01,
+   "slope_n": 17,
+   "slope_days": [
+    "11/25",
+    "11/27"
+   ],
+   "dir_consistency": 0.11,
+   "dir_n": 17,
+   "up_east": -0.983,
+   "up_north": -0.183,
+   "dir_src": "지형 가정"
+  },
+  "3826": {
+   "slope_abs_median_pct": 0.25,
+   "slope_abs_p90_pct": 0.55,
+   "slope_n": 18,
+   "slope_days": [
+    "11/25",
+    "11/27"
+   ],
+   "dir_consistency": 0.6,
+   "dir_n": 18,
+   "up_east": -0.99,
+   "up_north": -0.141,
+   "dir_src": "지형 가정"
+  },
+  "3827": {
+   "slope_abs_median_pct": 0.69,
+   "slope_abs_p90_pct": 1.85,
+   "slope_n": 17,
+   "slope_days": [
+    "11/25",
+    "11/27"
+   ],
+   "dir_consistency": 0.59,
+   "dir_n": 12,
+   "up_east": -0.995,
+   "up_north": -0.103,
+   "dir_src": "지형 가정"
+  },
+  "3828": {
+   "slope_abs_median_pct": 0.77,
+   "slope_abs_p90_pct": 1.2,
+   "slope_n": 2,
+   "slope_days": [
+    "11/25"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 2,
+   "up_east": -0.998,
+   "up_north": -0.068,
+   "dir_src": "지형 가정"
+  },
+  "3876": {
+   "slope_abs_median_pct": 5.49,
+   "slope_abs_p90_pct": 5.99,
+   "slope_n": 7,
+   "slope_days": [
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 7,
+   "up_east": -0.602,
+   "up_north": -0.798,
+   "dir_src": "주행"
+  },
+  "3879": {
+   "slope_abs_median_pct": 0.4,
+   "slope_abs_p90_pct": 0.4,
+   "slope_n": 1,
+   "slope_days": [
+    "11/20"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 1,
+   "up_east": -0.078,
+   "up_north": -0.997,
+   "dir_src": "지형 가정"
+  },
+  "3880": {
+   "slope_abs_median_pct": 0.13,
+   "slope_abs_p90_pct": 0.84,
+   "slope_n": 8,
+   "slope_days": [
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 0.71,
+   "dir_n": 8,
+   "up_east": -0.322,
+   "up_north": -0.947,
+   "dir_src": "지형 가정"
+  },
+  "3881": {
+   "slope_abs_median_pct": 0.19,
+   "slope_abs_p90_pct": 0.55,
+   "slope_n": 10,
+   "slope_days": [
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 10,
+   "up_east": -0.506,
+   "up_north": -0.863,
+   "dir_src": "지형 가정"
+  },
+  "3882": {
+   "slope_abs_median_pct": 0.22,
+   "slope_abs_p90_pct": 0.41,
+   "slope_n": 13,
+   "slope_days": [
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 0.53,
+   "dir_n": 13,
+   "up_east": -0.534,
+   "up_north": -0.845,
+   "dir_src": "지형 가정"
+  },
+  "3883": {
+   "slope_abs_median_pct": 0.61,
+   "slope_abs_p90_pct": 0.88,
+   "slope_n": 12,
+   "slope_days": [
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 0.98,
+   "dir_n": 12,
+   "up_east": -0.284,
+   "up_north": -0.959,
+   "dir_src": "지형 가정"
+  },
+  "3884": {
+   "slope_abs_median_pct": 0.84,
+   "slope_abs_p90_pct": 9.03,
+   "slope_n": 15,
+   "slope_days": [
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 0.74,
+   "dir_n": 15,
+   "up_east": -0.534,
+   "up_north": -0.846,
+   "dir_src": "주행"
+  },
+  "3885": {
+   "slope_abs_median_pct": 0.55,
+   "slope_abs_p90_pct": 0.68,
+   "slope_n": 9,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 9,
+   "up_east": -0.147,
+   "up_north": -0.989,
+   "dir_src": "지형 가정"
+  },
+  "3886": {
+   "slope_abs_median_pct": 0.18,
+   "slope_abs_p90_pct": 0.28,
+   "slope_n": 9,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.03,
+   "dir_n": 9,
+   "up_east": -0.418,
+   "up_north": -0.908,
+   "dir_src": "지형 가정"
+  },
+  "3887": {
+   "slope_abs_median_pct": 0.17,
+   "slope_abs_p90_pct": 0.75,
+   "slope_n": 8,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.85,
+   "dir_n": 8,
+   "up_east": -0.708,
+   "up_north": -0.706,
+   "dir_src": "지형 가정"
+  },
+  "3888": {
+   "slope_abs_median_pct": 0.26,
+   "slope_abs_p90_pct": 0.39,
+   "slope_n": 11,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.44,
+   "dir_n": 11,
+   "up_east": -0.893,
+   "up_north": -0.449,
+   "dir_src": "지형 가정"
+  },
+  "3889": {
+   "slope_abs_median_pct": 0.27,
+   "slope_abs_p90_pct": 0.49,
+   "slope_n": 10,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.73,
+   "dir_n": 10,
+   "up_east": -0.966,
+   "up_north": -0.257,
+   "dir_src": "지형 가정"
+  },
+  "3890": {
+   "slope_abs_median_pct": 0.35,
+   "slope_abs_p90_pct": 0.72,
+   "slope_n": 10,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.15,
+   "dir_n": 10,
+   "up_east": -0.976,
+   "up_north": -0.219,
+   "dir_src": "지형 가정"
+  },
+  "3891": {
+   "slope_abs_median_pct": 0.13,
+   "slope_abs_p90_pct": 0.44,
+   "slope_n": 10,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.03,
+   "dir_n": 10,
+   "up_east": -0.921,
+   "up_north": -0.39,
+   "dir_src": "지형 가정"
+  },
+  "3892": {
+   "slope_abs_median_pct": 0.06,
+   "slope_abs_p90_pct": 0.41,
+   "slope_n": 9,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.55,
+   "dir_n": 9,
+   "up_east": -0.767,
+   "up_north": -0.642,
+   "dir_src": "지형 가정"
+  },
+  "3893": {
+   "slope_abs_median_pct": 1.1,
+   "slope_abs_p90_pct": 2.35,
+   "slope_n": 8,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.53,
+   "dir_n": 7,
+   "up_east": -0.663,
+   "up_north": -0.749,
+   "dir_src": "지형 가정"
+  },
+  "3894": {
+   "slope_abs_median_pct": 0.74,
+   "slope_abs_p90_pct": 1.31,
+   "slope_n": 10,
+   "slope_days": [
+    "11/19",
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 0.83,
+   "dir_n": 10,
+   "up_east": -0.675,
+   "up_north": -0.738,
+   "dir_src": "지형 가정"
+  },
+  "3895": {
+   "slope_abs_median_pct": 0.33,
+   "slope_abs_p90_pct": 0.51,
+   "slope_n": 10,
+   "slope_days": [
+    "11/19",
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 0.41,
+   "dir_n": 10,
+   "up_east": -0.741,
+   "up_north": -0.671,
+   "dir_src": "지형 가정"
+  },
+  "3896": {
+   "slope_abs_median_pct": 0.17,
+   "slope_abs_p90_pct": 0.6,
+   "slope_n": 14,
+   "slope_days": [
+    "11/19",
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 0.39,
+   "dir_n": 14,
+   "up_east": -0.814,
+   "up_north": -0.581,
+   "dir_src": "지형 가정"
+  },
+  "3897": {
+   "slope_abs_median_pct": 0.2,
+   "slope_abs_p90_pct": 0.39,
+   "slope_n": 13,
+   "slope_days": [
+    "11/19",
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 0.77,
+   "dir_n": 13,
+   "up_east": -0.87,
+   "up_north": -0.492,
+   "dir_src": "지형 가정"
+  },
+  "3898": {
+   "slope_abs_median_pct": 0.33,
+   "slope_abs_p90_pct": 0.64,
+   "slope_n": 12,
+   "slope_days": [
+    "11/19",
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 0.49,
+   "dir_n": 12,
+   "up_east": -0.907,
+   "up_north": -0.421,
+   "dir_src": "지형 가정"
+  },
+  "3899": {
+   "slope_abs_median_pct": 0.31,
+   "slope_abs_p90_pct": 0.65,
+   "slope_n": 13,
+   "slope_days": [
+    "11/19",
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 0.34,
+   "dir_n": 13,
+   "up_east": -0.925,
+   "up_north": -0.38,
+   "dir_src": "지형 가정"
+  },
+  "3900": {
+   "slope_abs_median_pct": 0.45,
+   "slope_abs_p90_pct": 1.19,
+   "slope_n": 12,
+   "slope_days": [
+    "11/19",
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 0.89,
+   "dir_n": 12,
+   "up_east": -0.925,
+   "up_north": -0.379,
+   "dir_src": "지형 가정"
+  },
+  "3901": {
+   "slope_abs_median_pct": 0.77,
+   "slope_abs_p90_pct": 1.33,
+   "slope_n": 12,
+   "slope_days": [
+    "11/19",
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 0.92,
+   "dir_n": 12,
+   "up_east": -0.901,
+   "up_north": -0.435,
+   "dir_src": "지형 가정"
+  },
+  "3902": {
+   "slope_abs_median_pct": 1.2,
+   "slope_abs_p90_pct": 1.5,
+   "slope_n": 12,
+   "slope_days": [
+    "11/19",
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 12,
+   "up_east": -0.818,
+   "up_north": 0.575,
+   "dir_src": "주행"
+  },
+  "3903": {
+   "slope_abs_median_pct": 1.08,
+   "slope_abs_p90_pct": 1.38,
+   "slope_n": 12,
+   "slope_days": [
+    "11/19",
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 0.9,
+   "dir_n": 12,
+   "up_east": -0.801,
+   "up_north": 0.599,
+   "dir_src": "주행"
+  },
+  "3904": {
+   "slope_abs_median_pct": 0.85,
+   "slope_abs_p90_pct": 1.61,
+   "slope_n": 12,
+   "slope_days": [
+    "11/19",
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 0.99,
+   "dir_n": 12,
+   "up_east": -0.439,
+   "up_north": -0.898,
+   "dir_src": "지형 가정"
+  },
+  "3905": {
+   "slope_abs_median_pct": 0.29,
+   "slope_abs_p90_pct": 0.7,
+   "slope_n": 13,
+   "slope_days": [
+    "11/19",
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 0.45,
+   "dir_n": 13,
+   "up_east": -0.187,
+   "up_north": -0.982,
+   "dir_src": "지형 가정"
+  },
+  "3906": {
+   "slope_abs_median_pct": 0.59,
+   "slope_abs_p90_pct": 0.87,
+   "slope_n": 14,
+   "slope_days": [
+    "11/19",
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 0.97,
+   "dir_n": 14,
+   "up_east": 0.007,
+   "up_north": -1.0,
+   "dir_src": "지형 가정"
+  },
+  "3907": {
+   "slope_abs_median_pct": 0.38,
+   "slope_abs_p90_pct": 0.93,
+   "slope_n": 12,
+   "slope_days": [
+    "11/19",
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 0.47,
+   "dir_n": 12,
+   "up_east": 0.125,
+   "up_north": -0.992,
+   "dir_src": "지형 가정"
+  },
+  "3908": {
+   "slope_abs_median_pct": 0.48,
+   "slope_abs_p90_pct": 0.74,
+   "slope_n": 13,
+   "slope_days": [
+    "11/19",
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 0.19,
+   "dir_n": 13,
+   "up_east": 0.176,
+   "up_north": -0.984,
+   "dir_src": "지형 가정"
+  },
+  "3909": {
+   "slope_abs_median_pct": 0.68,
+   "slope_abs_p90_pct": 0.98,
+   "slope_n": 12,
+   "slope_days": [
+    "11/19",
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 0.39,
+   "dir_n": 12,
+   "up_east": 0.165,
+   "up_north": -0.986,
+   "dir_src": "지형 가정"
+  },
+  "3910": {
+   "slope_abs_median_pct": 0.39,
+   "slope_abs_p90_pct": 0.94,
+   "slope_n": 12,
+   "slope_days": [
+    "11/19",
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 0.59,
+   "dir_n": 12,
+   "up_east": 0.09,
+   "up_north": -0.996,
+   "dir_src": "지형 가정"
+  },
+  "3911": {
+   "slope_abs_median_pct": 0.65,
+   "slope_abs_p90_pct": 3.44,
+   "slope_n": 20,
+   "slope_days": [
+    "11/19",
+    "11/20",
+    "11/25",
+    "11/27"
+   ],
+   "dir_consistency": 0.66,
+   "dir_n": 20,
+   "up_east": -0.702,
+   "up_north": -0.712,
+   "dir_src": "주행"
+  },
+  "3912": {
+   "slope_abs_median_pct": 0.26,
+   "slope_abs_p90_pct": 1.23,
+   "slope_n": 13,
+   "slope_days": [
+    "11/25",
+    "11/27"
+   ],
+   "dir_consistency": 0.65,
+   "dir_n": 13,
+   "up_east": -0.321,
+   "up_north": -0.947,
+   "dir_src": "지형 가정"
+  },
+  "3913": {
+   "slope_abs_median_pct": 0.4,
+   "slope_abs_p90_pct": 0.78,
+   "slope_n": 14,
+   "slope_days": [
+    "11/25",
+    "11/27"
+   ],
+   "dir_consistency": 0.2,
+   "dir_n": 14,
+   "up_east": -0.627,
+   "up_north": -0.779,
+   "dir_src": "지형 가정"
+  },
+  "3914": {
+   "slope_abs_median_pct": 0.26,
+   "slope_abs_p90_pct": 0.56,
+   "slope_n": 13,
+   "slope_days": [
+    "11/25",
+    "11/27"
+   ],
+   "dir_consistency": 0.65,
+   "dir_n": 13,
+   "up_east": -0.844,
+   "up_north": -0.536,
+   "dir_src": "지형 가정"
+  },
+  "3915": {
+   "slope_abs_median_pct": 0.4,
+   "slope_abs_p90_pct": 1.0,
+   "slope_n": 14,
+   "slope_days": [
+    "11/25",
+    "11/27"
+   ],
+   "dir_consistency": 0.55,
+   "dir_n": 14,
+   "up_east": -0.937,
+   "up_north": -0.35,
+   "dir_src": "지형 가정"
+  },
+  "3916": {
+   "slope_abs_median_pct": 0.36,
+   "slope_abs_p90_pct": 1.22,
+   "slope_n": 9,
+   "slope_days": [
+    "11/25",
+    "11/27"
+   ],
+   "dir_consistency": 0.71,
+   "dir_n": 9,
+   "up_east": -0.967,
+   "up_north": -0.253,
+   "dir_src": "지형 가정"
+  },
+  "3917": {
+   "slope_abs_median_pct": 0.51,
+   "slope_abs_p90_pct": 0.87,
+   "slope_n": 7,
+   "slope_days": [
+    "11/25",
+    "11/27"
+   ],
+   "dir_consistency": 0.55,
+   "dir_n": 7,
+   "up_east": -0.978,
+   "up_north": -0.21,
+   "dir_src": "지형 가정"
+  },
+  "3918": {
+   "slope_abs_median_pct": 0.22,
+   "slope_abs_p90_pct": 0.63,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.94,
+   "dir_n": 4,
+   "up_east": -0.982,
+   "up_north": -0.189,
+   "dir_src": "지형 가정"
+  },
+  "3919": {
+   "slope_abs_median_pct": 0.49,
+   "slope_abs_p90_pct": 1.14,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.17,
+   "dir_n": 4,
+   "up_east": -0.985,
+   "up_north": -0.174,
+   "dir_src": "지형 가정"
+  },
+  "3920": {
+   "slope_abs_median_pct": 0.42,
+   "slope_abs_p90_pct": 0.79,
+   "slope_n": 9,
+   "slope_days": [
+    "11/25",
+    "11/27"
+   ],
+   "dir_consistency": 0.53,
+   "dir_n": 9,
+   "up_east": -0.988,
+   "up_north": -0.156,
+   "dir_src": "지형 가정"
+  },
+  "3921": {
+   "slope_abs_median_pct": 0.36,
+   "slope_abs_p90_pct": 1.2,
+   "slope_n": 17,
+   "slope_days": [
+    "11/25",
+    "11/27"
+   ],
+   "dir_consistency": 0.94,
+   "dir_n": 17,
+   "up_east": -0.991,
+   "up_north": -0.133,
+   "dir_src": "지형 가정"
+  },
+  "3922": {
+   "slope_abs_median_pct": 0.72,
+   "slope_abs_p90_pct": 1.02,
+   "slope_n": 15,
+   "slope_days": [
+    "11/25",
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 15,
+   "up_east": -0.994,
+   "up_north": -0.106,
+   "dir_src": "지형 가정"
+  },
+  "3923": {
+   "slope_abs_median_pct": 0.74,
+   "slope_abs_p90_pct": 0.74,
+   "slope_n": 1,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 1,
+   "up_east": -0.997,
+   "up_north": -0.077,
+   "dir_src": "지형 가정"
+  },
+  "3927": {
+   "slope_abs_median_pct": 0.99,
+   "slope_abs_p90_pct": 1.45,
+   "slope_n": 4,
+   "slope_days": [
+    "11/25"
+   ],
+   "dir_consistency": 0.93,
+   "dir_n": 4,
+   "up_east": -0.999,
+   "up_north": 0.033,
+   "dir_src": "지형 가정"
+  },
+  "3975": {
+   "slope_abs_median_pct": 1.21,
+   "slope_abs_p90_pct": 4.15,
+   "slope_n": 8,
+   "slope_days": [
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 0.93,
+   "dir_n": 8,
+   "up_east": -0.516,
+   "up_north": -0.857,
+   "dir_src": "주행"
+  },
+  "3976": {
+   "slope_abs_median_pct": 0.16,
+   "slope_abs_p90_pct": 1.52,
+   "slope_n": 10,
+   "slope_days": [
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 0.22,
+   "dir_n": 8,
+   "up_east": 0.502,
+   "up_north": -0.865,
+   "dir_src": "지형 가정"
+  },
+  "3977": {
+   "slope_abs_median_pct": 0.39,
+   "slope_abs_p90_pct": 1.36,
+   "slope_n": 25,
+   "slope_days": [
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 0.13,
+   "dir_n": 15,
+   "up_east": 0.272,
+   "up_north": -0.962,
+   "dir_src": "지형 가정"
+  },
+  "3978": {
+   "slope_abs_median_pct": 0.25,
+   "slope_abs_p90_pct": 0.31,
+   "slope_n": 11,
+   "slope_days": [
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 0.13,
+   "dir_n": 11,
+   "up_east": -0.021,
+   "up_north": -1.0,
+   "dir_src": "지형 가정"
+  },
+  "3979": {
+   "slope_abs_median_pct": 0.3,
+   "slope_abs_p90_pct": 0.57,
+   "slope_n": 9,
+   "slope_days": [
+    "11/20",
+    "11/27"
+   ],
+   "dir_consistency": 0.49,
+   "dir_n": 9,
+   "up_east": -0.355,
+   "up_north": -0.935,
+   "dir_src": "지형 가정"
+  },
+  "3980": {
+   "slope_abs_median_pct": 0.18,
+   "slope_abs_p90_pct": 0.32,
+   "slope_n": 3,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 3,
+   "up_east": -0.646,
+   "up_north": -0.763,
+   "dir_src": "지형 가정"
+  },
+  "4010": {
+   "slope_abs_median_pct": 1.07,
+   "slope_abs_p90_pct": 1.58,
+   "slope_n": 5,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 5,
+   "up_east": -0.597,
+   "up_north": -0.802,
+   "dir_src": "주행"
+  },
+  "4015": {
+   "slope_abs_median_pct": 0.12,
+   "slope_abs_p90_pct": 1.79,
+   "slope_n": 25,
+   "slope_days": [
+    "11/25"
+   ],
+   "dir_consistency": 0.76,
+   "dir_n": 5,
+   "up_east": 0.428,
+   "up_north": 0.904,
+   "dir_src": "주행"
+  },
+  "4016": {
+   "slope_abs_median_pct": 0.48,
+   "slope_abs_p90_pct": 0.65,
+   "slope_n": 2,
+   "slope_days": [
+    "11/25"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 2,
+   "up_east": -0.998,
+   "up_north": 0.06,
+   "dir_src": "지형 가정"
+  },
+  "4017": {
+   "slope_abs_median_pct": 0.38,
+   "slope_abs_p90_pct": 0.52,
+   "slope_n": 5,
+   "slope_days": [
+    "11/25"
+   ],
+   "dir_consistency": 0.19,
+   "dir_n": 5,
+   "up_east": -0.998,
+   "up_north": 0.059,
+   "dir_src": "지형 가정"
+  },
+  "4018": {
+   "slope_abs_median_pct": 0.47,
+   "slope_abs_p90_pct": 0.91,
+   "slope_n": 12,
+   "slope_days": [
+    "11/25",
+    "11/27"
+   ],
+   "dir_consistency": 0.21,
+   "dir_n": 12,
+   "up_east": -0.999,
+   "up_north": 0.054,
+   "dir_src": "지형 가정"
+  },
+  "4019": {
+   "slope_abs_median_pct": 0.56,
+   "slope_abs_p90_pct": 1.28,
+   "slope_n": 11,
+   "slope_days": [
+    "11/25",
+    "11/27"
+   ],
+   "dir_consistency": 0.56,
+   "dir_n": 11,
+   "up_east": -0.999,
+   "up_north": 0.052,
+   "dir_src": "지형 가정"
+  },
+  "4021": {
+   "slope_abs_median_pct": 1.29,
+   "slope_abs_p90_pct": 1.39,
+   "slope_n": 3,
+   "slope_days": [
+    "11/25",
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 3,
+   "up_east": 0.97,
+   "up_north": -0.245,
+   "dir_src": "주행"
+  },
+  "4022": {
+   "slope_abs_median_pct": 0.62,
+   "slope_abs_p90_pct": 0.98,
+   "slope_n": 8,
+   "slope_days": [
+    "11/25",
+    "11/27"
+   ],
+   "dir_consistency": 0.95,
+   "dir_n": 7,
+   "up_east": -0.997,
+   "up_north": 0.076,
+   "dir_src": "지형 가정"
+  },
+  "4023": {
+   "slope_abs_median_pct": 0.26,
+   "slope_abs_p90_pct": 0.79,
+   "slope_n": 9,
+   "slope_days": [
+    "11/25",
+    "11/27"
+   ],
+   "dir_consistency": 0.04,
+   "dir_n": 9,
+   "up_east": -0.996,
+   "up_north": 0.091,
+   "dir_src": "지형 가정"
+  },
+  "4024": {
+   "slope_abs_median_pct": 0.39,
+   "slope_abs_p90_pct": 0.9,
+   "slope_n": 9,
+   "slope_days": [
+    "11/25",
+    "11/27"
+   ],
+   "dir_consistency": 0.93,
+   "dir_n": 9,
+   "up_east": -0.994,
+   "up_north": 0.106,
+   "dir_src": "지형 가정"
+  },
+  "4025": {
+   "slope_abs_median_pct": 0.13,
+   "slope_abs_p90_pct": 0.78,
+   "slope_n": 5,
+   "slope_days": [
+    "11/25",
+    "11/27"
+   ],
+   "dir_consistency": 0.86,
+   "dir_n": 5,
+   "up_east": -0.993,
+   "up_north": 0.121,
+   "dir_src": "지형 가정"
+  },
+  "4026": {
+   "slope_abs_median_pct": 3.23,
+   "slope_abs_p90_pct": 3.62,
+   "slope_n": 4,
+   "slope_days": [
+    "11/25"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 4,
+   "up_east": -0.363,
+   "up_north": -0.932,
+   "dir_src": "주행"
+  },
+  "4074": {
+   "slope_abs_median_pct": 0.39,
+   "slope_abs_p90_pct": 0.5,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 4,
+   "up_east": 0.8,
+   "up_north": -0.6,
+   "dir_src": "지형 가정"
+  },
+  "4109": {
+   "slope_abs_median_pct": 1.09,
+   "slope_abs_p90_pct": 1.67,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 4,
+   "up_east": -0.607,
+   "up_north": -0.795,
+   "dir_src": "주행"
+  },
+  "4114": {
+   "slope_abs_median_pct": 1.17,
+   "slope_abs_p90_pct": 1.43,
+   "slope_n": 4,
+   "slope_days": [
+    "11/25"
+   ],
+   "dir_consistency": 0.19,
+   "dir_n": 4,
+   "up_east": -0.925,
+   "up_north": 0.38,
+   "dir_src": "지형 가정"
+  },
+  "4115": {
+   "slope_abs_median_pct": 0.89,
+   "slope_abs_p90_pct": 1.32,
+   "slope_n": 6,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.99,
+   "dir_n": 6,
+   "up_east": -0.938,
+   "up_north": 0.346,
+   "dir_src": "지형 가정"
+  },
+  "4116": {
+   "slope_abs_median_pct": 0.66,
+   "slope_abs_p90_pct": 1.29,
+   "slope_n": 10,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.92,
+   "dir_n": 10,
+   "up_east": -0.951,
+   "up_north": 0.31,
+   "dir_src": "지형 가정"
+  },
+  "4117": {
+   "slope_abs_median_pct": 0.33,
+   "slope_abs_p90_pct": 0.49,
+   "slope_n": 2,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 2,
+   "up_east": -0.96,
+   "up_north": 0.279,
+   "dir_src": "지형 가정"
+  },
+  "4118": {
+   "slope_abs_median_pct": 0.23,
+   "slope_abs_p90_pct": 0.48,
+   "slope_n": 3,
+   "slope_days": [
+    "11/25",
+    "11/27"
+   ],
+   "dir_consistency": 0.81,
+   "dir_n": 3,
+   "up_east": -0.967,
+   "up_north": 0.256,
+   "dir_src": "지형 가정"
+  },
+  "4119": {
+   "slope_abs_median_pct": 0.42,
+   "slope_abs_p90_pct": 0.91,
+   "slope_n": 10,
+   "slope_days": [
+    "11/25",
+    "11/27"
+   ],
+   "dir_consistency": 0.03,
+   "dir_n": 10,
+   "up_east": -0.971,
+   "up_north": 0.239,
+   "dir_src": "지형 가정"
+  },
+  "4120": {
+   "slope_abs_median_pct": 0.59,
+   "slope_abs_p90_pct": 0.96,
+   "slope_n": 7,
+   "slope_days": [
+    "11/25",
+    "11/27"
+   ],
+   "dir_consistency": 0.97,
+   "dir_n": 7,
+   "up_east": -0.973,
+   "up_north": 0.23,
+   "dir_src": "지형 가정"
+  },
+  "4124": {
+   "slope_abs_median_pct": 0.48,
+   "slope_abs_p90_pct": 0.79,
+   "slope_n": 3,
+   "slope_days": [
+    "11/25",
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 3,
+   "up_east": -0.972,
+   "up_north": 0.233,
+   "dir_src": "지형 가정"
+  },
+  "4125": {
+   "slope_abs_median_pct": 0.64,
+   "slope_abs_p90_pct": 7.22,
+   "slope_n": 7,
+   "slope_days": [
+    "11/25",
+    "11/27"
+   ],
+   "dir_consistency": 0.98,
+   "dir_n": 6,
+   "up_east": 0.675,
+   "up_north": -0.738,
+   "dir_src": "주행"
+  },
+  "4126": {
+   "slope_abs_median_pct": 3.49,
+   "slope_abs_p90_pct": 3.49,
+   "slope_n": 1,
+   "slope_days": [
+    "11/25"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 1,
+   "up_east": -0.97,
+   "up_north": 0.244,
+   "dir_src": "지형 가정"
+  },
+  "4173": {
+   "slope_abs_median_pct": 0.48,
+   "slope_abs_p90_pct": 0.97,
+   "slope_n": 5,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 5,
+   "up_east": 0.916,
+   "up_north": -0.4,
+   "dir_src": "지형 가정"
+  },
+  "4208": {
+   "slope_abs_median_pct": 0.79,
+   "slope_abs_p90_pct": 0.82,
+   "slope_n": 3,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 3,
+   "up_east": 0.916,
+   "up_north": -0.402,
+   "dir_src": "지형 가정"
+  },
+  "4209": {
+   "slope_abs_median_pct": 0.71,
+   "slope_abs_p90_pct": 0.71,
+   "slope_n": 1,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 1,
+   "up_east": 0.997,
+   "up_north": -0.072,
+   "dir_src": "지형 가정"
+  },
+  "4212": {
+   "slope_abs_median_pct": 0.78,
+   "slope_abs_p90_pct": 0.91,
+   "slope_n": 2,
+   "slope_days": [
+    "11/25",
+    "11/27"
+   ],
+   "dir_consistency": 0.99,
+   "dir_n": 2,
+   "up_east": -0.609,
+   "up_north": 0.793,
+   "dir_src": "지형 가정"
+  },
+  "4213": {
+   "slope_abs_median_pct": 0.55,
+   "slope_abs_p90_pct": 1.4,
+   "slope_n": 14,
+   "slope_days": [
+    "11/25",
+    "11/27"
+   ],
+   "dir_consistency": 0.22,
+   "dir_n": 14,
+   "up_east": -0.728,
+   "up_north": 0.685,
+   "dir_src": "지형 가정"
+  },
+  "4214": {
+   "slope_abs_median_pct": 0.44,
+   "slope_abs_p90_pct": 0.64,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.32,
+   "dir_n": 4,
+   "up_east": -0.798,
+   "up_north": 0.603,
+   "dir_src": "지형 가정"
+  },
+  "4216": {
+   "slope_abs_median_pct": 0.41,
+   "slope_abs_p90_pct": 1.0,
+   "slope_n": 8,
+   "slope_days": [
+    "11/25",
+    "11/27"
+   ],
+   "dir_consistency": 0.37,
+   "dir_n": 8,
+   "up_east": -0.875,
+   "up_north": 0.484,
+   "dir_src": "지형 가정"
+  },
+  "4217": {
+   "slope_abs_median_pct": 0.21,
+   "slope_abs_p90_pct": 0.6,
+   "slope_n": 7,
+   "slope_days": [
+    "11/25",
+    "11/27"
+   ],
+   "dir_consistency": 0.59,
+   "dir_n": 7,
+   "up_east": -0.897,
+   "up_north": 0.442,
+   "dir_src": "지형 가정"
+  },
+  "4272": {
+   "slope_abs_median_pct": 0.29,
+   "slope_abs_p90_pct": 0.58,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.23,
+   "dir_n": 4,
+   "up_east": 0.99,
+   "up_north": -0.145,
+   "dir_src": "지형 가정"
+  },
+  "4300": {
+   "slope_abs_median_pct": 0.41,
+   "slope_abs_p90_pct": 0.5,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.31,
+   "dir_n": 4,
+   "up_east": -0.232,
+   "up_north": -0.973,
+   "dir_src": "지형 가정"
+  },
+  "4301": {
+   "slope_abs_median_pct": 0.47,
+   "slope_abs_p90_pct": 0.51,
+   "slope_n": 3,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.8,
+   "dir_n": 3,
+   "up_east": 0.48,
+   "up_north": -0.877,
+   "dir_src": "지형 가정"
+  },
+  "4308": {
+   "slope_abs_median_pct": 2.19,
+   "slope_abs_p90_pct": 3.09,
+   "slope_n": 2,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 1,
+   "up_east": 0.947,
+   "up_north": 0.321,
+   "dir_src": "지형 가정"
+  },
+  "4310": {
+   "slope_abs_median_pct": 2.44,
+   "slope_abs_p90_pct": 2.71,
+   "slope_n": 4,
+   "slope_days": [
+    "11/25",
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 4,
+   "up_east": -1.0,
+   "up_north": 0.004,
+   "dir_src": "주행"
+  },
+  "4311": {
+   "slope_abs_median_pct": 0.62,
+   "slope_abs_p90_pct": 1.35,
+   "slope_n": 15,
+   "slope_days": [
+    "11/25",
+    "11/27"
+   ],
+   "dir_consistency": 0.65,
+   "dir_n": 15,
+   "up_east": -0.262,
+   "up_north": 0.965,
+   "dir_src": "지형 가정"
+  },
+  "4312": {
+   "slope_abs_median_pct": 1.19,
+   "slope_abs_p90_pct": 1.19,
+   "slope_n": 1,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 1,
+   "up_east": -0.477,
+   "up_north": 0.879,
+   "dir_src": "지형 가정"
+  },
+  "4313": {
+   "slope_abs_median_pct": 0.17,
+   "slope_abs_p90_pct": 0.17,
+   "slope_n": 1,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 1,
+   "up_east": -0.609,
+   "up_north": 0.793,
+   "dir_src": "지형 가정"
+  },
+  "4314": {
+   "slope_abs_median_pct": 0.17,
+   "slope_abs_p90_pct": 0.96,
+   "slope_n": 11,
+   "slope_days": [
+    "11/25",
+    "11/27"
+   ],
+   "dir_consistency": 0.56,
+   "dir_n": 11,
+   "up_east": -0.695,
+   "up_north": 0.719,
+   "dir_src": "지형 가정"
+  },
+  "4315": {
+   "slope_abs_median_pct": 0.7,
+   "slope_abs_p90_pct": 0.96,
+   "slope_n": 3,
+   "slope_days": [
+    "11/25",
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 3,
+   "up_east": -0.755,
+   "up_north": 0.655,
+   "dir_src": "지형 가정"
+  },
+  "4371": {
+   "slope_abs_median_pct": 1.77,
+   "slope_abs_p90_pct": 3.33,
+   "slope_n": 5,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.44,
+   "dir_n": 2,
+   "up_east": 0.991,
+   "up_north": 0.137,
+   "dir_src": "지형 가정"
+  },
+  "4372": {
+   "slope_abs_median_pct": 0.15,
+   "slope_abs_p90_pct": 0.83,
+   "slope_n": 5,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.3,
+   "dir_n": 4,
+   "up_east": 0.999,
+   "up_north": 0.041,
+   "dir_src": "지형 가정"
+  },
+  "4373": {
+   "slope_abs_median_pct": 0.26,
+   "slope_abs_p90_pct": 0.4,
+   "slope_n": 3,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.33,
+   "dir_n": 3,
+   "up_east": 1.0,
+   "up_north": -0.019,
+   "dir_src": "지형 가정"
+  },
+  "4375": {
+   "slope_abs_median_pct": 0.71,
+   "slope_abs_p90_pct": 0.81,
+   "slope_n": 2,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.18,
+   "dir_n": 2,
+   "up_east": 0.948,
+   "up_north": 0.318,
+   "dir_src": "지형 가정"
+  },
+  "4376": {
+   "slope_abs_median_pct": 0.17,
+   "slope_abs_p90_pct": 0.48,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.88,
+   "dir_n": 4,
+   "up_east": 0.289,
+   "up_north": 0.957,
+   "dir_src": "지형 가정"
+  },
+  "4377": {
+   "slope_abs_median_pct": 0.35,
+   "slope_abs_p90_pct": 0.76,
+   "slope_n": 5,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.04,
+   "dir_n": 5,
+   "up_east": -0.168,
+   "up_north": 0.986,
+   "dir_src": "지형 가정"
+  },
+  "4378": {
+   "slope_abs_median_pct": 0.55,
+   "slope_abs_p90_pct": 0.82,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 4,
+   "up_east": 0.017,
+   "up_north": 1.0,
+   "dir_src": "지형 가정"
+  },
+  "4379": {
+   "slope_abs_median_pct": 0.39,
+   "slope_abs_p90_pct": 0.61,
+   "slope_n": 5,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.93,
+   "dir_n": 5,
+   "up_east": 0.64,
+   "up_north": 0.768,
+   "dir_src": "지형 가정"
+  },
+  "4380": {
+   "slope_abs_median_pct": 0.23,
+   "slope_abs_p90_pct": 0.66,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 4,
+   "up_east": 0.885,
+   "up_north": 0.465,
+   "dir_src": "지형 가정"
+  },
+  "4381": {
+   "slope_abs_median_pct": 0.65,
+   "slope_abs_p90_pct": 0.76,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 4,
+   "up_east": 0.841,
+   "up_north": 0.542,
+   "dir_src": "지형 가정"
+  },
+  "4382": {
+   "slope_abs_median_pct": 0.58,
+   "slope_abs_p90_pct": 0.71,
+   "slope_n": 5,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.99,
+   "dir_n": 5,
+   "up_east": 0.626,
+   "up_north": 0.78,
+   "dir_src": "지형 가정"
+  },
+  "4383": {
+   "slope_abs_median_pct": 0.59,
+   "slope_abs_p90_pct": 0.9,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 4,
+   "up_east": 0.39,
+   "up_north": 0.921,
+   "dir_src": "지형 가정"
+  },
+  "4384": {
+   "slope_abs_median_pct": 0.08,
+   "slope_abs_p90_pct": 0.14,
+   "slope_n": 5,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 5,
+   "up_east": 0.345,
+   "up_north": 0.939,
+   "dir_src": "지형 가정"
+  },
+  "4385": {
+   "slope_abs_median_pct": 0.35,
+   "slope_abs_p90_pct": 0.61,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 4,
+   "up_east": 0.717,
+   "up_north": 0.697,
+   "dir_src": "지형 가정"
+  },
+  "4386": {
+   "slope_abs_median_pct": 0.4,
+   "slope_abs_p90_pct": 0.75,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.76,
+   "dir_n": 4,
+   "up_east": 0.979,
+   "up_north": -0.205,
+   "dir_src": "지형 가정"
+  },
+  "4387": {
+   "slope_abs_median_pct": 0.6,
+   "slope_abs_p90_pct": 1.09,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.99,
+   "dir_n": 4,
+   "up_east": 0.824,
+   "up_north": -0.567,
+   "dir_src": "지형 가정"
+  },
+  "4388": {
+   "slope_abs_median_pct": 0.48,
+   "slope_abs_p90_pct": 0.52,
+   "slope_n": 3,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 3,
+   "up_east": 0.719,
+   "up_north": -0.695,
+   "dir_src": "지형 가정"
+  },
+  "4389": {
+   "slope_abs_median_pct": 0.53,
+   "slope_abs_p90_pct": 0.89,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 4,
+   "up_east": 0.537,
+   "up_north": -0.843,
+   "dir_src": "지형 가정"
+  },
+  "4390": {
+   "slope_abs_median_pct": 0.73,
+   "slope_abs_p90_pct": 1.37,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.99,
+   "dir_n": 4,
+   "up_east": -0.968,
+   "up_north": -0.253,
+   "dir_src": "지형 가정"
+  },
+  "4391": {
+   "slope_abs_median_pct": 0.36,
+   "slope_abs_p90_pct": 0.71,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.97,
+   "dir_n": 4,
+   "up_east": -0.915,
+   "up_north": 0.404,
+   "dir_src": "지형 가정"
+  },
+  "4392": {
+   "slope_abs_median_pct": 0.12,
+   "slope_abs_p90_pct": 0.57,
+   "slope_n": 5,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.54,
+   "dir_n": 5,
+   "up_east": -0.868,
+   "up_north": 0.497,
+   "dir_src": "지형 가정"
+  },
+  "4393": {
+   "slope_abs_median_pct": 0.57,
+   "slope_abs_p90_pct": 0.78,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.6,
+   "dir_n": 4,
+   "up_east": -0.853,
+   "up_north": 0.523,
+   "dir_src": "지형 가정"
+  },
+  "4394": {
+   "slope_abs_median_pct": 0.1,
+   "slope_abs_p90_pct": 0.6,
+   "slope_n": 5,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.29,
+   "dir_n": 5,
+   "up_east": -0.852,
+   "up_north": 0.524,
+   "dir_src": "지형 가정"
+  },
+  "4395": {
+   "slope_abs_median_pct": 0.36,
+   "slope_abs_p90_pct": 0.95,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.23,
+   "dir_n": 4,
+   "up_east": -0.86,
+   "up_north": 0.51,
+   "dir_src": "지형 가정"
+  },
+  "4396": {
+   "slope_abs_median_pct": 0.27,
+   "slope_abs_p90_pct": 0.48,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.13,
+   "dir_n": 4,
+   "up_east": -0.879,
+   "up_north": 0.477,
+   "dir_src": "지형 가정"
+  },
+  "4397": {
+   "slope_abs_median_pct": 0.5,
+   "slope_abs_p90_pct": 0.73,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.99,
+   "dir_n": 4,
+   "up_east": -0.912,
+   "up_north": 0.41,
+   "dir_src": "지형 가정"
+  },
+  "4398": {
+   "slope_abs_median_pct": 0.73,
+   "slope_abs_p90_pct": 0.84,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.47,
+   "dir_n": 4,
+   "up_east": -0.979,
+   "up_north": 0.203,
+   "dir_src": "지형 가정"
+  },
+  "4400": {
+   "slope_abs_median_pct": 0.66,
+   "slope_abs_p90_pct": 0.66,
+   "slope_n": 1,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 1,
+   "up_east": 0.712,
+   "up_north": -0.702,
+   "dir_src": "지형 가정"
+  },
+  "4401": {
+   "slope_abs_median_pct": 0.46,
+   "slope_abs_p90_pct": 0.86,
+   "slope_n": 5,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.63,
+   "dir_n": 5,
+   "up_east": 0.822,
+   "up_north": -0.57,
+   "dir_src": "지형 가정"
+  },
+  "4402": {
+   "slope_abs_median_pct": 0.37,
+   "slope_abs_p90_pct": 0.58,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 4,
+   "up_east": 0.88,
+   "up_north": -0.475,
+   "dir_src": "지형 가정"
+  },
+  "4403": {
+   "slope_abs_median_pct": 0.44,
+   "slope_abs_p90_pct": 1.0,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.68,
+   "dir_n": 4,
+   "up_east": 0.928,
+   "up_north": -0.374,
+   "dir_src": "지형 가정"
+  },
+  "4404": {
+   "slope_abs_median_pct": 0.63,
+   "slope_abs_p90_pct": 0.65,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.36,
+   "dir_n": 4,
+   "up_east": 0.969,
+   "up_north": -0.247,
+   "dir_src": "지형 가정"
+  },
+  "4405": {
+   "slope_abs_median_pct": 0.48,
+   "slope_abs_p90_pct": 0.92,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.25,
+   "dir_n": 4,
+   "up_east": 0.997,
+   "up_north": -0.076,
+   "dir_src": "지형 가정"
+  },
+  "4406": {
+   "slope_abs_median_pct": 0.61,
+   "slope_abs_p90_pct": 1.02,
+   "slope_n": 5,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.8,
+   "dir_n": 5,
+   "up_east": 0.987,
+   "up_north": 0.16,
+   "dir_src": "지형 가정"
+  },
+  "4407": {
+   "slope_abs_median_pct": 0.63,
+   "slope_abs_p90_pct": 1.34,
+   "slope_n": 8,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.2,
+   "dir_n": 7,
+   "up_east": 0.886,
+   "up_north": 0.463,
+   "dir_src": "지형 가정"
+  },
+  "4408": {
+   "slope_abs_median_pct": 0.76,
+   "slope_abs_p90_pct": 2.11,
+   "slope_n": 15,
+   "slope_days": [
+    "11/25",
+    "11/27"
+   ],
+   "dir_consistency": 0.77,
+   "dir_n": 15,
+   "up_east": -0.946,
+   "up_north": 0.325,
+   "dir_src": "주행"
+  },
+  "4409": {
+   "slope_abs_median_pct": 3.5,
+   "slope_abs_p90_pct": 3.93,
+   "slope_n": 11,
+   "slope_days": [
+    "11/25",
+    "11/27"
+   ],
+   "dir_consistency": 0.99,
+   "dir_n": 11,
+   "up_east": -0.964,
+   "up_north": 0.267,
+   "dir_src": "주행"
+  },
+  "4411": {
+   "slope_abs_median_pct": 1.07,
+   "slope_abs_p90_pct": 1.33,
+   "slope_n": 6,
+   "slope_days": [
+    "11/25",
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 6,
+   "up_east": -0.989,
+   "up_north": 0.147,
+   "dir_src": "주행"
+  },
+  "4412": {
+   "slope_abs_median_pct": 0.53,
+   "slope_abs_p90_pct": 0.89,
+   "slope_n": 10,
+   "slope_days": [
+    "11/25",
+    "11/27"
+   ],
+   "dir_consistency": 0.8,
+   "dir_n": 10,
+   "up_east": -0.414,
+   "up_north": 0.91,
+   "dir_src": "지형 가정"
+  },
+  "4472": {
+   "slope_abs_median_pct": 0.45,
+   "slope_abs_p90_pct": 0.45,
+   "slope_n": 1,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 1,
+   "up_east": 0.946,
+   "up_north": 0.325,
+   "dir_src": "지형 가정"
+  },
+  "4473": {
+   "slope_abs_median_pct": 0.51,
+   "slope_abs_p90_pct": 0.75,
+   "slope_n": 5,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.29,
+   "dir_n": 5,
+   "up_east": 0.907,
+   "up_north": 0.42,
+   "dir_src": "지형 가정"
+  },
+  "4474": {
+   "slope_abs_median_pct": 0.36,
+   "slope_abs_p90_pct": 0.6,
+   "slope_n": 2,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.83,
+   "dir_n": 2,
+   "up_east": 0.748,
+   "up_north": 0.664,
+   "dir_src": "지형 가정"
+  },
+  "4493": {
+   "slope_abs_median_pct": 0.65,
+   "slope_abs_p90_pct": 0.8,
+   "slope_n": 3,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 3,
+   "up_east": -0.667,
+   "up_north": 0.745,
+   "dir_src": "지형 가정"
+  },
+  "4494": {
+   "slope_abs_median_pct": 0.36,
+   "slope_abs_p90_pct": 0.62,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 4,
+   "up_east": -0.701,
+   "up_north": 0.713,
+   "dir_src": "지형 가정"
+  },
+  "4495": {
+   "slope_abs_median_pct": 0.46,
+   "slope_abs_p90_pct": 0.72,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.02,
+   "dir_n": 4,
+   "up_east": -0.726,
+   "up_north": 0.688,
+   "dir_src": "지형 가정"
+  },
+  "4496": {
+   "slope_abs_median_pct": 0.4,
+   "slope_abs_p90_pct": 0.81,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 4,
+   "up_east": -0.743,
+   "up_north": 0.67,
+   "dir_src": "지형 가정"
+  },
+  "4497": {
+   "slope_abs_median_pct": 0.88,
+   "slope_abs_p90_pct": 1.43,
+   "slope_n": 5,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.43,
+   "dir_n": 5,
+   "up_east": -0.728,
+   "up_north": 0.686,
+   "dir_src": "지형 가정"
+  },
+  "4498": {
+   "slope_abs_median_pct": 0.57,
+   "slope_abs_p90_pct": 2.17,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.39,
+   "dir_n": 4,
+   "up_east": 0.971,
+   "up_north": 0.238,
+   "dir_src": "지형 가정"
+  },
+  "4499": {
+   "slope_abs_median_pct": 0.26,
+   "slope_abs_p90_pct": 0.46,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.73,
+   "dir_n": 4,
+   "up_east": 0.919,
+   "up_north": -0.395,
+   "dir_src": "지형 가정"
+  },
+  "4500": {
+   "slope_abs_median_pct": 0.31,
+   "slope_abs_p90_pct": 0.55,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 4,
+   "up_east": 0.927,
+   "up_north": -0.376,
+   "dir_src": "지형 가정"
+  },
+  "4501": {
+   "slope_abs_median_pct": 0.23,
+   "slope_abs_p90_pct": 0.5,
+   "slope_n": 5,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.12,
+   "dir_n": 5,
+   "up_east": 0.95,
+   "up_north": -0.312,
+   "dir_src": "지형 가정"
+  },
+  "4502": {
+   "slope_abs_median_pct": 0.25,
+   "slope_abs_p90_pct": 0.45,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.06,
+   "dir_n": 4,
+   "up_east": 0.976,
+   "up_north": -0.218,
+   "dir_src": "지형 가정"
+  },
+  "4503": {
+   "slope_abs_median_pct": 0.24,
+   "slope_abs_p90_pct": 0.38,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.62,
+   "dir_n": 4,
+   "up_east": 0.996,
+   "up_north": -0.09,
+   "dir_src": "지형 가정"
+  },
+  "4504": {
+   "slope_abs_median_pct": 0.38,
+   "slope_abs_p90_pct": 1.16,
+   "slope_n": 5,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.83,
+   "dir_n": 5,
+   "up_east": 0.997,
+   "up_north": 0.077,
+   "dir_src": "지형 가정"
+  },
+  "4505": {
+   "slope_abs_median_pct": 3.34,
+   "slope_abs_p90_pct": 4.14,
+   "slope_n": 2,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 1,
+   "up_east": 0.958,
+   "up_north": 0.287,
+   "dir_src": "지형 가정"
+  },
+  "4507": {
+   "slope_abs_median_pct": 2.24,
+   "slope_abs_p90_pct": 4.99,
+   "slope_n": 9,
+   "slope_days": [
+    "11/25",
+    "11/27"
+   ],
+   "dir_consistency": 0.68,
+   "dir_n": 9,
+   "up_east": -0.999,
+   "up_north": -0.048,
+   "dir_src": "주행"
+  },
+  "4508": {
+   "slope_abs_median_pct": 2.96,
+   "slope_abs_p90_pct": 4.3,
+   "slope_n": 9,
+   "slope_days": [
+    "11/25",
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 9,
+   "up_east": -0.939,
+   "up_north": 0.344,
+   "dir_src": "주행"
+  },
+  "4509": {
+   "slope_abs_median_pct": 1.3,
+   "slope_abs_p90_pct": 2.48,
+   "slope_n": 9,
+   "slope_days": [
+    "11/25",
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 9,
+   "up_east": -0.958,
+   "up_north": 0.288,
+   "dir_src": "주행"
+  },
+  "4510": {
+   "slope_abs_median_pct": 0.47,
+   "slope_abs_p90_pct": 0.89,
+   "slope_n": 4,
+   "slope_days": [
+    "11/25",
+    "11/27"
+   ],
+   "dir_consistency": 0.56,
+   "dir_n": 4,
+   "up_east": -0.064,
+   "up_north": 0.998,
+   "dir_src": "지형 가정"
+  },
+  "4571": {
+   "slope_abs_median_pct": 0.3,
+   "slope_abs_p90_pct": 0.43,
+   "slope_n": 3,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.43,
+   "dir_n": 3,
+   "up_east": 0.838,
+   "up_north": 0.546,
+   "dir_src": "지형 가정"
+  },
+  "4572": {
+   "slope_abs_median_pct": 0.35,
+   "slope_abs_p90_pct": 0.56,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.19,
+   "dir_n": 4,
+   "up_east": 0.787,
+   "up_north": 0.617,
+   "dir_src": "지형 가정"
+  },
+  "4573": {
+   "slope_abs_median_pct": 0.5,
+   "slope_abs_p90_pct": 0.94,
+   "slope_n": 5,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.89,
+   "dir_n": 5,
+   "up_east": 0.614,
+   "up_north": 0.79,
+   "dir_src": "지형 가정"
+  },
+  "4574": {
+   "slope_abs_median_pct": 0.4,
+   "slope_abs_p90_pct": 0.68,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 4,
+   "up_east": 0.331,
+   "up_north": 0.944,
+   "dir_src": "지형 가정"
+  },
+  "4575": {
+   "slope_abs_median_pct": 0.3,
+   "slope_abs_p90_pct": 0.39,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 4,
+   "up_east": 0.161,
+   "up_north": 0.987,
+   "dir_src": "지형 가정"
+  },
+  "4576": {
+   "slope_abs_median_pct": 0.29,
+   "slope_abs_p90_pct": 0.59,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.81,
+   "dir_n": 4,
+   "up_east": 0.3,
+   "up_north": 0.954,
+   "dir_src": "지형 가정"
+  },
+  "4577": {
+   "slope_abs_median_pct": 0.3,
+   "slope_abs_p90_pct": 0.51,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.18,
+   "dir_n": 4,
+   "up_east": 0.661,
+   "up_north": 0.751,
+   "dir_src": "지형 가정"
+  },
+  "4578": {
+   "slope_abs_median_pct": 0.83,
+   "slope_abs_p90_pct": 1.07,
+   "slope_n": 5,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.86,
+   "dir_n": 5,
+   "up_east": 0.881,
+   "up_north": 0.473,
+   "dir_src": "지형 가정"
+  },
+  "4579": {
+   "slope_abs_median_pct": 0.47,
+   "slope_abs_p90_pct": 0.67,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.03,
+   "dir_n": 4,
+   "up_east": 0.926,
+   "up_north": 0.377,
+   "dir_src": "지형 가정"
+  },
+  "4580": {
+   "slope_abs_median_pct": 0.72,
+   "slope_abs_p90_pct": 1.19,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 4,
+   "up_east": 0.903,
+   "up_north": 0.43,
+   "dir_src": "지형 가정"
+  },
+  "4581": {
+   "slope_abs_median_pct": 0.29,
+   "slope_abs_p90_pct": 0.44,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.48,
+   "dir_n": 4,
+   "up_east": 0.87,
+   "up_north": 0.493,
+   "dir_src": "지형 가정"
+  },
+  "4582": {
+   "slope_abs_median_pct": 0.94,
+   "slope_abs_p90_pct": 1.41,
+   "slope_n": 4,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.33,
+   "dir_n": 4,
+   "up_east": 0.892,
+   "up_north": 0.453,
+   "dir_src": "지형 가정"
+  },
+  "4583": {
+   "slope_abs_median_pct": 0.64,
+   "slope_abs_p90_pct": 1.83,
+   "slope_n": 5,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 5,
+   "up_east": 0.966,
+   "up_north": 0.259,
+   "dir_src": "지형 가정"
+  },
+  "4584": {
+   "slope_abs_median_pct": 0.94,
+   "slope_abs_p90_pct": 3.22,
+   "slope_n": 5,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.63,
+   "dir_n": 5,
+   "up_east": 0.541,
+   "up_north": -0.841,
+   "dir_src": "주행"
+  },
+  "4585": {
+   "slope_abs_median_pct": 0.08,
+   "slope_abs_p90_pct": 0.12,
+   "slope_n": 2,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 2,
+   "up_east": 0.999,
+   "up_north": -0.048,
+   "dir_src": "지형 가정"
+  },
+  "4590": {
+   "slope_abs_median_pct": 0.65,
+   "slope_abs_p90_pct": 1.16,
+   "slope_n": 2,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 1,
+   "up_east": -0.158,
+   "up_north": 0.987,
+   "dir_src": "지형 가정"
+  },
+  "4591": {
+   "slope_abs_median_pct": 0.35,
+   "slope_abs_p90_pct": 0.73,
+   "slope_n": 5,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 5,
+   "up_east": -0.328,
+   "up_north": 0.945,
+   "dir_src": "지형 가정"
+  },
+  "4592": {
+   "slope_abs_median_pct": 0.71,
+   "slope_abs_p90_pct": 0.71,
+   "slope_n": 1,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 1.0,
+   "dir_n": 1,
+   "up_east": -0.429,
+   "up_north": 0.903,
+   "dir_src": "지형 가정"
+  },
+  "4605": {
+   "slope_abs_median_pct": 1.36,
+   "slope_abs_p90_pct": 3.4,
+   "slope_n": 3,
+   "slope_days": [
+    "11/27"
+   ],
+   "dir_consistency": 0.99,
+   "dir_n": 2,
+   "up_east": 0.919,
+   "up_north": -0.395,
+   "dir_src": "주행"
+  },
+  "4606": {
+   "slope_abs_median_pct": 2.54,
+   "slope_abs_p90_pct": 3.38,
+   "slope_n": 4,
+   "slope_days": [
+    "11/25",
+    "11/27"
+   ],
+   "dir_consistency": 0.3,
+   "dir_n": 4,
+   "up_east": 0.672,
+   "up_north": 0.741,
+   "dir_src": "지형 가정"
+  }
+ }
+}

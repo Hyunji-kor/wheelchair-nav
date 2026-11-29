@@ -1,0 +1,238 @@
+"""휴대폰 길찾기 화면(index.html)이 읽는 데이터 한 파일을 만든다.
+
+    python -m scripts.build_nav_data          # → nav-data.js, data/entrance_gaps.json
+
+칸(노드): 10m 격자 칸 중 휠체어가 실제로 지나간 칸.
+  - 재질: data/observations_2026-11-27_v3_wheel_ahead.csv (3차 재질 모델 + 바퀴 앞 영역) 칸 안 다수결
+  - 경사: data/slope_cells.json (scripts.build_slope_cells). 크기와 오르막 방향
+  - 편안함: data/comfort.geojson 2초 창 편안함 비용의 칸 중앙값 (1 = 11/27 실험 전체 보통).
+    없는 칸은 같은 재질 칸들의 중앙값으로 채우고 comfort_from = '재질 추정'
+간선: 변이나 꼭짓점을 맞댄 두 칸의 중심을 잇는다.
+
+도로로 채운 칸: 아래 건물의 출입구는 마지막 주행 칸에서 80m 안팎 떨어져 있고 그 사이가 도로다(현장 설명).
+  OpenStreetMap 길(data/osm_highways.json)을 따라 마지막 칸에서 출입구까지 지나는 칸을 더한다.
+  재질은 아스팔트로 두고, 경사는 비워 둔다(화면에서 미측정 가정값을 쓴다). source = 'OSM 도로(미주행)'.
+
+출입구: entrances/entrances.geojson 전체(출입구 45곳, 장소 1곳). 칸 경계까지 가장 가까운 칸을 도착 칸으로 쓴다.
+  도로로 채운 칸은 그 건물 출입구에만 쓴다(다른 건물 앞 빈 구간은 보도블록이라 주행 기록으로 채운다).
+  30m 넘게 떨어진 곳은 data/entrance_gaps.json에 남긴다(현장에서 칸을 채울 목록).
+"""
+from __future__ import annotations
+
+import csv
+import heapq
+import json
+from collections import Counter, defaultdict
+from pathlib import Path
+
+import numpy as np
+
+from navtools.campus_grid import load_campus_grid
+from navtools.geo import haversine_m
+
+ROOT = Path(__file__).resolve().parents[1]
+OBS = ROOT / "data/observations_2026-11-27_v3_wheel_ahead.csv"
+SLOPE = ROOT / "data/slope_cells.json"
+COMFORT = ROOT / "data/comfort.geojson"
+ENTRANCES = ROOT / "entrances/entrances.geojson"
+ROADS = ROOT / "data/osm_highways.json"
+OUT = ROOT / "nav-data.js"
+GAPS = ROOT / "data/entrance_gaps.json"
+ROAD_FILL_BUILDINGS = ("송도학사 F", "송도학사 G", "포스코그린빌딩")
+GAP_M = 30.0
+NEAR_GAP_M = 15.0    # 화면이 경고를 띄우는 거리
+SURFACE_KO = {"blocks": "보도블록", "asphalt": "아스팔트(빨간 길 포함)", "cement": "시멘트", "urethane": "우레탄",
+              "soil_stone": "흙·돌", "other": "판석 등 기타"}
+
+
+class Cells:
+    def __init__(self):
+        self.grid = load_campus_grid()
+        self.grid.init_grid()
+        self.pos = {c["grid_id"]: ij for ij, c in self.grid.grid.items()}
+
+    def id_of(self, lat, lon):
+        return self.grid.grid[self.grid.get_grid(lat, lon)]["grid_id"]
+
+    def node(self, gid):
+        i, j = self.pos[gid]
+        corners = self.grid.get_cell_corners(i, j)
+        return {"id": gid, "r": i, "c": j,
+                "center": [round(float(np.mean([p[0] for p in corners])), 7), round(float(np.mean([p[1] for p in corners])), 7)],
+                "corners": [[round(a, 7), round(b, 7)] for a, b in corners]}
+
+    def gap_m(self, lat, lon, n):
+        """출입구에서 칸 n의 경계까지 거리."""
+        g = self.grid
+        down, across = g.to_grid_offsets(lat, lon)
+        i, j = n["r"], n["c"]
+        near = g.to_geographic(min(max(down, g.row_edge(i)), g.row_edge(i + 1)),
+                               min(max(across, g.column_edge(j)), g.column_edge(j + 1)))
+        return haversine_m(lon, lat, near[1], near[0])
+
+
+def road_path(roads, start, end):
+    """OSM 길 꼭짓점 그래프에서 start → end([위도, 경도])에 가장 가까운 꼭짓점 사이 최단 경로."""
+    key = lambda p: (round(p["lat"], 7), round(p["lon"], 7))
+    adj = defaultdict(list)
+    for w in roads["elements"]:
+        if w["tags"].get("highway") == "steps":
+            continue
+        pts = [key(p) for p in w["geometry"]]
+        for a, b in zip(pts, pts[1:]):
+            d = haversine_m(a[1], a[0], b[1], b[0])
+            adj[a].append((b, d)); adj[b].append((a, d))
+    nearest = lambda q: min(adj, key=lambda v: haversine_m(q[1], q[0], v[1], v[0]))
+    src, dst = nearest(start), nearest(end)
+    dist, prev, heap = {src: 0.0}, {}, [(0.0, src)]
+    while heap:
+        c, u = heapq.heappop(heap)
+        if u == dst:
+            break
+        if c > dist[u]:
+            continue
+        for v, d in adj[u]:
+            if c + d < dist.get(v, float("inf")):
+                dist[v], prev[v] = c + d, u
+                heapq.heappush(heap, (c + d, v))
+    if dst not in dist:
+        return None
+    path = [dst]
+    while path[-1] != src:
+        path.append(prev[path[-1]])
+    return [list(start)] + [list(p) for p in reversed(path)] + [list(end)]
+
+
+def sample(line, step_m=2.0):
+    for (a, b) in zip(line, line[1:]):
+        n = max(1, int(haversine_m(a[1], a[0], b[1], b[0]) / step_m))
+        for k in range(n + 1):
+            yield a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n
+
+
+def main() -> int:
+    cells = Cells()
+    surf = defaultdict(Counter)
+    for r in csv.DictReader(OBS.open(encoding="utf-8-sig")):
+        if r["latitude"]:
+            try:
+                surf[cells.id_of(float(r["latitude"]), float(r["longitude"]))][r["surface_label"] or "unknown"] += 1
+            except ValueError:
+                pass
+    slope_payload = json.loads(SLOPE.read_text(encoding="utf-8"))
+    slope = {int(k): v for k, v in slope_payload["cells"].items()}
+    comfort = defaultdict(list)
+    for f in json.loads(COMFORT.read_text(encoding="utf-8"))["features"]:
+        lon, lat = f["geometry"]["coordinates"][:2]
+        try:
+            comfort[cells.id_of(lat, lon)].append(f["properties"]["comfort_cost"])
+        except ValueError:
+            pass
+
+    nodes = {}
+    for gid in sorted(set(surf) | set(slope)):
+        node = cells.node(gid)
+        node["source"] = "주행"
+        known = Counter({k: v for k, v in surf[gid].items() if k != "unknown"})
+        if known:
+            label, n = known.most_common(1)[0]
+            node.update(surface=label, surface_share=round(n / sum(surf[gid].values()), 2), obs=sum(surf[gid].values()))
+        if gid in slope:
+            s = slope[gid]
+            node.update(slope=s["slope_abs_median_pct"], slope_p90=s["slope_abs_p90_pct"], slope_n=s["slope_n"])
+            if "up_east" in s:
+                node.update(up=[s["up_east"], s["up_north"]], dir_src=s["dir_src"])
+        if comfort[gid]:
+            node.update(comfort=round(float(np.median(comfort[gid])), 3), comfort_n=len(comfort[gid]), comfort_from="측정")
+        nodes[gid] = node
+    by_surface = defaultdict(list)
+    for n in nodes.values():
+        if n.get("comfort_from") == "측정" and "surface" in n:
+            by_surface[n["surface"]].append(n["comfort"])
+    surface_comfort = {k: round(float(np.median(v)), 3) for k, v in by_surface.items()}
+
+    feats = json.loads(ENTRANCES.read_text(encoding="utf-8"))["features"]
+
+    def nearest(lat, lon, building=None):
+        """도로로 채운 칸은 그 칸을 채운 건물의 출입구만 쓴다. 다른 건물의 빈 구간은 보도블록이라 현장 주행으로 채운다."""
+        return min((cells.gap_m(lat, lon, n), n["id"]) for n in nodes.values()
+                   if n["source"] == "주행" or n.get("fill_for") == building)
+
+    # 도로로 칸 채우기
+    roads = json.loads(ROADS.read_text(encoding="utf-8"))
+    filled = {}
+    for f in feats:
+        p = f["properties"]
+        if p["building_name"] not in ROAD_FILL_BUILDINGS:
+            continue
+        lon, lat = f["geometry"]["coordinates"][:2]
+        gap, gid = nearest(lat, lon)
+        if gap <= GAP_M:
+            continue
+        line = road_path(roads, nodes[gid]["center"], [lat, lon])
+        if line is None:
+            continue
+        added = 0
+        for a, b in sample(line):
+            try:
+                cid = cells.id_of(a, b)
+            except ValueError:
+                continue
+            if cid not in nodes:
+                n = cells.node(cid)
+                n.update(source="OSM 도로(미주행)", surface="asphalt", fill_for=p["building_name"])
+                if "asphalt" in surface_comfort:
+                    n.update(comfort=surface_comfort["asphalt"], comfort_from="재질 추정")
+                nodes[cid] = n
+                added += 1
+        filled[p["building_name"]] = filled.get(p["building_name"], 0) + added
+
+    for n in nodes.values():
+        if "comfort" not in n and n.get("surface") in surface_comfort:
+            n.update(comfort=surface_comfort[n["surface"]], comfort_from="재질 추정")
+    edges, at = [], {(n["r"], n["c"]): n for n in nodes.values()}
+    for (r, c), n in at.items():
+        for dr, dc in ((0, 1), (1, -1), (1, 0), (1, 1)):
+            m = at.get((r + dr, c + dc))
+            if m:
+                edges.append([n["id"], m["id"], round(haversine_m(n["center"][1], n["center"][0], m["center"][1], m["center"][0]), 2)])
+
+    entrances, gaps = [], []
+    for f in feats:
+        p = f["properties"]
+        lon, lat = f["geometry"]["coordinates"][:2]
+        gap, gid = nearest(lat, lon, p["building_name"])
+        w = p.get("wheelchair") or {}
+        e = {"id": p["id"], "kind": p["kind"], "building": p["building_name"], "name": p.get("entrance_name") or "",
+             "lat": lat, "lon": lon, "recommended": w.get("recommended"), "reasons": w.get("reasons") or [],
+             "stairs": p["stairs"]["state"], "stairs_count": p["stairs"]["amount"],
+             "threshold": p["threshold_cm"]["state"], "threshold_cm": p["threshold_cm"]["amount"],
+             "ramp": p["ramp"], "door": p["door_type"], "hours": p.get("opening_hours"), "note": p.get("note"),
+             "assumed": p.get("assumed") or [], "photo": p.get("photo_file"), "recorded_at": (p.get("recorded_at") or "")[:10],
+             "target": gid, "target_m": round(gap, 1)}
+        entrances.append(e)
+        if gap > NEAR_GAP_M:
+            gaps.append({k: e[k] for k in ("building", "name", "kind", "lat", "lon", "target", "target_m")} |
+                        {"fill": "보도블록 칸 현장 주행 필요" if gap > GAP_M else "화면 경고만 (15~30m)"})
+    gaps.sort(key=lambda g: -g["target_m"])
+
+    data = {"generated_from": {"observations": OBS.name, "slope": SLOPE.name, "comfort": COMFORT.name, "entrances": "entrances/entrances.geojson",
+                               "roads": ROADS.name},
+            "slope_sign_by_day": slope_payload["sign_by_day"], "surface_ko": SURFACE_KO, "surface_comfort": surface_comfort,
+            "nodes": list(nodes.values()), "edges": edges, "entrances": entrances}
+    OUT.write_text("window.NAV_DATA = " + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ";\n", encoding="utf-8")
+    GAPS.write_text(json.dumps({"rule": f"마지막 칸(칸 경계)에서 {GAP_M:g}m 넘게 떨어진 출입구", "road_filled": filled,
+                                "remaining": [g for g in gaps if g["target_m"] > GAP_M],
+                                "warn_15_30m": [g for g in gaps if g["target_m"] <= GAP_M]}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    src = Counter(n["source"] for n in nodes.values())
+    print(f"칸 {len(nodes)}개 {dict(src)}, 간선 {len(edges)}개, 출입구·장소 {len(entrances)}곳")
+    print("도로로 채운 칸", filled)
+    print("오르막 방향", dict(Counter(n.get("dir_src") for n in nodes.values() if "slope" in n)))
+    far = [g for g in gaps if g["target_m"] > GAP_M]
+    print(f"{GAP_M:g}m 넘는 곳 {len(far)}곳:", [(g["building"], g["name"], g["target_m"]) for g in far])
+    print(f"15~{GAP_M:g}m {len(gaps) - len(far)}곳:", [(g["building"], g["name"], g["target_m"]) for g in gaps if g not in far])
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

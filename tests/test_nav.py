@@ -64,7 +64,7 @@ def test_slope_direction_units():
 
 
 def test_dorm_gaps_filled_with_blocks():
-    """기숙사 출입구 앞 빈 구간은 보도블록 칸으로 채운다 (12/1 현장 확인)."""
+    """기숙사 출입구 앞 빈 구간은 보도블록 칸으로 채운다 (11/30 현장 확인)."""
     d = nav()
     nodes = {n["id"]: n for n in d["nodes"]}
     for e in d["entrances"]:

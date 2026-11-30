@@ -41,7 +41,7 @@ img.photo { width:100%; max-height:200px; object-fit:cover; border-radius:8px; m
 <div id="map"></div>
 <div id="toast"></div>
 <div id="sheet">
-  <h1>휠체어 길찾기 <span class="muted">2차 보완본 · 11/19~11/27 주행 데이터 · 12/1 현장 확인 반영</span></h1>
+  <h1>휠체어 길찾기 <span class="muted">2차 보완본 · 11/19~11/27 주행 데이터 · 11/30 현장 확인 반영</span></h1>
   <div class="row">
     <input id="dest-search" type="text" placeholder="건물이나 출입구 이름" list="dest-list" autocomplete="off">
     <datalist id="dest-list"></datalist>
@@ -87,7 +87,7 @@ img.photo { width:100%; max-height:200px; object-fit:cover; border-radius:8px; m
   </div>
   <div class="muted">
     <b>계산 방식.</b> 휠체어가 지나간 10m 칸을 길로 쓴다. 기숙사(송도학사) 출입구 앞 빈 구간은 보도블록 칸으로 채웠고,
-    포스코그린빌딩 앞은 지도의 도로로 채운 뒤 '도움 필요 구간'으로 표시했다(보도가 없어 차도를 지나야 함, 12/1 현장 확인).
+    포스코그린빌딩 앞은 지도의 도로로 채운 뒤 '도움 필요 구간'으로 표시했다(보도가 없어 차도를 지나야 함, 11/30 현장 확인).
     칸마다 경사 크기와 오르막 방향을 구해, 지나가는 방향의 경사를 오르막(+)과 내리막(−)으로 나눈다.
     휠체어 추천 비용 = 거리 × (1 + 3 × (오르막/8.33)² + 2 × (내리막/8.33)² + 1 × (옆 기울기/8.33)² + 0.5 × (편안함 − 1)), 칸마다 절반씩 계산.
     오르막 방향은 주행 기록으로 정하고, 기록으로 못 정한 칸은 "종합관·진리관 아래, 셔틀버스·양자·지혜관 위, 기숙사 제일 아래"로 가정한다.

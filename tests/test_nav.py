@@ -61,3 +61,25 @@ def test_slope_direction_units():
         if "up_east" in c:
             assert abs(np.hypot(c["up_east"], c["up_north"]) - 1) < 0.01
             assert c["dir_src"] in ("주행", "지형 가정")
+
+
+def test_dorm_gaps_filled_with_blocks():
+    """기숙사 출입구 앞 빈 구간은 보도블록 칸으로 채운다 (12/1 현장 확인)."""
+    d = nav()
+    nodes = {n["id"]: n for n in d["nodes"]}
+    for e in d["entrances"]:
+        if (e["building"] or "").startswith("송도학사"):
+            assert e["target_m"] <= 15
+    for n in nodes.values():
+        if (n.get("fill_for") or "").startswith("송도학사"):
+            assert n["surface"] == "blocks" and n["source"] == "블록 채움(미주행)"
+
+
+def test_posco_marked_assist_needed():
+    """포스코그린빌딩 앞은 보도가 없어 도움 필요로 표시한다. 길은 막지 않는다."""
+    d = nav()
+    posco = [e for e in d["entrances"] if e["building"] == "포스코그린빌딩"]
+    assert posco and all(e.get("assist") for e in posco)
+    assert all(not e.get("assist") for e in d["entrances"] if e["building"] != "포스코그린빌딩")
+    assist_cells = [n for n in d["nodes"] if n.get("assist")]
+    assert assist_cells and all(n["fill_for"] == "포스코그린빌딩" for n in assist_cells)

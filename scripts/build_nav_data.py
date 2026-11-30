@@ -9,9 +9,14 @@
     없는 칸은 같은 재질 칸들의 중앙값으로 채우고 comfort_from = '재질 추정'
 간선: 변이나 꼭짓점을 맞댄 두 칸의 중심을 잇는다.
 
-도로로 채운 칸: 아래 건물의 출입구는 마지막 주행 칸에서 80m 안팎 떨어져 있고 그 사이가 도로다(현장 설명).
-  OpenStreetMap 길(data/osm_highways.json)을 따라 마지막 칸에서 출입구까지 지나는 칸을 더한다.
-  재질은 아스팔트로 두고, 경사는 비워 둔다(화면에서 미측정 가정값을 쓴다). source = 'OSM 도로(미주행)'.
+주행 기록 없이 채운 칸 (경사는 비워 둔다. 화면에서 미측정 가정값 5.2%를 쓴다):
+  - 송도학사 F·G, 포스코그린빌딩: 마지막 주행 칸에서 80m 안팎 떨어져 있어 OpenStreetMap 길(data/osm_highways.json)을
+    따라 칸을 더한다.
+  - 기숙사(송도학사) 출입구가 마지막 칸에서 15m 넘게 떨어져 있으면, 다른 건물을 가로지르지 않는 가장 가까운
+    주행 칸에서 출입구까지 직선으로 칸을 더한다.
+  - 기숙사 길은 보도블록으로 채운다(12/1 현장 확인). source = '블록 채움(미주행)'.
+  - 포스코그린빌딩 앞은 도로(아스팔트)로 두고 assist = true. 보도가 확보되지 않아 차도를 지나야 하므로 휠체어는
+    도움이 필요하다(12/1 현장 확인). 길은 막지 않고 화면에서 경고한다.
 
 출입구: entrances/entrances.geojson 전체(출입구 45곳, 장소 1곳). 칸 경계까지 가장 가까운 칸을 도착 칸으로 쓴다.
   도로로 채운 칸은 그 건물 출입구에만 쓴다(다른 건물 앞 빈 구간은 보도블록이라 주행 기록으로 채운다).
@@ -39,6 +44,10 @@ ROADS = ROOT / "data/osm_highways.json"
 OUT = ROOT / "nav-data.js"
 GAPS = ROOT / "data/entrance_gaps.json"
 ROAD_FILL_BUILDINGS = ("송도학사 F", "송도학사 G", "포스코그린빌딩")
+BUILDINGS = ROOT / "data/buildings.json"
+DORM_PREFIX = "송도학사"
+ASSIST = {"포스코그린빌딩": "진입로에 보도가 확보되지 않아 차도를 지나야 해요. 휠체어는 도움이 필요해요 (12/1 현장 확인)."}
+FILL_SOURCE = {"blocks": "블록 채움(미주행)", "asphalt": "OSM 도로(미주행)"}
 GAP_M = 30.0
 NEAR_GAP_M = 15.0    # 화면이 경고를 띄우는 거리
 SURFACE_KO = {"blocks": "보도블록", "asphalt": "아스팔트(빨간 길 포함)", "cement": "시멘트", "urethane": "우레탄",
@@ -103,6 +112,59 @@ def road_path(roads, start, end):
     return [list(start)] + [list(p) for p in reversed(path)] + [list(end)]
 
 
+def is_dorm(building):
+    return (building or "").startswith(DORM_PREFIX)
+
+
+def _orient(a, b, c):
+    return (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
+
+
+def _segments_cross(p, q, a, b):
+    d1, d2, d3, d4 = _orient(a, b, p), _orient(a, b, q), _orient(p, q, a), _orient(p, q, b)
+    return (d1 > 0) != (d2 > 0) and (d3 > 0) != (d4 > 0)
+
+
+def _inside(pt, poly):
+    x, y, hit = pt[0], pt[1], False
+    for (x1, y1), (x2, y2) in zip(poly, poly[1:] + poly[:1]):
+        if (y1 > y) != (y2 > y) and x < x1 + (y - y1) * (x2 - x1) / (y2 - y1):
+            hit = not hit
+    return hit
+
+
+def line_hits(p, q, poly):
+    """선분 p-q([경도, 위도])가 건물 윤곽 poly와 겹치는지."""
+    if _inside(p, poly) or _inside(q, poly) or _inside(((p[0] + q[0]) / 2, (p[1] + q[1]) / 2), poly):
+        return True
+    return any(_segments_cross(p, q, a, b) for a, b in zip(poly, poly[1:] + poly[:1]))
+
+
+def inside_m(p, q, poly, d, step_m=1.0):
+    """선분 p-q 중 건물 윤곽 안에 들어가는 길이(m)."""
+    k = max(2, int(d / step_m))
+    pts = [(p[0] + (q[0] - p[0]) * i / k, p[1] + (q[1] - p[1]) * i / k) for i in range(k + 1)]
+    return sum(_inside(pt, poly) for pt in pts) * d / k
+
+
+def straight_fill(nodes, lat, lon, building, polys, max_m=90.0, own_m=12.0):
+    """다른 건물을 가로지르지 않는 가장 가까운 주행 칸 중심에서 출입구까지의 직선.
+    출입구 핀이 건물 윤곽 안쪽에 찍힌 경우가 있어, 목적 건물 안으로는 own_m까지만 들어가도 된다."""
+    best = None
+    for n in nodes.values():
+        if n["source"] != "주행":
+            continue
+        c = n["center"]
+        d = haversine_m(c[1], c[0], lon, lat)
+        if d > max_m or (best and d >= best[0]):
+            continue
+        p, q = (c[1], c[0]), (lon, lat)
+        if any(inside_m(p, q, poly, d) > own_m if name == building else line_hits(p, q, poly) for name, poly in polys):
+            continue
+        best = (d, [c, [lat, lon]])
+    return best[1] if best else None
+
+
 def sample(line, step_m=2.0):
     for (a, b) in zip(line, line[1:]):
         n = max(1, int(haversine_m(a[1], a[0], b[1], b[0]) / step_m))
@@ -158,20 +220,25 @@ def main() -> int:
         return min((cells.gap_m(lat, lon, n), n["id"]) for n in nodes.values()
                    if n["source"] == "주행" or n.get("fill_for") == building)
 
-    # 도로로 칸 채우기
+    # 주행 기록 없는 구간 채우기: 도로(OSM)를 따라가거나, 기숙사는 직선으로. 기숙사는 보도블록, 나머지는 아스팔트
     roads = json.loads(ROADS.read_text(encoding="utf-8"))
-    filled = {}
+    polys = [(b["name"], [tuple(pt) for pt in b["outline"][:-1]]) for b in json.loads(BUILDINGS.read_text(encoding="utf-8"))["buildings"]
+             if b.get("outline")]
+    filled, fill_surface = {}, {}
     for f in feats:
         p = f["properties"]
-        if p["building_name"] not in ROAD_FILL_BUILDINGS:
-            continue
+        building = p["building_name"]
         lon, lat = f["geometry"]["coordinates"][:2]
         gap, gid = nearest(lat, lon)
-        if gap <= GAP_M:
-            continue
-        line = road_path(roads, nodes[gid]["center"], [lat, lon])
+        line = None
+        if building in ROAD_FILL_BUILDINGS and gap > GAP_M:
+            line = road_path(roads, nodes[gid]["center"], [lat, lon])
+        # 기숙사는 15m 넘게 떨어진 출입구를 모두 직선 보도블록으로 잇는다 (도로 경로가 없을 때 포함)
+        if line is None and is_dorm(building) and gap > NEAR_GAP_M:
+            line = straight_fill(nodes, lat, lon, building, polys)
         if line is None:
             continue
+        surface = "blocks" if is_dorm(building) else "asphalt"
         added = 0
         for a, b in sample(line):
             try:
@@ -180,12 +247,15 @@ def main() -> int:
                 continue
             if cid not in nodes:
                 n = cells.node(cid)
-                n.update(source="OSM 도로(미주행)", surface="asphalt", fill_for=p["building_name"])
-                if "asphalt" in surface_comfort:
-                    n.update(comfort=surface_comfort["asphalt"], comfort_from="재질 추정")
+                n.update(source=FILL_SOURCE[surface], surface=surface, fill_for=building)
+                if building in ASSIST:
+                    n["assist"] = True
+                if surface in surface_comfort:
+                    n.update(comfort=surface_comfort[surface], comfort_from="재질 추정")
                 nodes[cid] = n
                 added += 1
-        filled[p["building_name"]] = filled.get(p["building_name"], 0) + added
+        filled[building] = filled.get(building, 0) + added
+        fill_surface[building] = surface
 
     for n in nodes.values():
         if "comfort" not in n and n.get("surface") in surface_comfort:
@@ -210,6 +280,8 @@ def main() -> int:
              "ramp": p["ramp"], "door": p["door_type"], "hours": p.get("opening_hours"), "note": p.get("note"),
              "assumed": p.get("assumed") or [], "photo": p.get("photo_file"), "recorded_at": (p.get("recorded_at") or "")[:10],
              "target": gid, "target_m": round(gap, 1)}
+        if p["building_name"] in ASSIST:
+            e["assist"] = ASSIST[p["building_name"]]
         entrances.append(e)
         if gap > NEAR_GAP_M:
             gaps.append({k: e[k] for k in ("building", "name", "kind", "lat", "lon", "target", "target_m")} |
@@ -221,12 +293,13 @@ def main() -> int:
             "slope_sign_by_day": slope_payload["sign_by_day"], "surface_ko": SURFACE_KO, "surface_comfort": surface_comfort,
             "nodes": list(nodes.values()), "edges": edges, "entrances": entrances}
     OUT.write_text("window.NAV_DATA = " + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ";\n", encoding="utf-8")
-    GAPS.write_text(json.dumps({"rule": f"마지막 칸(칸 경계)에서 {GAP_M:g}m 넘게 떨어진 출입구", "road_filled": filled,
+    GAPS.write_text(json.dumps({"rule": f"마지막 칸(칸 경계)에서 {GAP_M:g}m 넘게 떨어진 출입구", "road_filled": filled, "fill_surface": fill_surface, "assist": ASSIST,
                                 "remaining": [g for g in gaps if g["target_m"] > GAP_M],
                                 "warn_15_30m": [g for g in gaps if g["target_m"] <= GAP_M]}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     src = Counter(n["source"] for n in nodes.values())
     print(f"칸 {len(nodes)}개 {dict(src)}, 간선 {len(edges)}개, 출입구·장소 {len(entrances)}곳")
-    print("도로로 채운 칸", filled)
+    print("채운 칸", {k: f"{v}칸 {fill_surface[k]}" for k, v in filled.items()})
+    print("도움 필요 칸", sum(1 for n in nodes.values() if n.get("assist")))
     print("오르막 방향", dict(Counter(n.get("dir_src") for n in nodes.values() if "slope" in n)))
     far = [g for g in gaps if g["target_m"] > GAP_M]
     print(f"{GAP_M:g}m 넘는 곳 {len(far)}곳:", [(g["building"], g["name"], g["target_m"]) for g in far])

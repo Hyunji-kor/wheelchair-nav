@@ -3,7 +3,7 @@
     python -m scripts.build_nav_data          # → nav-data.js, data/entrance_gaps.json
 
 칸(노드): 10m 격자 칸 중 휠체어가 실제로 지나간 칸.
-  - 재질: data/observations_2026-11-27_v3_wheel_ahead.csv (3차 재질 모델 + 바퀴 앞 영역) 칸 안 다수결
+  - 재질: 11/27·12/01 관측 CSV의 바퀴 앞 영역 재질을 칸 안에서 다수결로 정한다.
   - 경사: data/slope_cells.json (scripts.build_slope_cells). 크기와 오르막 방향
   - 편안함: data/comfort.geojson 2초 창 편안함 비용의 칸 중앙값 (1 = 11/27 실험 전체 보통).
     없는 칸은 같은 재질 칸들의 중앙값으로 채우고 comfort_from = '재질 추정'
@@ -18,7 +18,7 @@
   - 포스코그린빌딩 앞은 도로(아스팔트)로 두고 assist = true. 보도가 확보되지 않아 차도를 지나야 하므로 휠체어는
     도움이 필요하다(11/30 현장 확인). 길은 막지 않고 화면에서 경고한다.
 
-출입구: entrances/entrances.geojson 전체(출입구 45곳, 장소 1곳). 칸 경계까지 가장 가까운 칸을 도착 칸으로 쓴다.
+출입구: entrances/entrances.geojson의 출입구와 장소 전체. 칸 경계까지 가장 가까운 칸을 도착 칸으로 쓴다.
   도로로 채운 칸은 그 건물 출입구에만 쓴다(다른 건물 앞 빈 구간은 보도블록이라 주행 기록으로 채운다).
   30m 넘게 떨어진 곳은 data/entrance_gaps.json에 남긴다(현장에서 칸을 채울 목록).
 """
@@ -36,7 +36,8 @@ from navtools.campus_grid import load_campus_grid
 from navtools.geo import haversine_m
 
 ROOT = Path(__file__).resolve().parents[1]
-OBS = ROOT / "data/observations_2026-11-27_v3_wheel_ahead.csv"
+OBSERVATIONS = (ROOT / "data/observations_2026-11-27_v3_wheel_ahead.csv",
+                ROOT / "data/observations_2026-12-01_supabase.csv")
 SLOPE = ROOT / "data/slope_cells.json"
 COMFORT = ROOT / "data/comfort.geojson"
 ENTRANCES = ROOT / "entrances/entrances.geojson"
@@ -47,6 +48,9 @@ ROAD_FILL_BUILDINGS = ("송도학사 F", "송도학사 G", "포스코그린빌�
 BUILDINGS = ROOT / "data/buildings.json"
 DORM_PREFIX = "송도학사"
 ASSIST = {"포스코그린빌딩": "진입로에 보도가 확보되지 않아 차도를 지나야 해요. 휠체어는 도움이 필요해요 (11/30 현장 확인)."}
+# 11/30 지도에 기록된 차도 구간. 주행 측정으로 채움 칸이 바뀌어도 도움 필요 표시는 유지한다.
+POSCO_ROAD_CELLS = (3924, 3925, 3926, 4020, 4224, 4324, 4423, 4522, 4621, 4720, 4814, 4815, 4816,
+                    4817, 4818, 4819, 4911, 4912, 4913, 4915, 4916, 4917, 5013, 5014, 5111, 5112)
 FILL_SOURCE = {"blocks": "블록 채움(미주행)", "asphalt": "OSM 도로(미주행)"}
 GAP_M = 30.0
 NEAR_GAP_M = 15.0    # 화면이 경고를 띄우는 거리
@@ -175,12 +179,15 @@ def sample(line, step_m=2.0):
 def main() -> int:
     cells = Cells()
     surf = defaultdict(Counter)
-    for r in csv.DictReader(OBS.open(encoding="utf-8-sig")):
-        if r["latitude"]:
-            try:
-                surf[cells.id_of(float(r["latitude"]), float(r["longitude"]))][r["surface_label"] or "unknown"] += 1
-            except ValueError:
-                pass
+    for path in OBSERVATIONS:
+        with path.open(encoding="utf-8-sig", newline="") as f:
+            for r in csv.DictReader(f):
+                if r["latitude"] and r["longitude"]:
+                    try:
+                        gid = cells.id_of(float(r["latitude"]), float(r["longitude"]))
+                    except ValueError:
+                        continue
+                    surf[gid][r["surface_label"] or "unknown"] += 1
     slope_payload = json.loads(SLOPE.read_text(encoding="utf-8"))
     slope = {int(k): v for k, v in slope_payload["cells"].items()}
     comfort = defaultdict(list)
@@ -225,6 +232,14 @@ def main() -> int:
     polys = [(b["name"], [tuple(pt) for pt in b["outline"][:-1]]) for b in json.loads(BUILDINGS.read_text(encoding="utf-8"))["buildings"]
              if b.get("outline")]
     filled, fill_surface = {}, {}
+    for gid in POSCO_ROAD_CELLS:
+        if gid not in nodes:
+            n = cells.node(gid)
+            n.update(source=FILL_SOURCE["asphalt"], surface="asphalt", fill_for="포스코그린빌딩")
+            nodes[gid] = n
+            filled["포스코그린빌딩"] = filled.get("포스코그린빌딩", 0) + 1
+            fill_surface["포스코그린빌딩"] = "asphalt"
+        nodes[gid]["assist"] = True
     for f in feats:
         p = f["properties"]
         building = p["building_name"]
@@ -288,7 +303,7 @@ def main() -> int:
                         {"fill": "보도블록 칸 현장 주행 필요" if gap > GAP_M else "화면 경고만 (15~30m)"})
     gaps.sort(key=lambda g: -g["target_m"])
 
-    data = {"generated_from": {"observations": OBS.name, "slope": SLOPE.name, "comfort": COMFORT.name, "entrances": "entrances/entrances.geojson",
+    data = {"generated_from": {"observations": [path.name for path in OBSERVATIONS], "slope": SLOPE.name, "comfort": COMFORT.name, "entrances": "entrances/entrances.geojson",
                                "roads": ROADS.name},
             "slope_sign_by_day": slope_payload["sign_by_day"], "surface_ko": SURFACE_KO, "surface_comfort": surface_comfort,
             "nodes": list(nodes.values()), "edges": edges, "entrances": entrances}

@@ -4,6 +4,7 @@ from pathlib import Path
 
 import numpy as np
 
+from scripts.build_nav_data import POSCO_ROAD_CELLS
 from scripts.build_slope_cells import estimate_bias
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -82,4 +83,6 @@ def test_posco_marked_assist_needed():
     assert posco and all(e.get("assist") for e in posco)
     assert all(not e.get("assist") for e in d["entrances"] if e["building"] != "포스코그린빌딩")
     assist_cells = [n for n in d["nodes"] if n.get("assist")]
-    assert assist_cells and all(n["fill_for"] == "포스코그린빌딩" for n in assist_cells)
+    assert set(POSCO_ROAD_CELLS) <= {n["id"] for n in assist_cells}
+    assert all(n.get("fill_for") == "포스코그린빌딩" or
+               (n["source"] == "주행" and n["id"] in POSCO_ROAD_CELLS) for n in assist_cells)

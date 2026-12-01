@@ -3,7 +3,7 @@
     python -m scripts.build_slope_cells       # data/slope_windows.csv → data/slope_cells.json
 
 입력 slope_windows.csv (한 행 = 2초 창): day, session, utc, lat, lon, slope_raw_pct, speed_mps
-  11/19, 11/20 Supabase slope_percent / 11/25 record_replay / 11/27 frames 기록 (팀 저장소 build_slope_windows)
+  11/19, 11/20, 12/01 Supabase slope_percent / 11/25 record_replay / 11/27 frames 기록
 
 1. 편향: 날마다 센서 장착 기울기가 달라 날마다 뺀다(중앙값 근처 ±2%만 남겨 중앙값 다시 구하기).
 2. 진행 방향: 같은 세션의 앞뒤 창 위치(약 ±2초)로 구한다. 이동이 2m 미만이거나 15m 넘으면(GPS 튐) 쓰지 않는다.

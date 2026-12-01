@@ -12,14 +12,14 @@
 
 | 위치 | 내용 |
 |---|---|
-| `index.html`, `nav-data.js`, `nav-config.js` | 휴대폰 화면 (GitHub Pages로 그대로 열림) |
+| `index.html`, `nav-data.js`, `nav-config.js`, `nav-turns.js` | 휴대폰 화면, 지도 데이터, 공유 설정, 회전 안내 (GitHub Pages로 그대로 열림) |
 | `entrances/` | 현장 등록 출입구 49건(출입구 48, 장소 1, 11/30 기준): 원본(`entrances_raw.json`), 지도용(`entrances.geojson`), 표(`entrances.csv`), 사진 사본(`photos/`) |
 | `data/` | 칸 데이터 입력: 경사 2초 창, 편안함, 재질 관측, 격자 설정, 건물 목록, OSM 길, 높이 기준 건물, 출입구 빈 구간 목록 |
 | `scripts/` | `export_entrances.py`(출입구 내려받기) → `build_slope_cells.py`(경사·오르막 방향) → `build_nav_data.py`(화면 데이터) |
 | `navtools/` | 격자·거리 계산. `gird.py`, `campus_grid.py`는 팀 저장소 코드 사본(작성 Fa1tumn) |
 | `sql/nav_reports.sql` | 막힘 신고 공유 표 (Supabase) |
 | `docs/` | 길찾기 설명([navigation.md](docs/navigation.md)), 2차 보완 내용 |
-| `tests/` | 데이터 검사 |
+| `tests/` | 데이터 검사와 실시간 회전 안내 검사 |
 
 ## 다시 만들기
 
@@ -29,6 +29,7 @@ python -m scripts.export_entrances --env ~/dev/Mobility-Aware-Accessibility-Map/
 python -m scripts.build_slope_cells
 python -m scripts.build_nav_data
 python -m pytest tests -q
+node --test tests/nav-turns.test.cjs
 python -m http.server 8000      # 브라우저에서 http://localhost:8000/
 git add -A && git commit -m "..." && git push    # 1~2분 뒤 휴대폰 주소에 반영
 ```

@@ -6,7 +6,7 @@ create table if not exists public.nav_reports (
   id         uuid primary key default gen_random_uuid(),
   created_at timestamptz not null default now(),
   kind       text not null check (kind in ('block', 'clear')),
-  cell       integer not null check (cell >= 0),          -- 10m 격자 칸 번호 (nav-data.js의 nodes.id)
+  cell       integer not null check (cell >= 0),          -- 이전 10m 번호 또는 1000000 + 현재 5m 번호
   lat        double precision,                            -- 칸 중심 (확인용)
   lon        double precision,
   note       text check (note is null or char_length(note) <= 200),

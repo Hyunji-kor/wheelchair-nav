@@ -2,12 +2,12 @@
 
     python -m scripts.build_nav_data          # → nav-data.js, data/entrance_gaps.json
 
-칸(노드): 10m 격자 칸 중 휠체어가 실제로 지나간 칸.
+칸(노드): 5m 격자 칸 중 휠체어가 실제로 지나간 칸에서 건물과 식재 영역을 뺀다.
   - 재질: 11/27·12/01 관측 CSV의 바퀴 앞 영역 재질을 칸 안에서 다수결로 정한다.
   - 경사: data/slope_cells.json (scripts.build_slope_cells). 크기와 오르막 방향
   - 편안함: data/comfort.geojson 2초 창 편안함 비용의 칸 중앙값 (1 = 11/27 실험 전체 보통).
     없는 칸은 같은 재질 칸들의 중앙값으로 채우고 comfort_from = '재질 추정'
-간선: 변이나 꼭짓점을 맞댄 두 칸의 중심을 잇는다.
+간선: 이웃 칸의 중심을 잇는다. 건물과 식재 영역을 지나는 연결은 제외하고 계단 연결은 보행 전용으로 남긴다.
 
 주행 기록 없이 채운 칸 (경사는 비워 둔다. 화면에서 미측정 가정값 5.2%를 쓴다):
   - 송도학사 F·G, 포스코그린빌딩: 마지막 주행 칸에서 80m 안팎 떨어져 있어 OpenStreetMap 길(data/osm_highways.json)을
@@ -34,6 +34,7 @@ import numpy as np
 
 from navtools.campus_grid import load_campus_grid
 from navtools.geo import haversine_m
+from navtools.outdoor import OutdoorMap
 
 ROOT = Path(__file__).resolve().parents[1]
 OBSERVATIONS = (ROOT / "data/observations_2026-11-27_v3_wheel_ahead.csv",
@@ -42,6 +43,7 @@ SLOPE = ROOT / "data/slope_cells.json"
 COMFORT = ROOT / "data/comfort.geojson"
 ENTRANCES = ROOT / "entrances/entrances.geojson"
 ROADS = ROOT / "data/osm_highways.json"
+BUILDING_PATHS = ROOT / "data/osm_building_paths.json"
 OUT = ROOT / "nav-data.js"
 GAPS = ROOT / "data/entrance_gaps.json"
 ROAD_FILL_BUILDINGS = ("송도학사 F", "송도학사 G", "포스코그린빌딩")
@@ -51,6 +53,8 @@ ASSIST = {"포스코그린빌딩": "진입로에 보도가 확보되지 않아 �
 # 11/30 지도에 기록된 차도 구간. 주행 측정으로 채움 칸이 바뀌어도 도움 필요 표시는 유지한다.
 POSCO_ROAD_CELLS = (3924, 3925, 3926, 4020, 4224, 4324, 4423, 4522, 4621, 4720, 4814, 4815, 4816,
                     4817, 4818, 4819, 4911, 4912, 4913, 4915, 4916, 4917, 5013, 5014, 5111, 5112)
+# 현장 확인으로 도움 필요 표시를 해제한 기존 10m 구간.
+POSCO_ASSIST_EXEMPT_CELLS = {3924, 4020}
 FILL_SOURCE = {"blocks": "블록 채움(미주행)", "asphalt": "OSM 도로(미주행)"}
 GAP_M = 30.0
 NEAR_GAP_M = 15.0    # 화면이 경고를 띄우는 거리
@@ -63,6 +67,8 @@ class Cells:
         self.grid = load_campus_grid()
         self.grid.init_grid()
         self.pos = {c["grid_id"]: ij for ij, c in self.grid.grid.items()}
+        self.outdoor = OutdoorMap(self.grid)
+        self.shapes = {}
 
     def id_of(self, lat, lon):
         return self.grid.grid[self.grid.get_grid(lat, lon)]["grid_id"]
@@ -70,18 +76,28 @@ class Cells:
     def node(self, gid):
         i, j = self.pos[gid]
         corners = self.grid.get_cell_corners(i, j)
-        return {"id": gid, "r": i, "c": j,
-                "center": [round(float(np.mean([p[0] for p in corners])), 7), round(float(np.mean([p[1] for p in corners])), 7)],
-                "corners": [[round(a, 7), round(b, 7)] for a, b in corners]}
+        shape = self.outdoor.clip(corners)
+        if shape is None:
+            return None
+        self.shapes[gid] = shape
+        center = shape.centroid
+        if not shape.contains(center):
+            center = shape.representative_point()
+        node = {"id": gid, "r": i, "c": j, "parent": self.parent_of(i, j),
+                "center": self.outdoor.latlng(center.coords[0]),
+                "corners": [self.outdoor.latlng(p) for p in list(shape.exterior.coords)[:-1]]}
+        if shape.interiors:
+            node["holes"] = [[self.outdoor.latlng(p) for p in ring.coords] for ring in shape.interiors]
+        if self.outdoor.stairs.covers(self.outdoor.polygon(corners).centroid):
+            node["wheelchair_blocked_reason"] = "계단 · 보행 가능 · 휠체어 통행 불가"
+        return node
+
+    def parent_of(self, row, column):
+        return (row // 2) * (self.grid.columns // 2) + column // 2 + 1
 
     def gap_m(self, lat, lon, n):
         """출입구에서 칸 n의 경계까지 거리."""
-        g = self.grid
-        down, across = g.to_grid_offsets(lat, lon)
-        i, j = n["r"], n["c"]
-        near = g.to_geographic(min(max(down, g.row_edge(i)), g.row_edge(i + 1)),
-                               min(max(across, g.column_edge(j)), g.column_edge(j + 1)))
-        return haversine_m(lon, lat, near[1], near[0])
+        return self.shapes[n["id"]].distance(self.outdoor.point((lat, lon)))
 
 
 def road_path(roads, start, end):
@@ -156,7 +172,7 @@ def straight_fill(nodes, lat, lon, building, polys, max_m=90.0, own_m=12.0):
     출입구 핀이 건물 윤곽 안쪽에 찍힌 경우가 있어, 목적 건물 안으로는 own_m까지만 들어가도 된다."""
     best = None
     for n in nodes.values():
-        if n["source"] != "주행":
+        if n["source"] != "주행" or n.get("wheelchair_blocked_reason"):
             continue
         c = n["center"]
         d = haversine_m(c[1], c[0], lon, lat)
@@ -189,6 +205,8 @@ def main() -> int:
                         continue
                     surf[gid][r["surface_label"] or "unknown"] += 1
     slope_payload = json.loads(SLOPE.read_text(encoding="utf-8"))
+    if slope_payload.get("cell_size_m") != cells.grid.size:
+        raise ValueError("현재 격자로 python -m scripts.build_slope_cells 를 먼저 실행하세요.")
     slope = {int(k): v for k, v in slope_payload["cells"].items()}
     comfort = defaultdict(list)
     for f in json.loads(COMFORT.read_text(encoding="utf-8"))["features"]:
@@ -201,6 +219,8 @@ def main() -> int:
     nodes = {}
     for gid in sorted(set(surf) | set(slope)):
         node = cells.node(gid)
+        if node is None:
+            continue
         node["source"] = "주행"
         known = Counter({k: v for k, v in surf[gid].items() if k != "unknown"})
         if known:
@@ -225,21 +245,33 @@ def main() -> int:
     def nearest(lat, lon, building=None):
         """도로로 채운 칸은 그 칸을 채운 건물의 출입구만 쓴다. 다른 건물의 빈 구간은 보도블록이라 현장 주행으로 채운다."""
         return min((cells.gap_m(lat, lon, n), n["id"]) for n in nodes.values()
-                   if n["source"] == "주행" or n.get("fill_for") == building)
+                   if not n.get("wheelchair_blocked_reason") and (n["source"] == "주행" or n.get("fill_for") == building))
 
     # 주행 기록 없는 구간 채우기: 도로(OSM)를 따라가거나, 기숙사는 직선으로. 기숙사는 보도블록, 나머지는 아스팔트
     roads = json.loads(ROADS.read_text(encoding="utf-8"))
     polys = [(b["name"], [tuple(pt) for pt in b["outline"][:-1]]) for b in json.loads(BUILDINGS.read_text(encoding="utf-8"))["buildings"]
              if b.get("outline")]
     filled, fill_surface = {}, {}
-    for gid in POSCO_ROAD_CELLS:
+    # 10m 현장 조사 범위를 같은 지리적 위치의 5m 칸에 적용한다.
+    for gid, (r, c) in cells.pos.items():
+        parent = cells.parent_of(r, c)
+        if gid not in nodes and cells.outdoor.stairs.covers(cells.outdoor.polygon(cells.grid.get_cell_corners(r, c)).centroid):
+            n = cells.node(gid)
+            if n:
+                n["source"] = "현장 확인"
+                nodes[gid] = n
+        if parent not in POSCO_ROAD_CELLS:
+            continue
         if gid not in nodes:
             n = cells.node(gid)
+            if n is None:
+                continue
             n.update(source=FILL_SOURCE["asphalt"], surface="asphalt", fill_for="포스코그린빌딩")
             nodes[gid] = n
             filled["포스코그린빌딩"] = filled.get("포스코그린빌딩", 0) + 1
             fill_surface["포스코그린빌딩"] = "asphalt"
-        nodes[gid]["assist"] = True
+        if parent not in POSCO_ASSIST_EXEMPT_CELLS:
+            nodes[gid]["assist"] = True
     for f in feats:
         p = f["properties"]
         building = p["building_name"]
@@ -262,8 +294,10 @@ def main() -> int:
                 continue
             if cid not in nodes:
                 n = cells.node(cid)
+                if n is None or n.get("wheelchair_blocked_reason"):
+                    continue
                 n.update(source=FILL_SOURCE[surface], surface=surface, fill_for=building)
-                if building in ASSIST:
+                if building in ASSIST and n["parent"] not in POSCO_ASSIST_EXEMPT_CELLS:
                     n["assist"] = True
                 if surface in surface_comfort:
                     n.update(comfort=surface_comfort[surface], comfort_from="재질 추정")
@@ -272,21 +306,74 @@ def main() -> int:
         filled[building] = filled.get(building, 0) + added
         fill_surface[building] = surface
 
+    # Y플라자 통로와 건물 사이의 실외 보행로를 OSM 중심선에 맞춰 채운다.
+    footways = json.loads(BUILDING_PATHS.read_text(encoding="utf8"))["roads"]
+    for passage in cells.outdoor.mapped_passages:
+        footways.append({"centerline": passage["중심선"], "building": passage["건물"]})
+    for footway in footways:
+        for lat, lon in sample(footway["centerline"], step_m=1.0):
+            try:
+                gid = cells.id_of(lat, lon)
+            except ValueError:
+                continue
+            if gid in nodes:
+                continue
+            n = cells.node(gid)
+            if n is None or n.get("wheelchair_blocked_reason"):
+                continue
+            if cells.shapes[gid].distance(cells.outdoor.point((lat, lon))) > 0.03:
+                continue
+            if "building" in footway:
+                n.update(source="OSM 보행통로(미주행)", fill_for=footway["building"])
+            else:
+                n.update(source="OSM 건물 사이 보행로(미주행)", osm_way=footway["osm_way"])
+            nodes[gid] = n
+
     for n in nodes.values():
         if "comfort" not in n and n.get("surface") in surface_comfort:
             n.update(comfort=surface_comfort[n["surface"]], comfort_from="재질 추정")
-    edges, at = [], {(n["r"], n["c"]): n for n in nodes.values()}
+    edges, pedestrian_only_edges = [], []
+    at = {(n["r"], n["c"]): n for n in nodes.values()}
     for (r, c), n in at.items():
         for dr, dc in ((0, 1), (1, -1), (1, 0), (1, 1)):
             m = at.get((r + dr, c + dc))
-            if m:
-                edges.append([n["id"], m["id"], round(haversine_m(n["center"][1], n["center"][0], m["center"][1], m["center"][0]), 2)])
+            if m is None:
+                continue
+            start, end = n["center"], m["center"]
+            edge = [n["id"], m["id"], round(haversine_m(start[1], start[0], end[1], end[0]), 2)]
+            includes_stairs = n.get("wheelchair_blocked_reason") or m.get("wheelchair_blocked_reason")
+            if not includes_stairs and cells.outdoor.segment_clear(start, end):
+                edges.append(edge)
+            elif cells.outdoor.segment_clear(start, end, wheelchair=False):
+                pedestrian_only_edges.append(edge)
+
+    # 장애물로 나뉜 구간은 다른 길과 합치지 않는다.
+    adjacency = defaultdict(list)
+    for a, b, _ in edges:
+        adjacency[a].append(b)
+        adjacency[b].append(a)
+    remaining = set(nodes) - {gid for gid, n in nodes.items() if n.get("wheelchair_blocked_reason")}
+    components = []
+    while remaining:
+        start = min(remaining)
+        component, pending = {start}, [start]
+        remaining.remove(start)
+        while pending:
+            current = pending.pop()
+            for neighbor in adjacency[current]:
+                if neighbor in remaining:
+                    remaining.remove(neighbor)
+                    component.add(neighbor)
+                    pending.append(neighbor)
+        components.append(component)
+    main_component = max(components, key=len)
 
     entrances, gaps = [], []
     for f in feats:
         p = f["properties"]
         lon, lat = f["geometry"]["coordinates"][:2]
         gap, gid = nearest(lat, lon, p["building_name"])
+        end = nodes[gid]["center"]
         w = p.get("wheelchair") or {}
         e = {"id": p["id"], "kind": p["kind"], "building": p["building_name"], "name": p.get("entrance_name") or "",
              "lat": lat, "lon": lon, "recommended": w.get("recommended"), "reasons": w.get("reasons") or [],
@@ -294,7 +381,9 @@ def main() -> int:
              "threshold": p["threshold_cm"]["state"], "threshold_cm": p["threshold_cm"]["amount"],
              "ramp": p["ramp"], "door": p["door_type"], "hours": p.get("opening_hours"), "note": p.get("note"),
              "assumed": p.get("assumed") or [], "photo": p.get("photo_file"), "recorded_at": (p.get("recorded_at") or "")[:10],
-             "target": gid, "target_m": round(gap, 1)}
+             "target": gid, "target_m": round(gap, 1),
+             "outdoor_target_only": not cells.outdoor.segment_clear(end, (lat, lon)),
+             "outside_main_network": gid not in main_component}
         if p["building_name"] in ASSIST:
             e["assist"] = ASSIST[p["building_name"]]
         entrances.append(e)
@@ -304,9 +393,10 @@ def main() -> int:
     gaps.sort(key=lambda g: -g["target_m"])
 
     data = {"generated_from": {"observations": [path.name for path in OBSERVATIONS], "slope": SLOPE.name, "comfort": COMFORT.name, "entrances": "entrances/entrances.geojson",
-                               "roads": ROADS.name},
-            "slope_sign_by_day": slope_payload["sign_by_day"], "surface_ko": SURFACE_KO, "surface_comfort": surface_comfort,
-            "nodes": list(nodes.values()), "edges": edges, "entrances": entrances}
+                               "roads": ROADS.name, "building_paths": BUILDING_PATHS.name},
+            "cell_size_m": cells.grid.size, "slope_sign_by_day": slope_payload["sign_by_day"], "surface_ko": SURFACE_KO, "surface_comfort": surface_comfort,
+            "nodes": list(nodes.values()), "edges": edges, "pedestrian_only_edges": pedestrian_only_edges,
+            "entrances": entrances}
     OUT.write_text("window.NAV_DATA = " + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ";\n", encoding="utf-8")
     GAPS.write_text(json.dumps({"rule": f"마지막 칸(칸 경계)에서 {GAP_M:g}m 넘게 떨어진 출입구", "road_filled": filled, "fill_surface": fill_surface, "assist": ASSIST,
                                 "remaining": [g for g in gaps if g["target_m"] > GAP_M],

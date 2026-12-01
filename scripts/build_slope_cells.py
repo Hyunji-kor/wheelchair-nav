@@ -1,4 +1,4 @@
-"""2초 창 경사를 10m 칸별 경사 크기와 오르막 방향으로 모은다.
+"""2초 창 경사를 5m 칸별 경사 크기와 오르막 방향으로 모은다.
 
     python -m scripts.build_slope_cells       # data/slope_windows.csv → data/slope_cells.json
 
@@ -7,7 +7,8 @@
 
 1. 편향: 날마다 센서 장착 기울기가 달라 날마다 뺀다(중앙값 근처 ±2%만 남겨 중앙값 다시 구하기).
 2. 진행 방향: 같은 세션의 앞뒤 창 위치(약 ±2초)로 구한다. 이동이 2m 미만이거나 15m 넘으면(GPS 튐) 쓰지 않는다.
-3. 부호: 경사 값은 '진행 방향으로 오르막이면 +'여야 하는데 날마다 센서 방향이 달랐다. 날마다 부호를 데이터로 정한다.
+3. 부호: 경사 값은 '진행 방향으로 오르막이면 +'여야 하는데 날마다 센서 방향이 달랐다.
+   - 현장에서 부호를 확인한 날짜는 field_corrections.json의 부호를 우선 적용한다.
    - 같은 세션을 따라 경사 × 이동 거리를 더해 상대 높이를 만들고, data/elevation_anchors.json의 위쪽 건물과
      아래쪽 건물 근처 높이를 비교한다. 위쪽이 높게 나오는 부호를 고른다.
    - 기준 건물 근처를 지나지 않은 날은 이미 정한 날과 같은 칸의 오르막 방향이 맞도록 고른다.
@@ -18,9 +19,10 @@
 칸 값
   slope_abs_median_pct, slope_abs_p90_pct  경사 크기 중앙값·90번째 백분위 (방향과 무관)
   up_east, up_north                        오르막 방향 단위 벡터 (동, 북)
-  dir_src                                  주행 | 지형 가정
+  dir_src                                  주행 | 지형 가정 | 현장 확인
   dir_consistency, dir_n                   방향 일치도, 방향을 계산한 창 수
 간선 a→b의 경사 = 칸 경사 크기 × (오르막 방향 · a→b 방향). +면 오르막, -면 내리막 (화면에서 계산).
+최종 방향에는 field_corrections.json의 전체 오르막 부호를 적용한다.
 """
 from __future__ import annotations
 
@@ -34,6 +36,7 @@ from pathlib import Path
 import numpy as np
 
 from navtools.campus_grid import load_campus_grid
+from navtools.outdoor import OutdoorMap
 from navtools.geo import local_xy
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -82,11 +85,14 @@ def main(argv=None) -> int:
     a = ap.parse_args(argv)
     rows = list(csv.DictReader(a.windows.open(encoding="utf-8-sig")))
     by_day = defaultdict(list)
+    utc_dates = defaultdict(set)
     for r in rows:
         by_day[r["day"]].append(float(r["slope_raw_pct"]))
+        utc_dates[r["day"]].add(r["utc"][:10])
     bias = {d: estimate_bias(np.array(v)) for d, v in by_day.items()}
     anchors = load_anchors(a.anchors)
     grid = load_campus_grid(); grid.init_grid()
+    outdoor = OutdoorMap(grid)
     pos = {c["grid_id"]: ij for ij, c in grid.grid.items()}
 
     # 세션별 창 순서, 진행 방향, 칸
@@ -134,6 +140,14 @@ def main(argv=None) -> int:
         anchor_check[day] = diffs
     sign, sign_reason = {}, {}
     for day, diffs in anchor_check.items():
+        dates_with_override = utc_dates[day] & outdoor.slope_sign_overrides.keys()
+        if dates_with_override:
+            if len(utc_dates[day]) != 1:
+                raise ValueError(f"경사 부호를 확인한 날짜({day})에 서로 다른 날짜 기록이 섞여 있습니다.")
+            rule = outdoor.slope_sign_overrides[next(iter(dates_with_override))]
+            sign[day] = rule["부호"]
+            sign_reason[day] = rule["설명"]
+            continue
         if diffs:
             votes = sum(np.sign(d["upper_minus_lower_m"]) for d in diffs)
             if votes:
@@ -185,11 +199,18 @@ def main(argv=None) -> int:
             x, y = local_xy(float(np.mean([p[0] for p in corners])), float(np.mean([p[1] for p in corners])))
             up = anchor_up(anchors, x, y)
             src = "지형 가정" if up is not None else None
+        corners = grid.get_cell_corners(*pos[gid])
+        if outdoor.ramp.covers(outdoor.polygon(corners).centroid):
+            up, src = outdoor.ramp_reference_direction, "현장 확인"
         if up is not None:
+            up = up * outdoor.uphill_sign
             cell.update(up_east=round(float(up[0]), 3), up_north=round(float(up[1]), 3), dir_src=src)
             src_count[src] += 1
         out[str(gid)] = cell
-    payload = {"bias_pct_by_day": {d: round(b, 2) for d, b in bias.items()},
+    sign = {day: value * outdoor.uphill_sign for day, value in sign.items()}
+    if outdoor.uphill_sign == -1:
+        sign_reason = {day: f"{reason} 이후 지도 전체 반전 적용" for day, reason in sign_reason.items()}
+    payload = {"cell_size_m": grid.size, "bias_pct_by_day": {d: round(b, 2) for d, b in bias.items()},
                "sign_by_day": sign, "sign_reason": sign_reason,
                "anchor_check": {d: [{**x, "upper": [[p, round(z * sign[d], 2)] for p, z in x["upper"]],
                                      "lower": [[p, round(z * sign[d], 2)] for p, z in x["lower"]],

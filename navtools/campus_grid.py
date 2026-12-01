@@ -7,7 +7,7 @@ from navtools.gird import MAX_CELLS, grid
 
 
 CAMPUS_CONFIG = Path(__file__).resolve().parents[1] / "data" / "campus_grid.json"
-DEFAULT_CELL_SIZE_M = 10.0
+DEFAULT_CELL_SIZE_M = 5.0
 
 
 def meters_per_degree(latitude):
@@ -77,4 +77,9 @@ def load_campus_grid(cell_size_m=None, size_degrees=None):
         cell_size_m = size_degrees * latitude_scale
     if cell_size_m is None:
         cell_size_m = DEFAULT_CELL_SIZE_M
-    return CampusGrid(settings["top_left"], settings["top_right"], settings["depth_m"], cell_size_m)
+    args = settings["top_left"], settings["top_right"], settings["depth_m"]
+    if cell_size_m == 5.0:
+        # 이전 칸 경계와 현장 기록을 보존하도록 한 변을 정확히 둘로 나눈다.
+        parent = CampusGrid(*args, 10.0)
+        return CampusGrid(args[0], args[1], parent.map_length, parent.size / 2)
+    return CampusGrid(*args, cell_size_m)

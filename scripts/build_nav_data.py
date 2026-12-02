@@ -2,12 +2,15 @@
 
     python -m scripts.build_nav_data          # → nav-data.js, data/entrance_gaps.json
 
-칸(노드): 5m 격자 칸 중 휠체어가 실제로 지나간 칸에서 건물과 식재 영역을 뺀다.
+칸(노드): 5m 실측 칸에 캠퍼스 전체 OSM 지상 보행로의 통과 칸을 더한다.
   - 재질: 11/27·12/01 관측 CSV의 바퀴 앞 영역 재질을 칸 안에서 다수결로 정한다.
   - 경사: data/slope_cells.json (scripts.build_slope_cells). 크기와 오르막 방향
   - 편안함: data/comfort.geojson 2초 창 편안함 비용의 칸 중앙값 (1 = 11/27 실험 전체 보통).
     같은 재질의 중앙값을 먼저 쓰고, 그래도 값이 없는 칸에 길망 IDW를 적용한다.
-간선: 이웃 칸의 중심을 잇는다. 건물과 식재 영역을 지나는 연결은 제외하고 계단 연결은 보행 전용으로 남긴다.
+간선: 기존 통행 칸을 유지하고 OSM 중심선이 연속으로 지나는 칸을 추가로 잇는다.
+  새 보행로에서 건물·식재·벽·계단·차도를 빼고, 차도의 OSM 표시 횡단보도는 열어 둔다.
+  실측과 현장 보정 통행로의 연결을 유지한다. 계단 연결은 보행 전용으로 남긴다.
+표시: 통행 칸 주변을 상하좌우 한 칸 넓히고 동일한 마스크로 잘라 낸다.
 
 주행 기록 없이 채운 칸 (경사는 비워 둔다. 화면에서 미측정 가정값 5.2%를 쓴다):
   - 송도학사 F·G, 포스코그린빌딩: 마지막 주행 칸에서 80m 안팎 떨어져 있어 OpenStreetMap 길(data/osm_highways.json)을
@@ -31,11 +34,14 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 import numpy as np
+from shapely import LineString, get_parts, union_all
 
 from navtools.campus_grid import load_campus_grid
 from navtools.comfort_idw import fill_missing_comfort
 from navtools.geo import haversine_m
+from navtools.osm_footways import add_footways
 from navtools.outdoor import OutdoorMap
+from navtools.road_mask import crossing_lines, make_mask
 
 ROOT = Path(__file__).resolve().parents[1]
 OBSERVATIONS = (ROOT / "data/observations_2026-11-27_v3_wheel_ahead.csv",
@@ -74,14 +80,14 @@ class Cells:
     def id_of(self, lat, lon):
         return self.grid.grid[self.grid.get_grid(lat, lon)]["grid_id"]
 
-    def node(self, gid):
+    def node(self, gid, *, mask=None, center=None):
         i, j = self.pos[gid]
         corners = self.grid.get_cell_corners(i, j)
-        shape = self.outdoor.clip(corners)
+        shape = self.outdoor.clip(corners, mask=mask, center=center)
         if shape is None:
             return None
         self.shapes[gid] = shape
-        center = shape.centroid
+        center = shape.centroid if center is None else center
         if not shape.contains(center):
             center = shape.representative_point()
         node = {"id": gid, "r": i, "c": j, "parent": self.parent_of(i, j),
@@ -193,7 +199,7 @@ def sample(line, step_m=2.0):
             yield a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n
 
 
-def road_display_cells(cells, nodes):
+def road_display_cells(cells, nodes, mask):
     """기존 길 옆 한 칸을 표시용으로 확장한다. 이 칸은 길망에 넣지 않는다."""
     expanded = {}
     for n in nodes.values():
@@ -206,12 +212,43 @@ def road_display_cells(cells, nodes):
             gid = neighbor["grid_id"]
             if gid in nodes or gid in expanded:
                 continue
-            cell = cells.node(gid)
-            if cell is None or cells.shapes[gid].intersection(cells.outdoor.stairs).area > 0.001:
+            cell = cells.node(gid, mask=mask)
+            if cell is None:
                 continue
-            if cells.outdoor.segment_clear(n["center"], cell["center"]):
+            line = LineString([cells.outdoor.point(n["center"]), cells.outdoor.point(cell["center"])])
+            if not line.relate_pattern(mask, "T********"):
                 expanded[gid] = {key: cell[key] for key in ("id", "corners", "holes") if key in cell}
     return list(expanded.values())
+
+
+def add_corrected_paths(cells, nodes, links, mask):
+    """지도 검토에서 지정한 칸을 확인하고 보완 연결만 추가한다."""
+    added, entrance_targets = 0, {}
+    for correction in cells.outdoor.path_connections:
+        entrance_id = correction.get("출입구 ID")
+        if entrance_id:
+            entrance_targets[entrance_id] = None
+        ids = correction["칸"]
+        candidates = {gid: nodes.get(gid) or cells.node(gid, mask=mask) for gid in ids}
+        if any(n is None or n.get("wheelchair_blocked_reason") for n in candidates.values()):
+            continue
+        connections = list(zip(ids, ids[1:]))
+        for a, b in connections:
+            ra, ca = cells.pos[a]
+            rb, cb = cells.pos[b]
+            line = LineString([cells.outdoor.point(candidates[gid]["center"]) for gid in (a, b)])
+            if max(abs(ra - rb), abs(ca - cb)) != 1 or line.relate_pattern(mask, "T********"):
+                break
+        else:
+            for gid, node in candidates.items():
+                if gid not in nodes:
+                    node["source"] = "보행로 보완(미주행)"
+                    nodes[gid] = node
+                    added += 1
+            links.update(tuple(sorted(edge)) for edge in connections)
+            if entrance_id:
+                entrance_targets[entrance_id] = ids[-1]
+    return added, entrance_targets
 
 
 def main() -> int:
@@ -266,12 +303,20 @@ def main() -> int:
 
     def nearest(lat, lon, building=None):
         """도로로 채운 칸은 그 칸을 채운 건물의 출입구만 쓴다. 다른 건물의 빈 구간은 보도블록이라 현장 주행으로 채운다."""
-        return min((cells.gap_m(lat, lon, n), n["id"]) for n in nodes.values()
-                   if not n.get("wheelchair_blocked_reason") and (n["source"] == "주행" or n.get("fill_for") == building))
+        candidates = sorted((cells.gap_m(lat, lon, n), n["id"]) for n in nodes.values()
+                            if not n.get("wheelchair_blocked_reason") and
+                            (n["source"] == "주행" or n.get("fill_for") == building))
+        door = cells.outdoor.point((lat, lon))
+        for gap, gid in candidates:
+            line = LineString([door, cells.outdoor.point(nodes[gid]["center"])])
+            if not line.relate_pattern(cells.outdoor.snap_obstacles, "T********"):
+                return gap, gid
+        return candidates[0]
 
     # 주행 기록 없는 구간 채우기: 도로(OSM)를 따라가거나, 기숙사는 직선으로. 기숙사는 보도블록, 나머지는 아스팔트
     roads = json.loads(ROADS.read_text(encoding="utf-8"))
-    polys = [(b["name"], [tuple(pt) for pt in b["outline"][:-1]]) for b in json.loads(BUILDINGS.read_text(encoding="utf-8"))["buildings"]
+    buildings = json.loads(BUILDINGS.read_text(encoding="utf-8"))["buildings"]
+    polys = [(b["name"], [tuple(pt) for pt in b["outline"][:-1]]) for b in buildings
              if b.get("outline")]
     filled, fill_surface = {}, {}
     # 10m 현장 조사 범위를 같은 지리적 위치의 5m 칸에 적용한다.
@@ -351,6 +396,12 @@ def main() -> int:
                 n.update(source="OSM 건물 사이 보행로(미주행)", osm_way=footway["osm_way"])
             nodes[gid] = n
 
+    existing = set(nodes)
+    bounds, carriageways, openings, road_stats = make_mask(cells.grid, roads["elements"])
+    footway_mask = union_all([cells.outdoor.clip_mask, cells.outdoor.stairs.buffer(0.002), carriageways.buffer(0.002)])
+    walkway_links, osm_ways = add_footways(cells, nodes, roads["elements"], bounds, footway_mask)
+    corrected_cells, approach_targets = add_corrected_paths(cells, nodes, walkway_links, footway_mask)
+
     for n in nodes.values():
         if "comfort" not in n and n.get("surface") in surface_comfort:
             n.update(comfort=surface_comfort[n["surface"]], comfort_from="재질 추정")
@@ -360,6 +411,9 @@ def main() -> int:
         for dr, dc in ((0, 1), (1, -1), (1, 0), (1, 1)):
             m = at.get((r + dr, c + dc))
             if m is None:
+                continue
+            pair = tuple(sorted((n["id"], m["id"])))
+            if (n["id"] not in existing or m["id"] not in existing) and pair not in walkway_links:
                 continue
             start, end = n["center"], m["center"]
             edge = [n["id"], m["id"], round(haversine_m(start[1], start[0], end[1], end[0]), 2)]
@@ -394,7 +448,16 @@ def main() -> int:
     for f in feats:
         p = f["properties"]
         lon, lat = f["geometry"]["coordinates"][:2]
-        gap, gid = nearest(lat, lon, p["building_name"])
+        if p["id"] in approach_targets:
+            gid = approach_targets[p["id"]]
+            if gid not in main_component:
+                raise ValueError(f"출입구 보완 접근로가 길망에 연결되지 않았습니다. {p['building_name']}")
+            connector = LineString([cells.outdoor.point(nodes[gid]["center"]), cells.outdoor.point((lat, lon))])
+            if connector.relate_pattern(footway_mask, "T********"):
+                raise ValueError(f"출입구 보완 접근로가 장애물을 지납니다. {p['building_name']}")
+            gap = cells.gap_m(lat, lon, nodes[gid])
+        else:
+            gap, gid = nearest(lat, lon, p["building_name"])
         end = nodes[gid]["center"]
         w = p.get("wheelchair") or {}
         e = {"id": p["id"], "kind": p["kind"], "building": p["building_name"], "name": p.get("entrance_name") or "",
@@ -405,6 +468,7 @@ def main() -> int:
              "assumed": p.get("assumed") or [], "photo": p.get("photo_file"), "recorded_at": (p.get("recorded_at") or "")[:10],
              "target": gid, "target_m": round(gap, 1),
              "outdoor_target_only": not cells.outdoor.segment_clear(end, (lat, lon)),
+             "pedestrian_outdoor_target_only": not cells.outdoor.segment_clear(end, (lat, lon), wheelchair=False),
              "outside_main_network": gid not in main_component}
         if p["building_name"] in ASSIST:
             e["assist"] = ASSIST[p["building_name"]]
@@ -415,10 +479,28 @@ def main() -> int:
     gaps.sort(key=lambda g: -g["target_m"])
 
     fill_missing_comfort(nodes, edges)
-    display = road_display_cells(cells, nodes)
+    display = road_display_cells(cells, nodes, footway_mask)
+    crossings = []
+    for way, line in crossing_lines(cells.grid, roads["elements"], bounds).items():
+        crossing = line.intersection(openings.get(way, bounds))
+        paths = [[cells.outdoor.latlng(point) for point in part.coords] for part in get_parts(crossing)
+                 if part.geom_type == "LineString" and part.length > 0.1]
+        if paths:
+            crossings.append({"osm_way": way, "paths": paths})
+    building_key = lambda name: "".join(name.casefold().split())
+    entrance_buildings = {building_key(e["building"]): e["building"] for e in entrances if e["kind"] == "entrance"}
+    building_outlines = [{"name": entrance_buildings[building_key(b["name"])],
+                          "outline": [[lat, lon] for lon, lat in b["outline"]]}
+                         for b in buildings if b.get("outline") and building_key(b["name"]) in entrance_buildings]
     data = {"generated_from": {"observations": [path.name for path in OBSERVATIONS], "slope": SLOPE.name, "comfort": COMFORT.name, "entrances": "entrances/entrances.geojson",
                                "roads": ROADS.name, "building_paths": BUILDING_PATHS.name},
             "cell_size_m": cells.grid.size, "slope_sign_by_day": slope_payload["sign_by_day"], "surface_ko": SURFACE_KO, "surface_comfort": surface_comfort,
+            "osm_footways": {"ways": osm_ways, "added_cells": len(nodes) - len(existing) - corrected_cells,
+                             "crossing_openings": road_stats["crossing_openings"]},
+            "walls": [{"name": wall["이름"], "centerline": wall["중심선"]} for wall in cells.outdoor.field_walls],
+            "road_barriers": [[cells.outdoor.latlng(point) for point in line.coords] for line in cells.outdoor.road_barriers],
+            "crossings": crossings,
+            "building_outlines": building_outlines,
             "nodes": list(nodes.values()), "road_display_cells": display, "edges": edges, "pedestrian_only_edges": pedestrian_only_edges,
             "entrances": entrances}
     OUT.write_text("window.NAV_DATA = " + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ";\n", encoding="utf-8")
@@ -427,6 +509,8 @@ def main() -> int:
                                 "warn_15_30m": [g for g in gaps if g["target_m"] <= GAP_M]}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     src = Counter(n["source"] for n in nodes.values())
     print(f"칸 {len(nodes)}개 {dict(src)}, 간선 {len(edges)}개, 출입구·장소 {len(entrances)}곳")
+    print(f"OSM 전체 보행로 {osm_ways}개에서 통행 칸 {len(nodes) - len(existing) - corrected_cells}개 추가, "
+          f"보행로 보완 {corrected_cells}칸, 횡단보도 {road_stats['crossing_openings']}곳 개방, 표시용 확장 {len(display)}칸")
     print("채운 칸", {k: f"{v}칸 {fill_surface[k]}" for k, v in filled.items()})
     print("도움 필요 칸", sum(1 for n in nodes.values() if n.get("assist")))
     print("오르막 방향", dict(Counter(n.get("dir_src") for n in nodes.values() if "slope" in n)))

@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>통행 후보 현장 확인</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+  :root { color-scheme: light; --paper:#fff; --ink:#1b2736; --muted:#526174; --line:#dce3eb; --accent:#9b4d12; }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; font:15px/1.45 system-ui,sans-serif; color:var(--ink); background:#f7f9fb; }
+  button, select, textarea { font:inherit; color:inherit; }
+  button, select { min-height:42px; padding:7px 11px; border:1px solid var(--line); border-radius:8px; background:var(--paper); }
+  button { cursor:pointer; }
+  button:disabled { opacity:.5; cursor:default; }
+  :focus-visible { outline:2px solid #17689c; outline-offset:2px; }
+  a { color:#1f5578; }
+  [hidden] { display:none !important; }
+  .layout { display:grid; grid-template-columns:360px minmax(0,1fr); height:100dvh; }
+  .sidebar { min-width:0; padding:20px; display:flex; flex-direction:column; overflow:auto; border-right:1px solid var(--line); background:var(--paper); }
+  .topline, .toolbar, .location, .stepper { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  .topline { min-height:28px; font-size:13px; }
+  h1 { margin:14px 0 4px; font-size:26px; letter-spacing:-.04em; }
+  .progress { margin:0; font-size:14px; color:var(--muted); }
+  .toolbar { margin:17px 0 10px; }
+  .toolbar select { flex:1; min-width:0; }
+  .detail { display:grid; gap:9px; padding:13px; background:#f7f9fc; border:1px solid var(--line); border-radius:12px; }
+  h2 { margin:0; font-size:16px; overflow-wrap:anywhere; }
+  .location a { flex:none; font-size:13px; }
+  .facts, .cells, .coords { margin:0; }
+  .facts { display:grid; grid-template-columns:auto 1fr; gap:3px 12px; font-size:13px; }
+  .facts dt, .coords { color:var(--muted); }
+  .facts dd { margin:0; font-weight:650; }
+  .cells, .coords { font-size:12px; word-break:break-word; }
+  .review-form { display:grid; gap:6px; }
+  .review-form label { font-size:12px; font-weight:700; }
+  .review-form select { width:100%; }
+  textarea { width:100%; min-height:52px; resize:vertical; padding:7px 9px; border:1px solid var(--line); border-radius:8px; background:var(--paper); }
+  .stepper button { flex:1; }
+  .list { flex:1 0 128px; overflow:auto; margin:12px 0 0; padding:0; list-style:none; }
+  .list li + li { margin-top:4px; }
+  .list button { display:flex; align-items:center; gap:9px; width:100%; padding:7px 9px; text-align:left; }
+  .list button[aria-current="true"] { border-color:#9cabc0; background:#edf4fa; }
+  .list .state { margin-left:auto; font-size:11px; white-space:nowrap; color:var(--muted); }
+  .number { display:grid; place-items:center; width:26px; height:26px; flex:none; border-radius:8px; color:#fff; font-size:12px; font-weight:750; }
+  .error, .empty { margin:8px 0; font-size:13px; color:var(--muted); }
+  .error { color:#9a2c24; }
+  .map-wrap { position:relative; min-height:0; background:#edf2f7; }
+  #map { width:100%; height:100%; background:#edf2f7; }
+  .legend { position:absolute; z-index:500; left:10px; bottom:23px; display:grid; gap:5px; max-width:calc(100% - 28px); padding:9px 12px;
+    background:#fff; border:1px solid var(--line); border-radius:10px; box-shadow:0 2px 10px #1b273622; font-size:12px; }
+  .legend label, .legend span { display:flex; align-items:center; gap:7px; }
+  .legend label { cursor:pointer; }
+  .legend i { width:19px; border-top:3px solid var(--color); }
+  .legend .dashed { border-top-style:dashed; }
+  .gap-marker { display:grid; place-items:center; }
+  .gap-badge { display:grid; place-items:center; min-width:23px; height:23px; padding:0 3px; border-radius:50%; border:2px solid white;
+    box-shadow:0 1px 4px #1b273655; background:var(--marker); color:#fff; font:750 10px/1 system-ui,sans-serif; }
+  .gap-marker.active .gap-badge { min-width:31px; height:31px; font-size:12px; outline:2px solid var(--marker); }
+  @media (max-width:700px) {
+    .layout { height:auto; grid-template-columns:1fr; grid-template-rows:49dvh auto; }
+    .map-wrap { grid-row:1; }
+    .sidebar { overflow:visible; border:0; padding:12px 14px 20px; }
+    h1 { margin:6px 0 2px; font-size:22px; }
+    .toolbar { margin:10px 0 8px; }
+    .list { flex:auto; max-height:260px; }
+    .legend { padding:6px 8px; gap:3px; bottom:22px; font-size:11px; }
+  }
+</style>
+</head>
+<body>
+<main class="layout">
+  <aside class="sidebar" aria-label="후보 현장 확인 목록">
+    <div class="topline"><a href="./">← 길찾기</a><button id="export-review" type="button" disabled>기록 내보내기</button></div>
+    <h1>통행 후보 현장 확인</h1>
+    <p class="progress" id="progress" role="status">후보를 불러오는 중입니다.</p>
+    <p class="coords">확인 기록은 이 브라우저에 저장됩니다.</p>
+    <div class="toolbar">
+      <select id="filter" aria-label="후보 필터링"><option value="all">전체 후보</option><option value="pending">미확인만</option><option value="done">확인 완료만</option><option value="road">차도와 겹치는 후보</option></select>
+      <button id="campus" type="button">전체 지도</button>
+    </div>
+    <section class="detail" id="detail" hidden aria-labelledby="candidate-title">
+      <div class="location"><h2 id="candidate-title"></h2><a id="osm-location" target="_blank" rel="noopener">OSM에서 보기</a></div>
+      <dl class="facts">
+        <dt>보완 전 길망</dt><dd id="old-distance"></dd>
+        <dt>후보 연결</dt><dd id="new-distance"></dd>
+        <dt>후보 근거</dt><dd id="evidence"></dd>
+        <dt>차도 마스크 겹침</dt><dd id="road-overlap"></dd>
+      </dl>
+      <p class="cells" id="cell-ids"></p>
+      <p class="coords" id="coords"></p>
+      <div class="review-form">
+        <label for="decision">현장 확인 결과</label>
+        <select id="decision"><option value="pending">미확인</option><option value="wheelchair">휠체어 통행 가능</option><option value="walking">보행만 가능</option><option value="no_path">연결로 없음</option></select>
+        <label for="note">현장 메모</label>
+        <textarea id="note" maxlength="500" placeholder="예: 보도 턱 있음"></textarea>
+      </div>
+      <div class="stepper"><button id="prev" type="button">이전 후보</button><button id="next" type="button">다음 후보</button></div>
+    </section>
+    <p class="empty" id="empty" hidden>이 상태에 해당하는 후보가 없습니다.</p>
+    <p class="error" id="error" role="alert" hidden></p>
+    <ol class="list" id="candidates"></ol>
+  </aside>
+  <section class="map-wrap" aria-label="통행 후보 지도">
+    <div id="map"></div>
+    <div class="legend">
+      <label><input id="show-network" type="checkbox" checked><i style="--color:#28678f"></i> 현재 길망</label>
+      <label><input id="show-candidates" type="checkbox" checked><i class="dashed" style="--color:#ad5817"></i> 확인할 후보</label>
+      <span><i class="dashed" style="--color:#684b9e"></i> OSM 경로 있음</span>
+      <label><input id="show-road-mask" type="checkbox" checked><i style="--color:#a03b37"></i> 차도 마스크 (폭 추정)</label>
+      <span><i style="--color:#158367"></i> 마스크에서 뺀 횡단보도</span>
+    </div>
+  </section>
+</main>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="nav-data.js"></script>
+<script src="road-gap-review.js"></script>
+</body>
+</html>

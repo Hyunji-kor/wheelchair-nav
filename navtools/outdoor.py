@@ -5,6 +5,8 @@ from pathlib import Path
 import numpy as np
 from shapely import LineString, Point, Polygon, get_parts, make_valid, union_all
 
+from navtools.road_mask import make_mask, way_line
+
 DATA = Path(__file__).resolve().parents[1] / "data"
 
 
@@ -13,6 +15,7 @@ class OutdoorMap:
         self.grid = grid
         buildings = json.loads((DATA / "buildings.json").read_text(encoding="utf8"))["buildings"]
         field = json.loads((DATA / "field_corrections.json").read_text(encoding="utf8"))
+        self.path_connections = field.get("보완 보행 연결", [])
         footprints = {b["id"]: make_valid(self.polygon([(lat, lon) for lon, lat in b["outline"]]))
                       for b in buildings if b.get("outline")}
         self.mapped_passages = []
@@ -32,7 +35,17 @@ class OutdoorMap:
         self.buildings = union_all([*footprints.values(), *extra_footprints])
         planting = json.loads((DATA / "planting_areas.json").read_text(encoding="utf8"))["areas"]
         self.planting_areas = union_all([self.polygon(area["outline"]) for area in planting])
-        self.outdoor_obstacles = self.buildings.union(self.planting_areas)
+        self.field_walls = field.get("현장 확인 벽", [])
+        self.walls = union_all([LineString([grid.to_grid_offsets(*point) for point in wall["중심선"]]).buffer(
+            wall["마스크 폭_m"] / 2, cap_style="flat") for wall in self.field_walls])
+        protected_ways = set(field.get("횡단보도 외 차도 통과 제한", []))
+        ways = json.loads((DATA / "osm_highways.json").read_text(encoding="utf8"))["elements"]
+        _, self.protected_carriageway, self.protected_crossings, _ = make_mask(grid, ways, road_way_ids=protected_ways)
+        self.road_barriers = [part for way in ways if way["id"] in protected_ways
+                              for part in get_parts(way_line(grid, way).intersection(self.protected_carriageway))
+                              if part.geom_type == "LineString" and part.length > 0.1]
+        self.snap_obstacles = self.walls.union(self.protected_carriageway)
+        self.outdoor_obstacles = union_all([self.buildings, self.planting_areas, self.snap_obstacles])
         self.slope_sign_overrides = field.get("경사 부호", {})
         self.uphill_sign = field.get("전체 오르막 부호", 1)
         if self.uphill_sign not in (-1, 1):
@@ -60,12 +73,13 @@ class OutdoorMap:
     def latlng(self, xy):
         return [round(v, 10) for v in self.grid.to_geographic(*xy)]
 
-    def clip(self, corners):
+    def clip(self, corners, *, mask=None, center=None):
         square = self.polygon(corners)
-        if not self.clip_mask.intersects(square):
+        mask = self.clip_mask if mask is None else mask
+        if not mask.intersects(square):
             return square
-        parts = [p for p in get_parts(square.difference(self.clip_mask))
-                 if p.geom_type == "Polygon" and p.area > 0.001]
+        parts = [p for p in get_parts(square.difference(mask))
+                 if p.geom_type == "Polygon" and p.area > 0.001 and (center is None or p.covers(center))]
         # 분리된 조각 사이를 한 칸 내부의 통로로 연결하지 않는다.
         return max(parts, key=lambda p: p.area, default=None)
 

@@ -1,15 +1,19 @@
 """길찾기 데이터 검사: python -m pytest tests -q"""
 import json
+import math
+from collections import defaultdict
 from pathlib import Path
 
 import numpy as np
-from shapely import LineString, union_all
+from shapely import LineString, Polygon, box, union_all
 
-from scripts.build_nav_data import POSCO_ASSIST_EXEMPT_CELLS, POSCO_ROAD_CELLS
+from scripts.build_nav_data import Cells, POSCO_ASSIST_EXEMPT_CELLS, POSCO_ROAD_CELLS
 from scripts.build_slope_cells import estimate_bias
 from navtools.campus_grid import load_campus_grid
-from navtools.comfort_idw import fill_missing_comfort
+from navtools.comfort_idw import fill_missing_comfort, network_distances
+from navtools.osm_footways import SOURCE, add_footways, is_footway
 from navtools.outdoor import OutdoorMap
+from navtools.road_mask import crossing_lines, make_mask
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -67,6 +71,33 @@ def test_expanded_road_display_avoids_obstacles_and_routing_nodes():
         for hole in cell.get("holes", []):
             shape = shape.difference(outdoor.polygon(hole))
         assert shape.intersection(outdoor.barriers).area < 0.001
+
+
+def test_field_walls_block_both_modes():
+    data = nav()
+    outdoor = OutdoorMap(load_campus_grid())
+    nodes = {n["id"]: n for n in data["nodes"]}
+    assert len(data["walls"]) == 2
+    for wall in data["walls"]:
+        centerline = [outdoor.grid.to_grid_offsets(*point) for point in wall["centerline"]]
+        assert len(centerline) == 4
+        for (x1, y1), (x2, y2) in zip(centerline, centerline[1:]):
+            assert min(abs(x1 - x2), abs(y1 - y2)) < 0.002
+    links = {tuple(sorted((a, b))) for a, b, _ in data["edges"] + data["pedestrian_only_edges"]}
+    for a, b in ((8249, 8447), (10625, 10823)):
+        assert not outdoor.segment_clear(nodes[a]["center"], nodes[b]["center"], wheelchair=False)
+        assert (a, b) not in links
+
+
+def test_dorm_b_sidewalks_join_at_marked_crossings():
+    data = nav()
+    outdoor = OutdoorMap(load_campus_grid())
+    assert data["road_barriers"] and set(outdoor.protected_crossings) == {1094383299, 1095766733}
+    links = {tuple(sorted((a, b))) for a, b, _ in data["edges"] + data["pedestrian_only_edges"]}
+    assert (17865, 18063) not in links
+    assert (17866, 18063) not in links
+    for chain in ([17684, 17882, 18080, 18278, 18476], [17651, 17849, 18047, 18245, 18443]):
+        assert all((a, b) in links for a, b in zip(chain, chain[1:]))
 
 
 def test_comfort_idw_only_fills_blank_cells_from_measured_neighbors():
@@ -139,7 +170,7 @@ def test_osm_building_paths_follow_surface_footways():
         way = section["osm_way"]
         line = LineString([outdoor.point(p).coords[0] for p in section["centerline"]])
         lines[way] = union_all([lines[way], line]) if way in lines else line
-    nodes = [n for n in nav()["nodes"] if n.get("osm_way") is not None]
+    nodes = [n for n in nav()["nodes"] if n.get("osm_way") is not None and n["source"] != SOURCE]
     assert nodes
     for node in nodes:
         assert "slope" not in node
@@ -149,13 +180,108 @@ def test_osm_building_paths_follow_surface_footways():
         assert shape.distance(lines[node["osm_way"]]) <= 0.031
 
 
+def test_campus_footways_repair_gaps_and_preserve_crossings():
+    grid = load_campus_grid()
+    outdoor = OutdoorMap(grid)
+    ways = json.loads((ROOT / "data/osm_highways.json").read_text(encoding="utf-8"))["elements"]
+    bounds, carriageways, openings, _ = make_mask(grid, ways)
+    assert openings and all(carriageways.intersection(area).area < 0.001 for area in openings.values())
+    eligible = {w["id"]: LineString([grid.to_grid_offsets(p["lat"], p["lon"]) for p in w["geometry"]])
+                for w in ways if is_footway(w["tags"])}
+    data = nav()
+    marked = crossing_lines(grid, ways, bounds)
+    assert {crossing["osm_way"] for crossing in data["crossings"]} == marked.keys()
+    for crossing in data["crossings"]:
+        for points in crossing["paths"]:
+            line = LineString([outdoor.point(point) for point in points])
+            assert line.difference(marked[crossing["osm_way"]].buffer(0.001)).length < 0.001
+    nodes = {n["id"]: n for n in data["nodes"]}
+    inferred = {i for i, n in nodes.items() if n["source"] == SOURCE}
+    assert inferred and data["osm_footways"]["added_cells"] == len(inferred)
+    assert {17291, 17093, 16895, 16697, 16499, 16301, 16103, 15905, 15707} <= inferred
+    for i in inferred:
+        node = nodes[i]
+        assert "slope" not in node
+        assert eligible[node["osm_way"]].distance(outdoor.point(node["center"])) < 0.031
+    for node in [*(nodes[i] for i in inferred), *data["road_display_cells"]]:
+        cell = outdoor.polygon(node["corners"])
+        for ring in node.get("holes", []):
+            cell = cell.difference(outdoor.polygon(ring))
+        assert cell.intersection(carriageways).area < 0.001
+
+    adj = defaultdict(dict)
+    for a, b, distance in data["edges"]:
+        adj[a][b] = adj[b][a] = distance
+        if a in inferred or b in inferred:
+            edge = LineString([outdoor.point(nodes[i]["center"]) for i in (a, b)])
+            assert not edge.relate_pattern(carriageways, "T********")
+    for start, end, max_m in ((17687, 15509, 60), (14297, 14301, 25), (11763, 11769, 35)):
+        assert network_distances(start, adj, max_m).get(end, math.inf) < max_m
+    for start, end, max_m in ((18315, 18318, 17), (10495, 10891, 12), (4221, 4222, 2), (904, 1101, 8)):
+        assert network_distances(start, adj, max_m).get(end, math.inf) < max_m
+    for way, a, b in ((1098140150, 18316, 18317), (1095783149, 904, 1101)):
+        segment = LineString([outdoor.point(nodes[i]["center"]) for i in (a, b)])
+        assert segment.intersection(openings[way]).length > 1
+
+
+def test_truth_hall_corner_connects_only_the_reviewed_cells():
+    data = nav()
+    corner = 8976
+    node = next(n for n in data["nodes"] if n["id"] == corner)
+    assert node["source"] == "보행로 보완(미주행)"
+    assert "slope" not in node
+    lengths = {}
+    for a, b, distance in data["edges"]:
+        if a == corner:
+            lengths[b] = distance
+        elif b == corner:
+            lengths[a] = distance
+    assert lengths.keys() == {9174, 8778}
+    assert 9 < sum(lengths.values()) < 11
+
+
+def test_osm_parallel_footways_remain_separate():
+    cells = Cells()
+    grid = cells.grid
+    ways = []
+    for way_id, row in enumerate((5.5, 6.5), start=1):
+        latlngs = [grid.to_geographic(row * grid.size, column * grid.size) for column in (8.5, 14.5)]
+        ways.append({"id": way_id, "tags": {"highway": "footway"},
+                     "geometry": [{"lat": lat, "lon": lon} for lat, lon in latlngs]})
+    nodes = {}
+    links, used = add_footways(cells, nodes, ways, box(0, 0, grid.map_length, grid.map_width), Polygon())
+    assert used == 2
+    assert len(links) == 12
+    assert all(nodes[a]["osm_way"] == nodes[b]["osm_way"] for a, b in links)
+
+
 def test_road_fill_only_for_its_building():
     d = nav()
     nodes = {n["id"]: n for n in d["nodes"]}
+    corrections = json.loads((ROOT / "data/field_corrections.json").read_text(encoding="utf-8"))
+    reviewed = {path["출입구 ID"]: path["칸"][-1] for path in corrections["보완 보행 연결"] if "출입구 ID" in path}
     for e in d["entrances"]:
         n = nodes[e["target"]]
-        if n["source"] != "주행":
+        if e["id"] in reviewed:
+            assert e["target"] == reviewed[e["id"]]
+        elif n["source"] != "주행":
             assert n["fill_for"] == e["building"]
+
+
+def test_power_plant_door_uses_the_sidewalk_approach():
+    data = nav()
+    entrance = next(e for e in data["entrances"] if e["building"] == "파워플랜트")
+    assert entrance["target"] == 19101 and entrance["target_m"] < 1
+    assert not entrance["outdoor_target_only"] and not entrance["outside_main_network"]
+    assert entrance["recommended"] is False and entrance["threshold_cm"] == 2
+    neighbors = defaultdict(set)
+    for a, b, _ in data["edges"] + data["pedestrian_only_edges"]:
+        neighbors[a].add(b)
+        neighbors[b].add(a)
+    assert 18910 in neighbors[19108]
+    assert neighbors[19101] == {19102}
+    for cell in range(19102, 19108):
+        assert neighbors[cell] == {cell - 1, cell + 1}
 
 
 def test_slope_direction_units():

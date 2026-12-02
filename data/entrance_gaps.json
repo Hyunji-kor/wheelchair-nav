@@ -18,16 +18,6 @@
  "remaining": [],
  "warn_15_30m": [
   {
-   "building": "파워플랜트",
-   "name": "파워플랜트 출입구",
-   "kind": "entrance",
-   "lat": 37.380570704153,
-   "lon": 126.669603288174,
-   "target": 18111,
-   "target_m": 25.4,
-   "fill": "화면 경고만 (15~30m)"
-  },
-  {
    "building": "크리스틴 채플",
    "name": "채플 출입구",
    "kind": "entrance",

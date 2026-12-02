@@ -310,6 +310,55 @@ let routePoints = [], remainingLine = null;
 
 // ---------- 지도 ----------
 // 두 손가락으로 돌리면 지도가 회전한다(leaflet-rotate). 플러그인을 못 불러와도 북쪽 고정 지도로 동작한다.
+// 플러그인의 두 손가락 처리 보완(사파리에서 점·지도가 흔들리던 문제):
+//  - 15°보다 크게 비틀어야 회전을 시작한다. 확대·축소만 할 때 손가락 각도가 조금씩 바뀌어 지도가 미세하게 돌던 것을 막는다.
+//  - 회전과 확대·이동을 같은 화면 갱신(requestAnimationFrame)에 함께 적용한다. 회전만 먼저 그려져 한 프레임씩 어긋나던 것을 막는다.
+if (L.Map.TouchGestures) {
+  const TG = L.Map.TouchGestures.prototype, ROTATE_START_DEG = 15, start0 = TG._onTouchStart, end0 = TG._onTouchEnd;
+  const screenAngle = (p1, p2) => Math.atan2(p2.y - p1.y, p2.x - p1.x) * 180 / Math.PI;
+  const wrap180 = d => ((d % 360) + 540) % 360 - 180;
+  TG._onTouchStart = function (e) {
+    start0.call(this, e);
+    if (!(this._zooming || this._rotating)) return;
+    const map = this._map;
+    this._a0 = screenAngle(map.mouseEventToContainerPoint(e.touches[0]), map.mouseEventToContainerPoint(e.touches[1]));
+    this._b0 = map.getBearing(); this._twisting = false; this._pendingBearing = null;
+  };
+  TG._onTouchMove = function (e) {
+    if (!e.touches || e.touches.length !== 2 || !(this._zooming || this._rotating)) return;
+    const map = this._map, p1 = map.mouseEventToContainerPoint(e.touches[0]), p2 = map.mouseEventToContainerPoint(e.touches[1]);
+    let bearing = map.getBearing();
+    if (this._rotating) {
+      const a = screenAngle(p1, p2);
+      if (!this._twisting && Math.abs(wrap180(a - this._a0)) >= ROTATE_START_DEG) { this._twisting = true; this._a0 = a; this._b0 = bearing; }
+      if (this._twisting) bearing = this._b0 + wrap180(a - this._a0);
+    }
+    if (this._zooming) {
+      const scale = p1.distanceTo(p2) / this._startDist;
+      this._zoom = map.getScaleZoom(scale, this._startZoom);
+      if (!map.options.bounceAtZoomLimits && ((this._zoom < map.getMinZoom() && scale < 1) || (this._zoom > map.getMaxZoom() && scale > 1))) this._zoom = map._limitZoom(this._zoom);
+      if (map.options.touchZoom === "center") this._center = this._startLatLng;
+      else {
+        const delta = p1.add(p2)._divideBy(2)._subtract(this._centerPoint);
+        this._center = map.unproject(map.project(this._pinchStartLatLng).subtract(delta.rotate(-bearing * Math.PI / 180)));
+      }
+    }
+    if (!this._moved) { map._moveStart(true, false); this._moved = true; }
+    L.Util.cancelAnimFrame(this._animRequest);
+    this._pendingBearing = this._twisting ? bearing : null;
+    const center = this._center, zoom = this._zoom;
+    this._animRequest = L.Util.requestAnimFrame(() => {
+      if (this._pendingBearing != null && Math.abs(wrap180(this._pendingBearing - map.getBearing())) > 0.05) map.setBearing(this._pendingBearing);
+      this._pendingBearing = null;
+      if (center) map._move(center, zoom, {pinch:true, round:false}, undefined);
+    }, this, true);
+    L.DomEvent.preventDefault(e);
+  };
+  TG._onTouchEnd = function (e) {
+    if (this._pendingBearing != null) { this._map.setBearing(this._pendingBearing); this._pendingBearing = null; }   // 마지막 회전값을 놓치지 않게
+    end0.call(this, e);
+  };
+}
 const map = L.map("map", {zoomControl:false, attributionControl:false, zoomSnap:0.25, preferCanvas:true,
   rotate:true, touchRotate:true, shiftKeyRotate:true, rotateControl:false, bearing:0}).setView(D.nodes[0].center, 17);
 L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom:20, maxNativeZoom:19,

@@ -397,10 +397,19 @@ L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom:20, m
   attribution:"© OpenStreetMap"}).addTo(map);
 const buildingStyle = {color:"#316c8c", opacity:0.35, weight:1, fillColor:"#2f78a5", fillOpacity:0.07};
 const selectedBuildingStyle = {opacity:0.9, weight:2, fillOpacity:0.16};
+// 가벼운 오버레이는 타일과 함께 회전시키고 손짓 중에도 현재 화면 기준으로 다시 투영한다.
+const MapOverlayRenderer = L.SVG.extend({
+  getEvents() {
+    return {...L.SVG.prototype.getEvents.call(this), rotate:this._reset, zoom:this._reset};
+  }
+});
+const buildingPane = map.createPane("buildings", map.getPane("overlayPane").parentElement);
+buildingPane.style.zIndex = 405;
+const buildingRenderer = new MapOverlayRenderer({pane:"buildings"});
 const buildingLayers = new Map();
 let highlightedBuilding = null;
 for (const {name, outline} of D.building_outlines || []) {
-  const layer = L.polygon(outline, {...buildingStyle, bubblingMouseEvents:false}).addTo(map);
+  const layer = L.polygon(outline, {...buildingStyle, renderer:buildingRenderer, bubblingMouseEvents:false}).addTo(map);
   if (!buildingLayers.has(name)) buildingLayers.set(name, []);
   buildingLayers.get(name).push(layer);
   layer.bindTooltip(esc(name)).on("click", event => {
@@ -420,14 +429,22 @@ if (D.road_display_cells?.length) {
 }
 const cellLayer = L.featureGroup(), arrowLayer = L.featureGroup(), routeLayer = L.featureGroup().addTo(map),
       markLayer = L.featureGroup().addTo(map), entLayer = L.featureGroup().addTo(map);
+const routePane = map.createPane("route-lines", map.getPane("overlayPane").parentElement);
+routePane.style.zIndex = 407;
+routePane.style.pointerEvents = "none";
+const routeRenderer = new MapOverlayRenderer({pane:"route-lines"});
+const routeSlopePane = map.createPane("route-slopes", map.getPane("markerPane").parentElement);
+routeSlopePane.style.zIndex = 575;
+routeSlopePane.style.pointerEvents = "none";
+const routeSlopeLayer = L.layerGroup().addTo(map);
 for (const wall of walls) L.polyline(wall.centerline, {color:"#505963", weight:2, opacity:0.85,
-  lineCap:"butt", lineJoin:"miter", interactive:false}).addTo(map);
+  lineCap:"butt", lineJoin:"miter", interactive:false, renderer:routeRenderer}).addTo(map);
 const crossingPane = map.createPane("crossings", map.getPane("overlayPane").parentElement);
 crossingPane.style.zIndex = 410;
 crossingPane.style.pointerEvents = "none";
 const crossingLayer = L.layerGroup().addTo(map);
 const crossingPaths = (D.crossings || []).flatMap(crossing => crossing.paths);
-const crossingStyle = {pane:"crossings", interactive:false, lineCap:"butt"};
+const crossingStyle = {renderer:new MapOverlayRenderer({pane:"crossings"}), interactive:false, lineCap:"butt"};
 L.polyline(crossingPaths, {...crossingStyle, color:"#344457", weight:9}).addTo(crossingLayer);
 L.polyline(crossingPaths, {...crossingStyle, color:"#ffffff", weight:7, dashArray:"2 4"}).addTo(crossingLayer);
 map.fitBounds(L.latLngBounds(D.nodes.map(n => n.center)), {padding:[10, 10]});
@@ -458,30 +475,38 @@ function edgeGrade(a, b) {
 }
 
 const SLOPE_STOPS = [[0, "#e8f3ef"], [2, "#fde3a7"], [4, "#fbb169"], [6, "#f07f3c"], [8.33, "#c2410c"], [10, "#7c2d12"]];
+// 11월 27일 실측 칸 972개의 흔들림 지수에서 구한 20·40·60·80백분위수.
+const COMFORT_RED = 1.824;
+const COMFORT_LEVELS = [[0.631, "#1a9850"], [0.948, "#91cf60"], [1.356, "#fee08b"], [COMFORT_RED, "#fc8d59"], [Infinity, "#d73027"]];
 const SURF_COLOR = {blocks:"#4c78a8", asphalt:"#d6604d", other:"#59a14f", cement:"#9c755f", urethane:"#b279a2", soil_stone:"#edc948"};
 function slopeColor(s) { if (s == null) return "#c7ccd3"; let c = SLOPE_STOPS[0][1];
   for (const [v, col] of SLOPE_STOPS) if (s >= v) c = col; return c; }
-function comfortColor(c) { if (c == null) return "#c7ccd3";
-  return c < 0.85 ? "#1a9850" : c < 1 ? "#91cf60" : c < 1.15 ? "#fee08b" : c < 1.4 ? "#fc8d59" : "#d73027"; }
+function comfortColor(c) { return COMFORT_LEVELS.find(([upper]) => c != null && c < upper)?.[1] ?? "#c7ccd3"; }
 const routeComfortColor = c => c == null ? "#778396" : comfortColor(c);
 function cellColor(n) { return layerMode === "slope" ? slopeColor(n.slope) : layerMode === "comfort" ? comfortColor(n.comfort)
   : (SURF_COLOR[n.surface] || "#c7ccd3"); }
 const EASE = [["easy", "#16a34a", "편함"], ["mid", "#f59e0b", "보통"], ["hard", "#dc2626", "힘듦"], ["unk", "#94a3b8", "경사 미측정"]];
-const easeLegend = () => `<div class="ease-legend">${EASE.map(([, c, t]) => `<span><b style="background:${c}"></b>${t}</span>`).join("")}</div>`;
+const comfortLegendItems = missing => [...COMFORT_LEVELS.map(([upper, color], i) =>
+  [color, i === 0 ? `${upper.toFixed(3)} 미만` : !Number.isFinite(upper) ? `${COMFORT_RED.toFixed(3)} 이상 · 실측 기준 상위 약 20%`
+    : `${COMFORT_LEVELS[i - 1][0].toFixed(3)} 이상 ~ ${upper.toFixed(3)} 미만`]), [missing, "값 없음"]];
+const comfortLegendText = "수직 가속도 RMS와 10m당 충격 횟수로 계산한 지수입니다. 색은 11월 27일 실측 972칸을 기준으로 나눴습니다.";
 function legend() {
+  const swatches = items => items.map(([c, t]) => `<span><i style="background:${c}"></i>${t}</span>`).join("");
   if (layerMode === "off") {
     $("legend").innerHTML = `<div>출입구 점</div><div class="ease-legend">${[["#15803d", "휠체어 접근 가능"], ["#d97706", "접근 불편"], ["#9f1239", "도움 필요"], ["#6d28d9", "장소"]]
         .map(([c, t]) => `<span><i style="background:${c};border-radius:50%;width:10px;height:10px"></i>${t}</span>`).join("")}</div>`
-      + `<div style="margin-top:6px">경로 색 (칸은 숨김)</div>${easeLegend()}`
-      + `<div>편함 = 거의 평평하고 덜 흔들림, 힘듦 = 경사 약 5% 이상이거나 많이 흔들림. 경사·편안함·재질을 고르면 칸이 보입니다.</div>`;
+      + `<div style="margin-top:6px">경로 색 · 흔들림 지수</div>${swatches(comfortLegendItems("#778396"))}`
+      + `<div>${comfortLegendText}</div><div>↑/↓는 진행 방향 경사 5% 이상을 표시합니다.</div>`;
     return;
   }
   const items = layerMode === "slope" ? [["#e8f3ef", "0~2%"], ["#fde3a7", "2~4%"], ["#fbb169", "4~6%"], ["#f07f3c", "6~8.3%"], ["#c2410c", "8.3% 이상"], ["#c7ccd3", "미측정"]]
-    : layerMode === "comfort" ? [["#1a9850", "0.85 미만 편함"], ["#91cf60", "~1.0"], ["#fee08b", "~1.15"], ["#fc8d59", "~1.4"], ["#d73027", "1.4 이상 불편"], ["#c7ccd3", "없음"]]
+    : layerMode === "comfort" ? comfortLegendItems("#c7ccd3")
     : Object.entries(SURF_COLOR).filter(([k]) => D.nodes.some(n => n.surface === k)).map(([k, c]) => [c, D.surface_ko[k] || k]).concat([["#c7ccd3", "재질 없음"]]);
-  $("legend").innerHTML = items.map(([c, t]) => `<span><i style="background:${c}"></i>${t}</span>`).join("")
+  const reference = D.comfort_reference;
+  $("legend").innerHTML = swatches(items)
     + (layerMode === "slope" ? `<span>↑ 화살표가 가리키는 쪽이 오르막 (진한 색 = 주행 또는 현장 확인, 흐린 색 = 지형 가정)</span>` : "")
-    + (layerMode === "comfort" ? `<span><i style="background:#fff;border:1.5px dotted #633787"></i>길망 IDW 보간값</span>` : "")
+    + (layerMode === "comfort" ? `<div>${comfortLegendText}</div><span><i style="background:#fff;border:1.5px dotted #633787"></i>길망 IDW 보간값</span>` : "")
+    + (layerMode === "comfort" && reference ? `<div>기준값: RMS ${reference.vertical_rms_median_mps2.toFixed(3)} m/s² · 충격 ${reference.shocks_per_10m_median.toFixed(2)} 회/10m</div>` : "")
     + `<span><i style="background:#b2d4f0"></i>양옆 한 칸 확장 표시</span>`
     + `<span><i style="background:#b91c1c"></i>계단 · 보행 가능 · 휠체어 통행 불가</span>`
     + `<span><i style="background:#fff;border:1.5px dashed #475569"></i>주행 기록 없이 채운 칸 (기숙사 = 보도블록)</span>`
@@ -494,9 +519,14 @@ function cellInfo(n) {
   const s = n.slope == null ? "경사 미측정" : `경사 ${n.slope.toFixed(1)}% (가파른 부분 ${n.slope_p90.toFixed(1)}%, 창 ${n.slope_n}개)`;
   const d = n.up ? `오르막 방향: ${COMPASS[Math.round(((Math.atan2(n.up[1], n.up[0]) * 180 / Math.PI) + 360) % 360 / 45) % 8]}쪽 (${n.dir_src})` : "";
   const comfortSource = n.comfort_radius_m ? `${n.comfort_from} · ${n.comfort_radius_m}m 반경` : n.comfort_from;
-  const c = n.comfort == null ? "편안함 없음" : `편안함 ${n.comfort.toFixed(2)} (${comfortSource})`;
+  const c = n.comfort == null ? "흔들림 지수 없음" : `흔들림 지수 ${n.comfort.toFixed(3)} (${comfortSource})${n.comfort >= COMFORT_RED ? " · 실측 기준 상위 약 20%" : ""}`;
+  const sensor = n.comfort_from === "측정" ? [
+    n.vertical_rms_mps2 == null ? "" : `수직 가속도 RMS ${n.vertical_rms_mps2.toFixed(3)} m/s²`,
+    n.shocks_per_10m == null ? "" : `충격 ${n.shocks_per_10m.toFixed(2)} 회/10m`
+  ].filter(Boolean).join(" · ") : "";
   const m = n.surface ? `${D.surface_ko[n.surface] || n.surface}${n.surface_share ? " " + Math.round(n.surface_share * 100) + "%" : ""}` : "재질 없음";
   return `칸 ${n.id} (기존 칸 ${n.parent})${n.source !== "주행" ? ` · ${n.source}` : ""}<br>${m}<br>${s}${d ? "<br>" + d : ""}<br>${c}`
+    + (sensor ? `<br>${sensor} (2초 측정 창 ${n.comfort_n}개의 중앙값)` : "")
     + (n.wheelchair_blocked_reason ? `<br><b>${esc(n.wheelchair_blocked_reason)}</b>` : "")
     + (n.assist ? `<br><b style="color:#9f1239">도움 필요 구간: 보도가 없어 차도를 지나야 함</b>` : "");
 }
@@ -852,9 +882,32 @@ function paintRoute(match) {
   for (const [color, layer] of remainingRoute) layer.setLatLngs(segments.get(color) || []);
   for (const [color, paths] of segments) {
     if (!remainingRoute.has(color)) remainingRoute.set(color,
-      L.polyline(paths, {color, weight:7, interactive:false}).addTo(routeLayer));
+      L.polyline(paths, {color, weight:7, interactive:false, renderer:routeRenderer}).addTo(routeLayer));
   }
 }
+
+let routeSlopeLabels = [], mapMoving = false, routeSlopeFrame = 0;
+function layoutRouteSlopeLabels() {
+  if (mapMoving || routeSlopeFrame) return;
+  routeSlopeFrame = requestAnimationFrame(() => {
+    routeSlopeFrame = 0;
+    if (mapMoving) return;
+    const placed = [];
+    for (const {marker} of routeSlopeLabels) {
+      const element = marker.getElement();
+      if (!element) continue;
+      const rect = element.firstElementChild.getBoundingClientRect();
+      const overlaps = placed.some(other => rect.left < other.right + 4 && other.left < rect.right + 4 &&
+        rect.top < other.bottom + 4 && other.top < rect.bottom + 4);
+      element.style.visibility = overlaps ? "hidden" : "";
+      if (!overlaps) placed.push(rect);
+    }
+    routeSlopePane.style.opacity = "";
+  });
+}
+map.on("movestart", () => { mapMoving = true; routeSlopePane.style.opacity = "0"; });
+map.on("moveend", () => { mapMoving = false; layoutRouteSlopeLabels(); });
+map.on("rotate", layoutRouteSlopeLabels);
 
 function drawRouteSlopes(path) {
   let steepest = null;
@@ -864,9 +917,10 @@ function drawRouteSlopes(path) {
     const labels = {up:["↑", "오르막"], down:["↓", "내리막"], slope:["경사", "방향 미확인 경사"]};
     const [symbol, label] = labels[kind];
     const percent = `${grade.toFixed(1)}%`;
-    L.marker(point, {title:`${label} ${percent}${estimated ? " (방향 추정)" : ""}`, interactive:false, keyboard:false,
+    const marker = L.marker(point, {title:`${label} ${percent}${estimated ? " (방향 추정)" : ""}`, pane:"route-slopes", interactive:false, keyboard:false,
       icon:L.divIcon({className:`route-slope${estimated ? " estimated" : ""}`, iconSize:[64, 20], iconAnchor:[32, 23],
-        html:`<span>${symbol} ${percent}</span>`})}).addTo(routeLayer);
+        html:`<span>${symbol} ${percent}</span>`})}).addTo(routeSlopeLayer);
+    routeSlopeLabels.push({marker, grade});
     steepest = null;
   };
   for (let i = 1; i < path.length; i++) {
@@ -884,10 +938,13 @@ function drawRouteSlopes(path) {
     }
   }
   mark();
+  routeSlopeLabels.sort((a, b) => b.grade - a.grade);
+  layoutRouteSlopeLabels();
 }
 
 function plan() {
-  routeLayer.clearLayers(); route = null; $("result-more").innerHTML = "";
+  routeLayer.clearLayers(); routeSlopeLayer.clearLayers(); routeSlopeLabels = [];
+  route = null; $("result-more").innerHTML = "";
   routePoints = []; routeColors = []; remainingRoute.clear();
   if (live) {
     live.offSince = null; live.arrivalSince = null; live.turns = []; live.nextTurn = 0;
@@ -961,8 +1018,8 @@ function plan() {
   const approachOnly = profile === "rec" && dest.approach_only;
   if (!stopsOutdoors) latlngs.push([dest.lat, dest.lon]);
   if (latlngs.length === 1) latlngs.push(latlngs[0]);
-  L.polyline(latlngs, {color:"#ffffff", weight:10, opacity:0.95, interactive:false}).addTo(routeLayer);
-  if (live) L.polyline(latlngs, {color:"#94a3b8", weight:5, interactive:false}).addTo(routeLayer);
+  L.polyline(latlngs, {color:"#ffffff", weight:10, opacity:0.95, interactive:false, renderer:routeRenderer}).addTo(routeLayer);
+  if (live) L.polyline(latlngs, {color:"#94a3b8", weight:5, interactive:false, renderer:routeRenderer}).addTo(routeLayer);
   routePoints = latlngs;
   routeColors = latlngs.slice(1).map((_, i) => i + 1 < path.length
     ? [routeComfortColor(nodes.get(path[i]).comfort), routeComfortColor(nodes.get(path[i + 1]).comfort)]
@@ -999,7 +1056,7 @@ function plan() {
       <div class="stat"><b>${s.maxDown.toFixed(1)}%</b><span>내리막 최대</span></div>
       <div class="stat"><b>${s.steep}칸</b><span>경사 5% 넘음</span></div></div>
     <div class="route-key" aria-label="경로 색과 경사 표시">
-      <span class="comfort-key">편안함 <i class="scale" aria-hidden="true"></i>불편함</span>
+      <span class="comfort-key">흔들림 지수 <i class="scale" aria-hidden="true"></i>${COMFORT_RED.toFixed(3)} 이상 · 실측 기준 상위 약 20%</span>
       <span class="comfort-key"><i class="unknown" aria-hidden="true"></i>값 없음</span>
       <span class="ramp-key">↑/↓ 경사 5% 이상</span>
     </div>`;
@@ -1015,7 +1072,7 @@ function plan() {
     <details><summary>경로 자세히</summary><ul class="facts">
       <li>오르막 ${Math.round(s.upLen)}m · 내리막 ${Math.round(s.downLen)}m (경사 1% 이상)</li>
       ${surfaceShares ? `<li>기록된 재질 비율: ${surfaceShares}</li>` : ""}
-      <li>편안함 평균 ${s.comfort == null ? "없음" : s.comfort.toFixed(2)} (1 = 보통, 낮을수록 덜 흔들림)${idwCells ? ` · IDW 보간 ${idwCells}칸 포함` : ""}</li>
+      <li>흔들림 지수 평균 ${s.comfort == null ? "없음" : s.comfort.toFixed(3)} (1 = 기준 주행, 낮을수록 덜 흔들림)${idwCells ? ` · IDW 보간 ${idwCells}칸 포함` : ""}</li>
       ${cmp ? `<li>${cmp}</li>` : ""}
       <li>초속 ${SPEED}m 기준, 칸 ${path.length}개</li></ul></details>`;
   if (alt && $("r-alt")) $("r-alt").onclick = ev => { ev.preventDefault(); chooseDest(alt); };

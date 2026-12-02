@@ -100,6 +100,28 @@ def test_dorm_b_sidewalks_join_at_marked_crossings():
         assert all((a, b) in links for a, b in zip(chain, chain[1:]))
 
 
+def test_measured_comfort_keeps_sensor_medians_for_the_map():
+    data = nav()
+    source = json.loads((ROOT / "data/comfort.geojson").read_text(encoding="utf-8"))
+    grid = load_campus_grid()
+    grid.init_grid()
+    assert data["comfort_reference"] == source["properties"]["reference"]
+    cell = next(n for n in data["nodes"] if n.get("comfort_from") == "측정" and n["comfort"] >= 1.4 and n["comfort_n"] > 1)
+    windows = []
+    for feature in source["features"]:
+        lon, lat = feature["geometry"]["coordinates"][:2]
+        try:
+            gid = grid.grid[grid.get_grid(lat, lon)]["grid_id"]
+        except ValueError:
+            continue
+        if gid == cell["id"]:
+            windows.append(feature["properties"])
+    assert len(windows) == cell["comfort_n"]
+    for field in ("vertical_rms_mps2", "shocks_per_10m"):
+        assert cell[field] == round(float(np.median([window[field] for window in windows])), 3)
+        assert all(field not in n for n in data["nodes"] if n.get("comfort_from") != "측정")
+
+
 def test_comfort_idw_only_fills_blank_cells_from_measured_neighbors():
     nodes = {1: {"comfort": 1, "comfort_from": "측정"},
              2: {"comfort": 2, "comfort_from": "측정"},

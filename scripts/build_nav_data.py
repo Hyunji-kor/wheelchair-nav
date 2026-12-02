@@ -268,10 +268,12 @@ def main() -> int:
         raise ValueError("현재 격자로 python -m scripts.build_slope_cells 를 먼저 실행하세요.")
     slope = {int(k): v for k, v in slope_payload["cells"].items()}
     comfort = defaultdict(list)
-    for f in json.loads(COMFORT.read_text(encoding="utf-8"))["features"]:
+    comfort_payload = json.loads(COMFORT.read_text(encoding="utf-8"))
+    comfort_reference = comfort_payload.get("properties", {}).get("reference")
+    for f in comfort_payload["features"]:
         lon, lat = f["geometry"]["coordinates"][:2]
         try:
-            comfort[cells.id_of(lat, lon)].append(f["properties"]["comfort_cost"])
+            comfort[cells.id_of(lat, lon)].append(f["properties"])
         except ValueError:
             pass
 
@@ -291,7 +293,14 @@ def main() -> int:
             if "up_east" in s:
                 node.update(up=[s["up_east"], s["up_north"]], dir_src=s["dir_src"])
         if comfort[gid]:
-            node.update(comfort=round(float(np.median(comfort[gid])), 3), comfort_n=len(comfort[gid]), comfort_from="측정")
+            windows = comfort[gid]
+            node.update(comfort=round(float(np.median([w["comfort_cost"] for w in windows])), 3),
+                        comfort_n=len(windows), comfort_from="측정")
+            # 실측 칸에서 지수와 센서값의 칸별 중앙값을 함께 보여 준다.
+            for field in ("vertical_rms_mps2", "shocks_per_10m"):
+                values = [w[field] for w in windows if isinstance(w.get(field), (int, float))]
+                if values:
+                    node[field] = round(float(np.median(values)), 3)
         nodes[gid] = node
     by_surface = defaultdict(list)
     for n in nodes.values():
@@ -495,6 +504,7 @@ def main() -> int:
     data = {"generated_from": {"observations": [path.name for path in OBSERVATIONS], "slope": SLOPE.name, "comfort": COMFORT.name, "entrances": "entrances/entrances.geojson",
                                "roads": ROADS.name, "building_paths": BUILDING_PATHS.name},
             "cell_size_m": cells.grid.size, "slope_sign_by_day": slope_payload["sign_by_day"], "surface_ko": SURFACE_KO, "surface_comfort": surface_comfort,
+            "comfort_reference": comfort_reference,
             "osm_footways": {"ways": osm_ways, "added_cells": len(nodes) - len(existing) - corrected_cells,
                              "crossing_openings": road_stats["crossing_openings"]},
             "walls": [{"name": wall["이름"], "centerline": wall["중심선"]} for wall in cells.outdoor.field_walls],

@@ -34,10 +34,20 @@ try {
   await page.click('#s-list li.e >> nth=0');
   const rec = await page.locator('#result .big').innerText();
   assert.match(rec, /^\d+m$/);
-  assert.match(await page.locator('.route-key').innerText(), /편안함\s+불편함/);
+  assert.match(await page.locator('.route-key').innerText(), /흔들림 지수\s+1\.824 이상 · 실측 기준 상위 약 20%/);
   assert.ok(await page.evaluate(() => remainingRoute.size > 1));
   assert.equal(await page.evaluate(() => routeComfortColor(null)), '#778396');
+  assert.deepEqual(await page.evaluate(() => [0.630, 0.631, 0.948, 1.356, 1.823, 1.824].map(routeComfortColor)),
+    ['#1a9850', '#91cf60', '#fee08b', '#fc8d59', '#fc8d59', '#d73027']);
   await page.click('#btn-layers');
+  assert.match(await page.locator('#legend').innerText(), /수직 가속도 RMS와 10m당 충격 횟수/);
+  const comfortPopups = await page.evaluate(() => [
+    cellInfo(D.nodes.find(n => n.comfort_from === "측정" && n.comfort >= COMFORT_RED)),
+    cellInfo(D.nodes.find(n => n.comfort_from === "길망 IDW" && n.comfort >= COMFORT_RED))
+  ]);
+  assert.match(comfortPopups[0], /수직 가속도 RMS \d+\.\d+ m\/s².*충격 \d+\.\d+ 회\/10m/);
+  assert.match(comfortPopups[1], /길망 IDW/);
+  assert.doesNotMatch(comfortPopups[1], /수직 가속도 RMS/);
   assert.ok(await page.evaluate(() => crossingPaths.length > 0 && map.hasLayer(crossingLayer)));
   await page.uncheck('#l-crossings');
   assert.equal(await page.evaluate(() => map.hasLayer(crossingLayer)), false);
@@ -78,6 +88,27 @@ try {
 
   // 지도 회전: 돌아가 있으면 나침반 단추가 나오고, 누르면 북쪽이 위로
   assert.equal(await page.locator('#btn-north').isHidden(), true);
+  const buildingDrift = await page.evaluate(() => {
+    const layer = buildingLayers.get("자유관 A")[0];
+    const center = layer.getBounds().getCenter();
+    const vertex = layer.getLatLngs()[0][0];
+    map.setView(center, 18.25, {animate:false});
+    const marker = L.marker(vertex, {icon:dotIcon("blue"), interactive:false}).addTo(map);
+    const errors = [];
+    for (const [bearing, zoom] of [[24, 18.4], [53, 18.7], [78, 18.9]]) {
+      map.setBearing(bearing);
+      map._move(center, zoom, {pinch:true, round:false});
+      const path = layer.getElement();
+      const p = path.getPointAtLength(0).matrixTransform(path.getScreenCTM());
+      const pin = marker.getElement().getBoundingClientRect();
+      errors.push(Math.hypot(p.x - pin.left - pin.width / 2, p.y - pin.top - pin.height / 2));
+    }
+    marker.remove();
+    map.setBearing(0);
+    map.setView(center, 18, {animate:false});
+    return Math.max(...errors);
+  });
+  assert.ok(buildingDrift < 2, `회전·확대 중 건물 윤곽 오차 ${buildingDrift}px`);
   await page.evaluate(() => map.setBearing(45));
   assert.equal(await page.locator('#btn-north').isVisible(), true);
   await page.click('#btn-north');
@@ -178,6 +209,45 @@ try {
   await page.click('#m-rec');
   await page.evaluate(() => { reported.set(19101, {}); plan(); });
   assert.equal(await page.evaluate(() => route), null);
+
+  // 채플에서 진리관 C까지 회전과 확대를 해도 경로가 지리 좌표를 따르고 경사 표시가 겹치지 않는다.
+  await page.evaluate(() => new Promise(resolve => {
+    setStartEnt(D.entrances.find(e => e.target === 15535));
+    map.once("moveend", resolve);
+    chooseDest(D.entrances.find(e => e.target === 11967));
+  }));
+  await page.waitForFunction(() => !map._animatingZoom && !mapMoving);
+  const routeDrift = await page.evaluate(() => {
+    const center = L.latLng(routePoints[Math.floor(routePoints.length / 2)]);
+    map.setView(center, 17.25, {animate:false});
+    const line = routeLayer.getLayers().find(layer => layer.options.color === "#ffffff");
+    const anchor = L.marker(line.getLatLngs()[0], {icon:dotIcon("blue"), interactive:false}).addTo(map);
+    map.fire("movestart");
+    let maxOffset = 0;
+    for (const [bearing, zoom, offset] of [[18, 17.1, 8], [37, 16.9, 15], [61, 16.6, 21]]) {
+      map.setBearing(bearing);
+      map._move(L.latLng(center.lat + offset / 1e5, center.lng + offset / 1e5), zoom, {pinch:true, round:false});
+      const path = line.getElement();
+      const point = path.getPointAtLength(0).matrixTransform(path.getScreenCTM());
+      const rect = anchor.getElement().getBoundingClientRect();
+      maxOffset = Math.max(maxOffset, Math.hypot(point.x - rect.left - rect.width / 2, point.y - rect.top - rect.height / 2));
+    }
+    const labelsHidden = routeSlopePane.style.opacity === "0";
+    anchor.remove();
+    map.fire("moveend");
+    return {maxOffset, labelsHidden};
+  });
+  assert.ok(routeDrift.maxOffset < 2, `회전·확대 중 경로 오차 ${routeDrift.maxOffset}px`);
+  assert.ok(routeDrift.labelsHidden);
+  await page.waitForFunction(() => routeSlopePane.style.opacity !== "0");
+  const slopeLayout = await page.evaluate(() => {
+    const labels = [...document.querySelectorAll(".route-slope span")];
+    const rects = labels.filter(label => getComputedStyle(label).visibility !== "hidden").map(label => label.getBoundingClientRect());
+    return {total:labels.length, visible:rects.length, overlapped:rects.some((a, i) => rects.slice(i+1).some(b =>
+      a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom))};
+  });
+  assert.ok(slopeLayout.visible > 0 && slopeLayout.visible < slopeLayout.total);
+  assert.equal(slopeLayout.overlapped, false);
 
   assert.deepEqual(errors, []);
   console.log(`PASS: 검색으로 도착·출발, 추천 ${rec} / 최단 ${shortest}, 칸 숨김·경로 색, 지도 회전, 시트 접기·X 닫기, 출입구 정보, 바꾸기, JS 오류 없음`);

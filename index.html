@@ -138,6 +138,8 @@ label.chk input { width:18px; height:18px; }
 .hzmark { width:20px; height:20px; border-radius:50%; border:2px solid #fff; color:#fff; font:700 13px/16px sans-serif; text-align:center; box-shadow:0 1px 4px rgba(0,0,0,.4); }
 .hzpop img { width:200px; max-height:120px; object-fit:cover; border-radius:6px; margin-top:6px; display:block; }
 .hzpop .acts { display:flex; gap:6px; margin-top:8px; } .hzpop .acts button { flex:1; font-size:13px; padding:8px 6px; border:0; border-radius:8px; background:#e2e8f0; }
+.dot-mk { display:flex; align-items:center; justify-content:center; }
+.dot-mk i { display:block; width:var(--d); height:var(--d); border-radius:50%; background:var(--c); border:var(--b) solid #fff; box-shadow:0 0 0 1px rgba(15,23,42,.18), 0 1px 3px rgba(15,23,42,.25); box-sizing:border-box; }
 .pin { width:26px; height:26px; border-radius:50% 50% 50% 0; transform:rotate(-45deg); background:var(--red); border:3px solid #fff; box-shadow:0 2px 6px rgba(0,0,0,.35); }
 .leaflet-popup-content { font-size:13px; }
 
@@ -838,13 +840,18 @@ function renderFields() {
   $("btn-swap").disabled = !start && !dest;
 }
 
+// 점 표시는 캔버스가 아니라 DOM 표시로 그린다. 확대·축소·회전 중에도 지도와 같이 움직이고 크기는 그대로다.
+// 누르기 쉽게 실제 터치 영역(box)은 점보다 크게 잡는다.
+function dotIcon(color, d = 14, border = 2, box = 30) {
+  return L.divIcon({className:"dot-mk", html:`<i style="--c:${color};--d:${d}px;--b:${border}px"></i>`, iconSize:[box, box], iconAnchor:[box / 2, box / 2]});
+}
 // 지도 위 출입구 점: 누르면 출입구 정보 카드
 function drawEntrances() {
   entLayer.clearLayers(); const okOnly = $("ok-only").checked;
   for (const e of D.entrances) {
     if (okOnly && e.kind !== "place" && !usable(e)) continue;
-    L.circleMarker([e.lat, e.lon], {radius:7, color:"#fff", weight:2, fillColor:entColor(e), fillOpacity:1})
-      .bindTooltip(esc(entLabel(e))).on("click", () => showPlace(e)).addTo(entLayer);
+    L.marker([e.lat, e.lon], {icon:dotIcon(entColor(e)), keyboard:false})
+      .bindTooltip(esc(entLabel(e)), {direction:"top", offset:[0, -8]}).on("click", () => showPlace(e)).addTo(entLayer);
   }
 }
 
@@ -884,7 +891,7 @@ function renderList() {
 // 출발
 function drawStart() {
   markLayer.clearLayers();
-  if (start) L.circleMarker([start.lat, start.lng], {radius:8, color:"#fff", weight:3, fillColor:"#2563eb", fillOpacity:1}).addTo(markLayer);
+  if (start) L.marker([start.lat, start.lng], {icon:dotIcon("#2563eb", 16, 3, 16), interactive:false, keyboard:false, zIndexOffset:900}).addTo(markLayer);
 }
 function setStart(latlng, quiet, label) {
   startRequest++;
@@ -1066,7 +1073,7 @@ $("btn-locate").onclick = () => {
   if (!navigator.geolocation) return toast("이 브라우저는 위치를 지원하지 않습니다");
   navigator.geolocation.getCurrentPosition(p => {
     const ll = {lat:p.coords.latitude, lng:p.coords.longitude};
-    me = L.circleMarker(ll, {radius:7, color:"#fff", weight:2, fillColor:"#2563eb", fillOpacity:1}).addTo(map); map.setView(ll, 18);
+    me = L.marker(ll, {icon:dotIcon("#2563eb", 14, 2, 14), interactive:false, keyboard:false, zIndexOffset:900}).addTo(map); map.setView(ll, 18);
   }, err => toast("위치를 가져오지 못했습니다: " + err.message), {enableHighAccuracy:true, timeout:15000});
 };
 map.on("click", e => {
@@ -1187,9 +1194,9 @@ function handleFix(position) {
   const ll = [lat, lng];
   if (!live.marker) {
     live.accuracyCircle = L.circle(ll, {weight:1, color:"#2563eb", fillOpacity:0.08, interactive:false}).addTo(map);
-    live.marker = L.circleMarker(ll, {radius:8, color:"white", weight:3, fillColor:"#2563eb", fillOpacity:1, interactive:false}).addTo(map);
+    live.marker = L.marker(ll, {icon:dotIcon("#2563eb", 16, 3, 16), interactive:false, keyboard:false, zIndexOffset:1000}).addTo(map);
   }
-  live.marker.setLatLng(ll).bringToFront();
+  live.marker.setLatLng(ll);
   live.accuracyCircle.setLatLng(ll).setRadius(accuracy);
   if (accuracy > 25) { pauseGuidance(`GPS 오차가 큽니다 (±${Math.round(accuracy)}m)`); return; }
   live.fix = {lat, lng, accuracy, time};
@@ -1199,7 +1206,7 @@ function handleFix(position) {
   }
   if (routePoints.length) updateGuidance();
   else plan();
-  if (live) live.marker.bringToFront();
+  // 내 위치 표시는 DOM 표시(zIndexOffset)라 항상 위에 있다
 }
 
 function stopNavigation(message = "") {

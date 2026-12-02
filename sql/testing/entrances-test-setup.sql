@@ -1,6 +1,8 @@
 -- 시험용 전용: 운영 entrances / entrance-photos / 관측 / 경로 데이터는 변경하지 않습니다.
 -- Supabase SQL Editor에서 실행. 시험 테이블·검수자 명단·사진 버킷은 모두 별도 이름입니다.
 -- 반복 실행 가능. 기존 시험 기록의 status는 보존합니다.
+-- 요청 제한: 같은 휴대폰(client_id) 하루(한국 시간) 30건, 전체 1분 30건, 검수 대기 300건.
+-- 이전 버전을 실행한 DB도 다시 실행하면 client_id 열과 요청 제한이 추가됩니다.
 begin;
 
 create table if not exists public.entrances_test (
@@ -69,6 +71,11 @@ alter table public.entrances_test
   add column if not exists reviewed_by uuid references auth.users(id),
   add column if not exists review_note text;
 
+-- 휴대폰마다 무작위 ID. 요청 제한에만 쓰고 공개 조회 열에는 넣지 않는다 (이전 기록은 비어 있음)
+alter table public.entrances_test add column if not exists client_id uuid;
+create index if not exists entrances_test_client_created_idx
+  on public.entrances_test(client_id, created_at desc);
+
 alter table public.entrances_test drop constraint if exists entrances_status_check;
 alter table public.entrances_test add constraint entrances_status_check
   check (status in ('pending', 'approved', 'rejected'));
@@ -108,7 +115,7 @@ grant select (id, created_at, recorded_at, building_id, building_name, entrance_
 grant insert (id, recorded_at, recorder, building_id, building_name, entrance_name,
   pin_lat, pin_lon, gps_lat, gps_lon, gps_accuracy_m, gps_time, pin_moved_m,
   stairs, stairs_count, ramp, threshold, threshold_cm, door_type, opening_hours,
-  note, photo_path, client, status)
+  note, photo_path, client, client_id, status)
   on public.entrances_test to anon, authenticated;
 
 create policy "entrances moderated read test" on public.entrances_test
@@ -116,7 +123,8 @@ create policy "entrances moderated read test" on public.entrances_test
   using (status = 'approved' or public.is_entrance_reviewer_test());
 create policy "entrances pending insert test" on public.entrances_test
   for insert to anon, authenticated
-  with check (status = 'pending' and reviewed_at is null and reviewed_by is null and review_note is null);
+  with check (status = 'pending' and reviewed_at is null and reviewed_by is null and review_note is null
+              and client_id is not null);
 
 create or replace function public.review_entrance_test(p_id uuid, p_status text, p_note text default null)
 returns void language plpgsql security definer set search_path = ''
@@ -129,6 +137,31 @@ as $$ begin
 end $$;
 revoke all on function public.review_entrance_test(uuid,text,text) from public;
 grant execute on function public.review_entrance_test(uuid,text,text) to authenticated;
+
+-- ───────── 요청 제한: 같은 휴대폰 하루(한국 시간) 30건, 전체 1분 30건, 검수 대기 300건
+-- 공개 키 제보는 정책상 client_id가 반드시 있다. 관리자가 SQL로 넣는 기록(client_id 없음)은 세지 않는다.
+create or replace function public.entrances_test_rate_limit()
+returns trigger language plpgsql security definer set search_path = ''
+as $$ begin
+  if new.client_id is null then return new; end if;
+  if (select count(*) from public.entrances_test e
+      where e.client_id = new.client_id
+        and e.created_at >= (date_trunc('day', now() at time zone 'Asia/Seoul') at time zone 'Asia/Seoul')) >= 30 then
+    raise exception '이 휴대폰으로는 하루 30건까지 제보할 수 있습니다. 내일 다시 보내 주세요'
+      using errcode = 'P0001', hint = 'daily_limit_client';
+  end if;
+  if (select count(*) from public.entrances_test e where e.created_at > now() - interval '1 minute') >= 30 then
+    raise exception '제보가 많습니다. 잠시 뒤 다시 시도하세요' using errcode = 'P0001', hint = 'rate_limited_global';
+  end if;
+  if (select count(*) from public.entrances_test e where e.status = 'pending') >= 300 then
+    raise exception '검수 대기 제보가 많아 잠시 받지 않습니다' using errcode = 'P0001', hint = 'queue_full';
+  end if;
+  return new;
+end $$;
+revoke all on function public.entrances_test_rate_limit() from public;
+drop trigger if exists entrances_test_rate_limit on public.entrances_test;
+create trigger entrances_test_rate_limit before insert on public.entrances_test
+  for each row execute function public.entrances_test_rate_limit();
 
 update storage.buckets set public=false, file_size_limit=5242880, allowed_mime_types=array['image/jpeg']
   where id='entrance-photos-test';

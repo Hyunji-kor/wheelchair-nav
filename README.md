@@ -2,7 +2,7 @@
 
 연세대 국제캠퍼스 휠체어 길찾기. 휴대폰 브라우저로 연다.
 
-**휴대폰 주소: https://hyunji-kor.github.io/wheelchair-nav/**
+**휴대폰 주소: https://twopi-kor.github.io/wheelchair-nav/**
 
 이 저장소에 길찾기 화면, 데이터, 만드는 스크립트, 출입구 등록 자료를 모두 모았다.
 처음 만든 코드는 팀 저장소 [Fa1tumn/Mobility-Aware-Accessibility-Map](https://github.com/Fa1tumn/Mobility-Aware-Accessibility-Map)
@@ -35,10 +35,8 @@ python -m http.server 8000      # 브라우저에서 http://localhost:8000/
 git add -A && git commit -m "..." && git push    # 1~2분 뒤 휴대폰 주소에 반영
 ```
 
-자세한 설명: [docs/navigation.md](docs/navigation.md) · 이번 변경: [docs/2차-보완본.md](docs/2차-보완본.md) · 할 일: [docs/내일-할-일.md](docs/내일-할-일.md)
-
 ## 출입구 등록 (팀용)
 
-[출입구 등록 화면](https://hyunji-kor.github.io/wheelchair-nav/entrance/)은 기존 Map 저장소의 등록 웹을 이 사이트로 옮긴 것입니다. 지도와 등록 화면을 서로 오갈 수 있습니다. 처음 한 번 기존 Supabase 프로젝트 주소와 공개 키로 연결하세요.
+[출입구 등록 화면](https://twopi-kor.github.io/wheelchair-nav/entrance/)은 기존 Map 저장소의 등록 웹을 이 사이트로 옮긴 것입니다. 지도와 등록 화면을 서로 오갈 수 있습니다. 처음 한 번 기존 Supabase 프로젝트 주소와 공개 키로 연결하세요.
 
 검수·공개 제보는 준비 중입니다. [이전 방법과 검수 도입 계획](docs/entrance-rollout.md), [검수 SQL 초안](sql/drafts/entrances-moderation.sql)을 참고하세요. **SQL은 아직 운영 DB에 적용하지 않았습니다.** 기존 raw.githack 화면에 전송 대기가 있으면 먼저 전송을 완료하세요.

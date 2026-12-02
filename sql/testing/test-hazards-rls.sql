@@ -192,5 +192,26 @@ do $$ declare r record; begin
   if r.status <> 'resolved' then raise exception 'Single gone vote did not resolve block: %', r; end if;
 end $$;
 reset role;
+
+-- 8) 같은 휴대폰은 하루(한국 시간) 20건까지. 어제 기록은 세지 않는다
+insert into public.hazards_test(id, created_at, recorded_at, client_id, kind, severity, title, lat, lon, status)
+select gen_random_uuid(), (date_trunc('day', now() at time zone 'Asia/Seoul') at time zone 'Asia/Seoul') + interval '1 second', now(), 'c0000000-0000-4000-8000-000000000001', 'damage', 'caution', '오늘 ' || i, 37.3823, 126.6710, 'pending'
+from generate_series(1, 20) i;
+insert into public.hazards_test(id, created_at, recorded_at, client_id, kind, severity, title, lat, lon, status)
+select gen_random_uuid(), (date_trunc('day', now() at time zone 'Asia/Seoul') at time zone 'Asia/Seoul') - interval '2 hours', now(), 'c0000000-0000-4000-8000-000000000002', 'damage', 'caution', '어제 ' || i, 37.3823, 126.6710, 'pending'
+from generate_series(1, 20) i;
+set local role anon;
+do $$ begin
+  begin
+    insert into public.hazards_test(id, recorded_at, client_id, kind, severity, title, lat, lon, status)
+    values (gen_random_uuid(), now(), 'c0000000-0000-4000-8000-000000000001', 'damage', 'caution', '스물한 번째', 37.3823, 126.6710, 'pending');
+    raise exception 'Daily limit not applied';
+  exception when raise_exception then
+    if sqlerrm not like '%하루 20건%' then raise exception 'Wrong limit: %', sqlerrm; end if;
+  end;
+  insert into public.hazards_test(id, recorded_at, client_id, kind, severity, title, lat, lon, status)
+  values (gen_random_uuid(), now(), 'c0000000-0000-4000-8000-000000000002', 'damage', 'caution', '어제 20건 뒤 오늘 첫 건', 37.3823, 126.6710, 'pending');
+end $$;
+reset role;
 rollback;
-\echo PASS: pending hidden, forged approval/outside campus/direct update blocked, private columns and votes hidden, client rate limit, reviewer-only approval, crowd resolve after 3 gone votes, reviewer restore, photo path/visibility, instant 60-min block with photo, long/open/wide/non-block instant denied, block resolve when gone > still
+\echo PASS: pending hidden, forged approval/outside campus/direct update blocked, private columns and votes hidden, client rate limit, reviewer-only approval, crowd resolve after 3 gone votes, reviewer restore, photo path/visibility, instant 60-min block with photo, long/open/wide/non-block instant denied, block resolve when gone > still, 20/day per phone (yesterday not counted)

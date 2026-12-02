@@ -96,10 +96,16 @@ create policy "hazards pending insert test" on public.hazards_test
       or (kind = 'block' and status = 'approved' and severity = 'blocked' and radius_m in (5, 10)
           and ends_at is not null and ends_at <= now() + interval '65 minutes')));
 
--- ───────── 요청 제한: 같은 휴대폰 1시간 5건, 전체 1분 30건, 검수 대기 300건
+-- ───────── 요청 제한: 같은 휴대폰 하루(한국 시간) 20건·1시간 5건, 전체 1분 30건, 검수 대기 300건 (막힘 포함)
 create or replace function public.hazards_test_rate_limit()
 returns trigger language plpgsql security definer set search_path = ''
 as $$ begin
+  if (select count(*) from public.hazards_test h
+      where h.client_id = new.client_id
+        and h.created_at >= (date_trunc('day', now() at time zone 'Asia/Seoul') at time zone 'Asia/Seoul')) >= 20 then
+    raise exception '이 휴대폰으로는 하루 20건까지 제보할 수 있습니다. 내일 다시 보내 주세요'
+      using errcode = 'P0001', hint = 'daily_limit_client';
+  end if;
   if (select count(*) from public.hazards_test h
       where h.client_id = new.client_id and h.created_at > now() - interval '1 hour') >= 5 then
     raise exception '한 시간에 5건까지 제보할 수 있습니다' using errcode = 'P0001', hint = 'rate_limited_client';

@@ -27,6 +27,22 @@ try {
   assert.ok(parseInt(shortest) <= parseInt(rec), `최단 ${shortest} > 추천 ${rec}`);
   await page.click('#m-rec');
 
+  // 칸(격자)은 기본으로 숨기고, 경로를 편한 정도로 칠한다
+  assert.equal(await page.evaluate(() => map.hasLayer(cellLayer)), false);
+  assert.match(await page.locator('#result').innerText(), /편함 \d+m/);
+  assert.ok(await page.evaluate(() => routeLayer.getLayers().length > 3));
+  await page.click('#btn-layers'); await page.click('#l-slope');
+  assert.equal(await page.evaluate(() => map.hasLayer(cellLayer)), true);
+  await page.click('#l-off'); await page.click('#btn-layers');
+  assert.equal(await page.evaluate(() => map.hasLayer(cellLayer)), false);
+
+  // 아래 시트: 지도를 누르면 접히고, 손잡이를 누르면 다시 보통 → 펼침
+  await page.evaluate(() => map.fire('click', {latlng: map.getCenter()}));
+  assert.equal(await page.evaluate(() => sheetState()), 0);
+  await page.click('#sheet-handle'); assert.equal(await page.evaluate(() => sheetState()), 1);
+  await page.click('#sheet-handle'); assert.equal(await page.evaluate(() => sheetState()), 2);
+  await page.click('#sheet-handle'); assert.equal(await page.evaluate(() => sheetState()), 1);
+
   // 도착 칸을 다시 누르면 출입구 정보
   await page.click('#f-dest');
   const info = await page.locator('#entrance').innerText();
@@ -38,5 +54,5 @@ try {
   assert.match(await page.locator('#f-dest').innerText(), /송도학사 A/);
 
   assert.deepEqual(errors, []);
-  console.log(`PASS: 검색으로 도착·출발, 추천 ${rec} / 최단 ${shortest}, 출입구 정보, 바꾸기, JS 오류 없음`);
+  console.log(`PASS: 검색으로 도착·출발, 추천 ${rec} / 최단 ${shortest}, 칸 숨김·경로 색, 시트 접기, 출입구 정보, 바꾸기, JS 오류 없음`);
 } finally { await browser.close(); }

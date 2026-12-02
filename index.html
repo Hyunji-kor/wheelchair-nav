@@ -220,6 +220,9 @@ label.chk input { width:18px; height:18px; }
       </dl>
       <h3>막힘 신고</h3>
       <div id="share" class="muted"></div>
+      <h3>주의 구역 (시험)</h3>
+      <div class="muted">공사·노면 파손·턱·사고처럼 오래 가는 문제는 <a class="hz-link" href="hazard-test/">주의 구역 제보</a>로 알려 주세요.
+        누구나 제보할 수 있고 검수 후 표시됩니다. 아직 경로 계산에는 넣지 않았습니다.</div>
       <h3>출입구</h3>
       <div class="muted">출입구 정보가 틀렸거나 빠진 곳이 있으면 <a href="entrance/">출입구 등록 (팀용)</a>에서 남겨 주세요.</div>
       <details>
@@ -250,7 +253,7 @@ label.chk input { width:18px; height:18px; }
   </div>
   <div class="s-opts"><label class="chk"><input id="ok-only" type="checkbox"> 휠체어 접근 가능한 출입구만</label></div>
   <ul id="s-list"></ul>
-  <div class="s-foot">찾는 출입구가 없나요? <a href="entrance/">출입구 등록 (팀용)</a></div>
+  <div class="s-foot">찾는 출입구가 없나요? <a href="entrance/">출입구 등록 (팀용)</a> · 공사·파손은 <a class="hz-link" href="hazard-test/">주의 구역 제보</a></div>
 </div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="nav-data.js"></script>
@@ -742,6 +745,11 @@ map.on("click", e => {
   if (!$("layers").hidden) { $("layers").hidden = true; $("btn-layers").classList.remove("on"); }
 });
 addEventListener("resize", layoutTop);
+// 주의 구역 제보로 갈 때 지금 위치(따라가기 중이면 내 위치, 아니면 출발지)를 넘긴다
+for (const a of document.querySelectorAll(".hz-link")) a.onclick = () => {
+  const ll = me ? me.getLatLng() : start ? {lat:start.lat, lng:start.lng} : null;
+  a.href = "hazard-test/" + (ll ? `#at=${ll.lat.toFixed(6)},${ll.lng.toFixed(6)}` : "");
+};
 
 // ---------- 따라가기 ----------
 function distToRoute(ll) { if (!route) return 0; const pts = [[start.lat, start.lng], ...route.map(id => nodes.get(id).center)];

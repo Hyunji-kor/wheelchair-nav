@@ -137,6 +137,11 @@ let routePoints = [], remainingLine = null;
 const map = L.map("map", {zoomControl:false, preferCanvas:true}).setView(D.nodes[0].center, 17);
 L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom:20, maxNativeZoom:19,
   attribution:"© OpenStreetMap"}).addTo(map);
+if (D.road_display_cells?.length) {
+  const polygons = D.road_display_cells.map(n => [n.corners, ...(n.holes || [])]);
+  L.polygon(polygons, {color:"#e5f3ff", weight:0.5, fillColor:"#b2d4f0",
+    fillOpacity:0.64, interactive:false}).addTo(map);
+}
 const cellLayer = L.layerGroup().addTo(map), arrowLayer = L.layerGroup().addTo(map), routeLayer = L.layerGroup().addTo(map),
       markLayer = L.layerGroup().addTo(map), entLayer = L.layerGroup().addTo(map);
 map.fitBounds(L.latLngBounds(D.nodes.map(n => n.center)), {padding:[10, 10]});
@@ -180,6 +185,8 @@ function legend() {
     : Object.entries(SURF_COLOR).filter(([k]) => D.nodes.some(n => n.surface === k)).map(([k, c]) => [c, D.surface_ko[k] || k]).concat([["#c7ccd3", "재질 없음"]]);
   $("legend").innerHTML = items.map(([c, t]) => `<span><i style="background:${c}"></i>${t}</span>`).join("")
     + (layerMode === "slope" ? `<span>↑ 화살표가 가리키는 쪽이 오르막 (진한 색 = 주행 또는 현장 확인, 흐린 색 = 지형 가정)</span>` : "")
+    + (layerMode === "comfort" ? `<span><i style="background:#fff;border:1.5px dotted #633787"></i>길망 IDW 보간값</span>` : "")
+    + `<span><i style="background:#b2d4f0"></i>양옆 한 칸 확장 표시</span>`
     + `<span><i style="background:#b91c1c"></i>계단 · 보행 가능 · 휠체어 통행 불가</span>`
     + `<span><i style="background:#fff;border:1.5px dashed #475569"></i>주행 기록 없이 채운 칸 (기숙사 = 보도블록)</span>`
     + `<span><i style="background:#d7ebf7;border:1.5px dashed #28658a"></i>OSM 건물 사이 보행로 (경사 미측정)</span>`
@@ -190,7 +197,8 @@ const COMPASS = ["동", "북동", "북", "북서", "서", "남서", "남", "남�
 function cellInfo(n) {
   const s = n.slope == null ? "경사 미측정" : `경사 ${n.slope.toFixed(1)}% (가파른 부분 ${n.slope_p90.toFixed(1)}%, 창 ${n.slope_n}개)`;
   const d = n.up ? `오르막 방향: ${COMPASS[Math.round(((Math.atan2(n.up[1], n.up[0]) * 180 / Math.PI) + 360) % 360 / 45) % 8]}쪽 (${n.dir_src})` : "";
-  const c = n.comfort == null ? "편안함 없음" : `편안함 ${n.comfort.toFixed(2)} (${n.comfort_from})`;
+  const comfortSource = n.comfort_radius_m ? `${n.comfort_from} · ${n.comfort_radius_m}m 반경` : n.comfort_from;
+  const c = n.comfort == null ? "편안함 없음" : `편안함 ${n.comfort.toFixed(2)} (${comfortSource})`;
   const m = n.surface ? `${D.surface_ko[n.surface] || n.surface}${n.surface_share ? " " + Math.round(n.surface_share * 100) + "%" : ""}` : "재질 없음";
   return `칸 ${n.id} (기존 칸 ${n.parent})${n.source !== "주행" ? ` · ${n.source}` : ""}<br>${m}<br>${s}${d ? "<br>" + d : ""}<br>${c}`
     + (n.wheelchair_blocked_reason ? `<br><b>${esc(n.wheelchair_blocked_reason)}</b>` : "")
@@ -200,10 +208,11 @@ function drawCells() {
   cellLayer.clearLayers(); arrowLayer.clearLayers();
   for (const n of D.nodes) {
     const blocked = isBlocked(n.id), filled = n.source !== "주행", stairs = !!n.wheelchair_blocked_reason,
-      buildingPath = n.osm_way != null;
-    L.polygon(n.holes ? [n.corners, ...n.holes] : n.corners, {weight:blocked ? 2 : n.assist ? 2 : filled ? 1.2 : 0.5,
-      color:blocked ? "#b91c1c" : n.assist ? "#9f1239" : buildingPath ? "#28658a" : filled ? "#475569" : "#ffffff",
-      dashArray:filled && !stairs ? "3 3" : null,
+      buildingPath = layerMode !== "comfort" && n.osm_way != null,
+      interpolated = layerMode === "comfort" && n.comfort_radius_m != null;
+    L.polygon(n.holes ? [n.corners, ...n.holes] : n.corners, {weight:blocked || n.assist ? 2 : interpolated ? 1.35 : filled ? 1.2 : 0.5,
+      color:blocked ? "#b91c1c" : n.assist ? "#9f1239" : interpolated ? "#633787" : buildingPath ? "#28658a" : filled ? "#475569" : "#ffffff",
+      dashArray:interpolated ? "1 3" : filled && !stairs ? "3 3" : null,
       fillColor:stairs ? "#b91c1c" : buildingPath ? "#89bddf" : cellColor(n), fillOpacity:stairs ? 0.85 : filled ? 0.35 : 0.7})
       .bindPopup(() => cellInfo(n) + (reported.has(n.id) ? "<br><b>막힘 신고된 칸</b>" : "")).addTo(cellLayer);
     if (layerMode === "slope" && n.up && !stairs && n.slope >= 2) {
@@ -378,6 +387,7 @@ function plan() {
   remainingLine = L.polyline(latlngs, {color:mode === "rec" ? "#1b7f8c" : "#334155", weight:5, interactive:false}).addTo(routeLayer);
   const s = summarize(path), lastLeg = dest.outdoor_target_only ? 0 : meters(nodes.get(dst).center, [dest.lat, dest.lon]);
   const total = s.dist + lastLeg;
+  const idwCells = path.filter(id => nodes.get(id).comfort_radius_m != null).length;
   const known = Object.values(s.bySurf).reduce((x, y) => x + y, 0);
   const surf = Object.entries(s.bySurf).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${D.surface_ko[k] || k} ${Math.round(v)}m`)
     .concat(s.dist - known >= 5 ? [`재질 기록 없음 ${Math.round(s.dist - known)}m`] : []).join(", ");
@@ -393,7 +403,7 @@ function plan() {
     <li>오르막 ${Math.round(s.upLen)}m · 내리막 ${Math.round(s.downLen)}m (경사 1% 이상)</li>
     <li>5% 넘는 칸 ${s.steep}개</li>
     <li>재질: ${surf || "정보 없음"}</li>
-    <li>편안함 평균 ${s.comfort == null ? "없음" : s.comfort.toFixed(2)} (1 = 보통, 낮을수록 덜 흔들림)</li>
+    <li>편안함 평균 ${s.comfort == null ? "없음" : s.comfort.toFixed(2)} (1 = 보통, 낮을수록 덜 흔들림)${idwCells ? ` · IDW 보간 ${idwCells}칸 포함` : ""}</li>
     ${cmp ? `<li>${cmp}</li>` : ""}</ul>
     ${s.unk ? `<div class="warnline">경사 미측정 칸 ${s.unk}개 (5.2% 오르막으로 가정)</div>` : ""}
     ${s.assist >= 1 || dest.assist ? `<div class="assistline">도움 필요 구간 ${Math.round(s.assist)}m: 보도가 없어 차도를 지나야 해요. 혼자 가기 어려우면 도움을 요청하세요.</div>` : ""}

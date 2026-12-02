@@ -8,6 +8,7 @@ from shapely import LineString, union_all
 from scripts.build_nav_data import POSCO_ASSIST_EXEMPT_CELLS, POSCO_ROAD_CELLS
 from scripts.build_slope_cells import estimate_bias
 from navtools.campus_grid import load_campus_grid
+from navtools.comfort_idw import fill_missing_comfort
 from navtools.outdoor import OutdoorMap
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -53,6 +54,31 @@ def test_graph_consistent_and_avoids_obstacles():
         start, end = nodes[a]["center"], nodes[b]["center"]
         assert outdoor.segment_clear(start, end, wheelchair=False)
         assert a not in adj or b not in adj or not outdoor.segment_clear(start, end)
+
+
+def test_expanded_road_display_avoids_obstacles_and_routing_nodes():
+    data = nav()
+    outdoor = OutdoorMap(load_campus_grid())
+    road_ids = {n["id"] for n in data["nodes"]}
+    display_ids = {n["id"] for n in data["road_display_cells"]}
+    assert display_ids and display_ids.isdisjoint(road_ids)
+    for cell in data["road_display_cells"]:
+        shape = outdoor.polygon(cell["corners"])
+        for hole in cell.get("holes", []):
+            shape = shape.difference(outdoor.polygon(hole))
+        assert shape.intersection(outdoor.barriers).area < 0.001
+
+
+def test_comfort_idw_only_fills_blank_cells_from_measured_neighbors():
+    nodes = {1: {"comfort": 1, "comfort_from": "측정"},
+             2: {"comfort": 2, "comfort_from": "측정"},
+             3: {}, 4: {}, 5: {"comfort": 0.75, "comfort_from": "재질 추정"},
+             6: {"wheelchair_blocked_reason": "계단"}, 7: {}}
+    fill_missing_comfort(nodes, [(1, 3, 5), (2, 3, 10), (3, 4, 32), (3, 5, 12), (3, 6, 5), (3, 7, 25)])
+    assert nodes[3] == {"comfort": 1.2, "comfort_from": "길망 IDW", "comfort_radius_m": 30}
+    assert nodes[7]["comfort_radius_m"] == 40
+    assert nodes[5] == {"comfort": 0.75, "comfort_from": "재질 추정"}
+    assert "comfort" not in nodes[4] and "comfort" not in nodes[6]
 
 
 def test_field_corrections():

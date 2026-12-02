@@ -6,7 +6,7 @@
   - 재질: 11/27·12/01 관측 CSV의 바퀴 앞 영역 재질을 칸 안에서 다수결로 정한다.
   - 경사: data/slope_cells.json (scripts.build_slope_cells). 크기와 오르막 방향
   - 편안함: data/comfort.geojson 2초 창 편안함 비용의 칸 중앙값 (1 = 11/27 실험 전체 보통).
-    없는 칸은 같은 재질 칸들의 중앙값으로 채우고 comfort_from = '재질 추정'
+    같은 재질의 중앙값을 먼저 쓰고, 그래도 값이 없는 칸에 길망 IDW를 적용한다.
 간선: 이웃 칸의 중심을 잇는다. 건물과 식재 영역을 지나는 연결은 제외하고 계단 연결은 보행 전용으로 남긴다.
 
 주행 기록 없이 채운 칸 (경사는 비워 둔다. 화면에서 미측정 가정값 5.2%를 쓴다):
@@ -33,6 +33,7 @@ from pathlib import Path
 import numpy as np
 
 from navtools.campus_grid import load_campus_grid
+from navtools.comfort_idw import fill_missing_comfort
 from navtools.geo import haversine_m
 from navtools.outdoor import OutdoorMap
 
@@ -190,6 +191,27 @@ def sample(line, step_m=2.0):
         n = max(1, int(haversine_m(a[1], a[0], b[1], b[0]) / step_m))
         for k in range(n + 1):
             yield a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n
+
+
+def road_display_cells(cells, nodes):
+    """기존 길 옆 한 칸을 표시용으로 확장한다. 이 칸은 길망에 넣지 않는다."""
+    expanded = {}
+    for n in nodes.values():
+        if n.get("wheelchair_blocked_reason"):
+            continue
+        for dr, dc in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+            neighbor = cells.grid.grid.get((n["r"] + dr, n["c"] + dc))
+            if neighbor is None:
+                continue
+            gid = neighbor["grid_id"]
+            if gid in nodes or gid in expanded:
+                continue
+            cell = cells.node(gid)
+            if cell is None or cells.shapes[gid].intersection(cells.outdoor.stairs).area > 0.001:
+                continue
+            if cells.outdoor.segment_clear(n["center"], cell["center"]):
+                expanded[gid] = {key: cell[key] for key in ("id", "corners", "holes") if key in cell}
+    return list(expanded.values())
 
 
 def main() -> int:
@@ -392,10 +414,12 @@ def main() -> int:
                         {"fill": "보도블록 칸 현장 주행 필요" if gap > GAP_M else "화면 경고만 (15~30m)"})
     gaps.sort(key=lambda g: -g["target_m"])
 
+    fill_missing_comfort(nodes, edges)
+    display = road_display_cells(cells, nodes)
     data = {"generated_from": {"observations": [path.name for path in OBSERVATIONS], "slope": SLOPE.name, "comfort": COMFORT.name, "entrances": "entrances/entrances.geojson",
                                "roads": ROADS.name, "building_paths": BUILDING_PATHS.name},
             "cell_size_m": cells.grid.size, "slope_sign_by_day": slope_payload["sign_by_day"], "surface_ko": SURFACE_KO, "surface_comfort": surface_comfort,
-            "nodes": list(nodes.values()), "edges": edges, "pedestrian_only_edges": pedestrian_only_edges,
+            "nodes": list(nodes.values()), "road_display_cells": display, "edges": edges, "pedestrian_only_edges": pedestrian_only_edges,
             "entrances": entrances}
     OUT.write_text("window.NAV_DATA = " + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ";\n", encoding="utf-8")
     GAPS.write_text(json.dumps({"rule": f"마지막 칸(칸 경계)에서 {GAP_M:g}m 넘게 떨어진 출입구", "road_filled": filled, "fill_surface": fill_surface, "assist": ASSIST,

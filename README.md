@@ -1,4 +1,4 @@
-# 캠퍼스 휠체어 길찾기 (2차 보완본)
+# 캠퍼스 휠체어 길찾기 (3차 보완본)
 
 연세대 국제캠퍼스 휠체어 길찾기. 휴대폰 브라우저로 연다.
 
@@ -18,7 +18,7 @@
 | `scripts/` | `export_entrances.py`(출입구 내려받기) → `build_slope_cells.py`(경사·오르막 방향) → `build_nav_data.py`(화면 데이터) |
 | `navtools/` | 격자·거리 계산. `gird.py`, `campus_grid.py`는 팀 저장소 코드 사본(작성 Fa1tumn) |
 | `sql/nav_reports.sql` | 막힘 신고 공유 표 (Supabase) |
-| `docs/` | 길찾기 설명([navigation.md](docs/navigation.md)), 2차 보완 내용 |
+| `docs/` | 길찾기 설명([navigation.md](docs/navigation.md)), [3차 보완 내용](docs/3차-보완본.md), 2차 보완 내용 |
 | `tests/` | 데이터 검사 |
 
 ## 다시 만들기

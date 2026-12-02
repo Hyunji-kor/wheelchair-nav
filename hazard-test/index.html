@@ -4,18 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="주의 구역">
+<meta name="apple-mobile-web-app-title" content="제보">
 <meta name="theme-color" content="#b45309">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>주의 구역 제보 · 캠퍼스 휠체어 길찾기</title>
+<title>제보 · 캠퍼스 휠체어 길찾기</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 *{box-sizing:border-box}
+:root{--accent:#b45309}
+body.flow-block{--accent:#b91c1c}
 [hidden]{display:none!important}
 html,body{margin:0;height:100%;font:16px -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;color:#0f172a;background:#f1f5f9}
 body{display:flex;flex-direction:column;height:100dvh}
-header{display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;background:#b45309;color:white}
+header{display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;background:var(--accent);color:white}
 header h1{font-size:17px;margin:0;flex:1}
 header a{color:white;font-size:14px;white-space:nowrap}
 #queue{font-size:13px;background:rgba(255,255,255,.2);border:0;color:white;border-radius:14px;padding:4px 10px}
@@ -24,28 +26,28 @@ header a{color:white;font-size:14px;white-space:nowrap}
 #sheet{background:white;border-top:1px solid #cbd5e1;padding:10px 14px calc(12px + env(safe-area-inset-bottom));max-height:60vh;overflow:auto}
 .steps{display:flex;gap:4px;margin-bottom:8px}
 .steps span{flex:1;height:4px;border-radius:2px;background:#e2e8f0}
-.steps span.on{background:#b45309}
+.steps span.on{background:var(--accent)}
 h2{font-size:17px;margin:4px 0 6px}
 p.hint{margin:4px 0 10px;color:#475569;font-size:14px;line-height:1.45}
 input[type=text],input[type=date],textarea{width:100%;font-size:16px;padding:10px;border:1px solid #cbd5e1;border-radius:8px;background:white;font-family:inherit}
 textarea{min-height:64px}
 label.field{display:block;margin:10px 0 4px;font-size:14px;color:#334155}
 button{font-size:16px;border-radius:10px;border:0;padding:12px 14px;background:#e2e8f0;color:#0f172a;font-family:inherit}
-button.primary{background:#b45309;color:white}
+button.primary{background:var(--accent);color:white}
 button:disabled{opacity:.45}
 .row{display:flex;gap:8px;margin-top:12px}
 .row>button{flex:1}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
 .chips button{padding:8px 12px;border-radius:16px;background:white;border:1px solid #cbd5e1;font-size:15px}
-.chips button.on{background:#b45309;color:white;border-color:#b45309}
+.chips button.on{background:var(--accent);color:white;border-color:var(--accent)}
 .seg{display:flex;border:1px solid #cbd5e1;border-radius:9px;overflow:hidden;margin-top:4px}
 .seg button{flex:1;border-radius:0;background:white;padding:10px 4px;font-size:15px}
-.seg button.on{background:#b45309;color:white}
+.seg button.on{background:var(--accent);color:white}
 .seg button.on.block{background:#b91c1c}
 .status{font-size:14px;color:#334155;background:#f8fafc;border-radius:8px;padding:8px 10px;margin-top:8px;line-height:1.5;white-space:pre-line}
 .warn{color:#b45309}.ok{color:#15803d}.err{color:#b91c1c}
 #preview{max-width:100%;max-height:26vh;border-radius:8px;display:none;margin-top:8px}
-.photo-btn{display:block;text-align:center;padding:14px;border-radius:10px;background:#b45309;color:white;font-size:16px}
+.photo-btn{display:block;text-align:center;padding:14px;border-radius:10px;background:var(--accent);color:white;font-size:16px}
 .photo-btn input{display:none}
 .pin{width:22px;height:22px;border-radius:50%;background:#dc2626;border:3px solid white;box-shadow:0 1px 5px #333}
 ul.list{list-style:none;margin:6px 0 0;padding:0}
@@ -56,17 +58,22 @@ ul.list li .t{flex:1;min-width:0}
 .dot{width:12px;height:12px;border-radius:50%;margin-top:5px;flex:none}
 .small{font-size:13px;color:#64748b}
 .pop b{font-size:15px}.pop .acts{display:flex;gap:6px;margin-top:8px}.pop .acts button{flex:1;font-size:13px;padding:8px 6px}
-.pop img{width:200px;border-radius:6px;margin-top:6px;display:block}
+.pop img{width:200px;max-height:110px;object-fit:cover;border-radius:6px;margin-top:6px;display:block}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
+.card{display:flex;flex-direction:column;gap:4px;text-align:left;padding:12px 10px;border-radius:12px;border:1px solid #cbd5e1;background:white;color:#0f172a;text-decoration:none;font-size:15px;font-weight:600;line-height:1.25}
+.card small{font-weight:400;font-size:12px;color:#64748b;line-height:1.35}
+.card.block{border-color:#fca5a5;background:#fef2f2;color:#b91c1c}
+.card.caution{border-color:#fcd34d;background:#fffbeb;color:#92400e}
+.card.ent{color:#1d4ed8}
 </style>
 </head>
 <body>
 <header>
-  <h1>주의 구역 제보</h1>
+  <h1>캠퍼스 제보</h1>
   <a href="../">길찾기</a>
-  <a href="../entrance-test/">출입구 등록</a>
   <button id="queue" type="button" hidden></button>
 </header>
-<div class="note" role="note">시험 화면 · 누구나 제보할 수 있고, 검수 후 지도에 표시됩니다. 아직 실제 길찾기 경로에는 반영하지 않습니다.</div>
+<div class="note" role="note">시험 화면 · 막힘은 사진까지 바로 모두에게 보이고 60분 뒤 사라집니다. 주의 구역은 검수 후 표시됩니다.</div>
 <div id="map"></div>
 <section id="sheet"></section>
 
@@ -80,10 +87,11 @@ function loadConfig() {
   const hash = new URLSearchParams(location.hash.slice(1));
   if (hash.get("url") && hash.get("key")) {
     localStorage.setItem("hazard.test.config", JSON.stringify({url: hash.get("url").trim(), key: hash.get("key").trim()}));
-    history.replaceState(null, "", location.pathname + location.search + (hash.get("at") ? "#at=" + hash.get("at") : ""));
+    hash.delete("url"); hash.delete("key"); const rest = hash.toString();
+    history.replaceState(null, "", location.pathname + location.search + (rest ? "#" + rest : ""));
   }
   let saved = null;
-  for (const k of ["hazard.test.config", "entrance.test.config"]) {   // 출입구 시험 설정이 있으면 그대로 쓴다
+  for (const k of ["hazard.test.config", "entrance.test.config", "nav-config"]) {   // 출입구 시험·길찾기 공유 설정이 있으면 그대로 쓴다
     try { saved = saved || JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { /* 무시 */ }
   }
   const fromFile = window.HAZARD_CONFIG && window.HAZARD_CONFIG.url ? window.HAZARD_CONFIG : null;
@@ -115,16 +123,22 @@ function clientId() {
 
 // ───────────────────────────── 상태
 const KINDS = [["construction", "공사·통제"], ["damage", "노면 파손"], ["step", "턱·계단"], ["slope", "급경사"], ["accident", "사고"], ["other", "기타"]];
-const KIND = Object.fromEntries(KINDS);
+const KIND = Object.assign({block: "막힘"}, Object.fromEntries(KINDS));
+// 막힘 이유. 고르지 않으면 '통행 막힘'
+const REASONS = [["공사", "공사"], ["차량·물건", "차량·물건"], ["노면 파손", "노면 파손"], ["행사·통제", "행사·통제"], ["기타", "기타"]];
+const BLOCK_MIN = 60;   // 막힘은 60분 뒤 저절로 끝난다 (서버는 65분까지 허용)
 const SEVERITY = {caution: "주의하면 지나갈 수 있음", blocked: "휠체어 통행 불가"};
 const PERIODS = [["today", "오늘만"], ["week", "1주"], ["month", "1달"], ["open", "고칠 때까지"], ["date", "날짜 지정"]];
-const freshState = () => ({step: 0, gps: null, pin: null, pinFromGps: false, radius: 10, kind: null, severity: "caution",
-  title: "", photo: null, period: "week", endDate: "", note: ""});
+const freshState = (flow = "hazard") => ({flow, step: 0, gps: null, pin: null, pinFromGps: false, radius: 10, kind: null, severity: "caution",
+  title: "", reason: null, photo: null, period: "week", endDate: "", note: ""});
 let state = freshState();
-let mode = "browse";   // browse: 승인된 구역 보기, report: 제보 단계
+const FROM_NAV = new URLSearchParams(location.hash.slice(1)).get("from") === "nav";   // 길찾기에서 왔으면 돌아가기 버튼
+let mode = "browse";   // browse: 지금 표시 중인 막힘·주의 구역 보기, report: 제보 단계 (state.flow = block | hazard)
+const isBlock = () => mode === "report" && state.flow === "block";
 
 // ───────────────────────────── 지도
-const map = L.map("map", {zoomControl: false}).setView([37.3825, 126.6705], 17);
+const map = L.map("map", {zoomControl: false, attributionControl: false}).setView([37.3825, 126.6705], 17);
+L.control.attribution({prefix: false, position: "topleft"}).addTo(map);   // 아래쪽 팝업 버튼을 가리지 않게 위로
 L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",
   {maxZoom: 21, maxNativeZoom: 19, attribution: "&copy; OpenStreetMap"}).addTo(map);
 L.control.zoom({position: "topright"}).addTo(map);
@@ -145,7 +159,7 @@ function setPin(lat, lon) {
 }
 function drawRadius() {
   if (radiusCircle) map.removeLayer(radiusCircle);
-  radiusCircle = state.pin ? L.circle([state.pin.lat, state.pin.lon], {radius: state.radius, color: "#b45309", weight: 2, fillOpacity: 0.15, interactive: false}).addTo(map) : null;
+  radiusCircle = state.pin ? L.circle([state.pin.lat, state.pin.lon], {radius: state.radius, color: isBlock() ? "#b91c1c" : "#b45309", weight: 2, fillOpacity: 0.15, interactive: false}).addTo(map) : null;
 }
 function clearReportLayers() {
   for (const layer of [pinMarker, radiusCircle, accuracyCircle, gpsMarker]) if (layer) map.removeLayer(layer);
@@ -232,7 +246,9 @@ async function photoBytes(photo) {
 }
 async function uploadOne(item) {
   const r = item.record;
-  r.status = "pending";   // 이전 전송 대기 건도 반드시 대기로 제출
+  // 주의 구역은 반드시 '대기'로, 막힘은 바로 표시('승인')로 제출. 서버 정책도 같은 조건만 받는다.
+  r.status = r.kind === "block" ? "approved" : "pending";
+  if (r.kind === "block" && Date.parse(r.ends_at) <= Date.now()) { await queueDel(r.id); return; }   // 오프라인 중 끝난 막힘은 버린다
   if (item.photo && !r.photo_path) {
     const bytes = await photoBytes(item.photo);
     if (bytes === undefined) {
@@ -287,22 +303,36 @@ window.addEventListener("online", flush);
 
 // ───────────────────────────── 승인된 구역 보기와 확인
 function fmtDate(s) { return s ? s.slice(0, 10).replace(/-/g, ".") : ""; }
-function period(h) { return h.ends_at ? `${fmtDate(h.starts_at)} ~ ${fmtDate(h.ends_at)}` : `${fmtDate(h.starts_at)}부터 · 고칠 때까지`; }
+function minutesLeft(h) { return Math.max(0, Math.ceil((Date.parse(h.ends_at) - Date.now()) / 60000)); }
+function hhmm(s) { const d = new Date(s); return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`; }
+function period(h) {
+  if (h.kind === "block") return `${hhmm(h.ends_at)}까지 (${minutesLeft(h)}분 남음)`;
+  return h.ends_at ? `${fmtDate(h.starts_at)} ~ ${fmtDate(h.ends_at)}` : `${fmtDate(h.starts_at)}부터 · 고칠 때까지`;
+}
+const tagOf = h => h.kind === "block" ? ["block", "막힘"] : h.severity === "blocked" ? ["block", "통행 불가"] : ["caution", "주의"];
+const tag = h => { const [c, t] = tagOf(h); return el("span", {class: "tag " + c}, t); };
 const color = h => h.severity === "blocked" ? "#b91c1c" : "#d97706";
 async function loadActive() {
   if (!CONFIG) return;
-  try { active = await rpc("active_hazards_test"); activeError = ""; }
-  catch (e) { activeError = "시험 DB에 연결하지 못했습니다. 주의 구역 SQL(sql/testing/hazards-test-setup.sql) 적용이 필요할 수 있습니다.\n" + e.message; active = []; }
+  try {
+    active = await rpc("active_hazards_test"); activeError = "";
+    active.sort((a, b) => (b.kind === "block") - (a.kind === "block"));   // 막힘을 먼저
+  }
+  catch (e) { activeError = "시험 DB에 연결하지 못했습니다. 제보 SQL(sql/testing/hazards-test-setup.sql) 적용이 필요할 수 있습니다.\n" + e.message; active = []; }
   hazardLayer.clearLayers();
   for (const h of active) {
     L.circle([h.lat, h.lon], {radius: h.radius_m, color: color(h), weight: 2, fillOpacity: 0.2}).addTo(hazardLayer).on("click", () => openHazard(h));
     L.circleMarker([h.lat, h.lon], {radius: 6, color: "#fff", weight: 2, fillColor: color(h), fillOpacity: 1}).addTo(hazardLayer).on("click", () => openHazard(h));
   }
-  if (mode === "browse" && !(statusBox && /접수|임시 저장/.test(statusBox.textContent))) render();
+  if (mode === "browse") {   // 목록을 새로 그리되, 방금 보낸 제보 결과 문구는 남긴다
+    const keep = statusBox && !statusBox.hidden && /접수|임시 저장|알렸습니다|올리지 못했습니다/.test(statusBox.textContent)
+      ? [statusBox.textContent, statusBox.className.replace("status", "").trim()] : null;
+    render(); if (keep) setStatus(...keep);
+  }
 }
 function hazardBox(h) {
   const box = el("div", {class: "pop"},
-    el("b", {}, h.title), el("span", {class: "tag " + (h.severity === "blocked" ? "block" : "caution")}, h.severity === "blocked" ? "통행 불가" : "주의"),
+    el("b", {}, h.title), tag(h),
     el("div", {class: "small"}, `${KIND[h.kind] || h.kind} · 반경 ${h.radius_m}m · ${period(h)}`));
   if (h.note) box.append(el("div", {style: "margin-top:4px;white-space:pre-line"}, h.note));
   if (h.photo_path) {
@@ -319,7 +349,7 @@ function hazardBox(h) {
     try {
       const [r] = await rpc("vote_hazard_test", {p_id: h.id, p_client: clientId(), p_vote: v});
       h.still = r.still; h.gone = r.gone;
-      counts.textContent = r.status === "resolved" ? "여러 이용자가 없어졌다고 확인해 지도에서 내렸습니다." : `이용자 확인: 아직 있어요 ${r.still} · 없어졌어요 ${r.gone}`;
+      counts.textContent = r.status === "resolved" ? "없어졌다는 확인이 더 많아 지도에서 내렸습니다." : `이용자 확인: 아직 있어요 ${r.still} · 없어졌어요 ${r.gone}`;
       if (r.status === "resolved") loadActive();
     } catch (e) { counts.textContent = "확인을 보내지 못했습니다: " + e.message; }
   };
@@ -328,7 +358,7 @@ function hazardBox(h) {
     el("button", {type: "button", on: {click: vote("gone")}}, "없어졌어요")));
   return box;
 }
-function openHazard(h) { L.popup({maxWidth: 260}).setLatLng([h.lat, h.lon]).setContent(hazardBox(h)).openOn(map); }
+function openHazard(h) { L.popup({maxWidth: 260, autoPanPadding: [8, 8]}).setLatLng([h.lat, h.lon]).setContent(hazardBox(h)).openOn(map); }
 
 // ───────────────────────────── 화면
 const sheet = document.getElementById("sheet");
@@ -351,35 +381,42 @@ function chips(list, current, onPick) {
 }
 function header(title, hint) {
   const steps = el("div", {class: "steps"});
-  for (let i = 0; i < 5; i++) steps.append(el("span", {class: i <= state.step ? "on" : ""}));
+  for (let i = 0; i < (state.flow === "block" ? 2 : 5); i++) steps.append(el("span", {class: i <= state.step ? "on" : ""}));
   return [steps, el("h2", {}, `${state.step + 1}. ${title}`), el("p", {class: "hint"}, hint)];
 }
 function nav(nextLabel, enabled, onNext) {
-  const back = el("button", {type: "button", on: {click: () => { if (state.step === 0) { mode = "browse"; clearReportLayers(); } else state.step--; render(); }}}, state.step === 0 ? "취소" : "이전");
+  const back = el("button", {type: "button", on: {click: () => { if (state.step === 0) { mode = "browse"; clearReportLayers(); state = freshState(); } else state.step--; render(); }}}, state.step === 0 ? "취소" : "이전");
   const next = el("button", {type: "button", class: "primary", on: {click: onNext || (() => { state.step++; render(); })}}, nextLabel);
   next.disabled = !enabled;
   return el("div", {class: "row"}, back, next);
 }
 
 function renderBrowse() {
-  sheet.append(el("h2", {}, "캠퍼스 주의 구역"),
-    el("p", {class: "hint"}, "공사·파손·턱·사고처럼 휠체어로 지나가기 어렵거나 조심해야 하는 곳을 알려 주세요. 검수 후 지도에 표시되고, 다른 이용자가 '아직 있어요/없어졌어요'로 확인합니다."));
-  sheet.append(el("div", {class: "row"}, el("button", {type: "button", class: "primary", on: {click: startReport}}, "+ 새 주의 구역 제보")));
+  if (FROM_NAV) sheet.append(el("div", {class: "row", style: "margin:0 0 10px"},
+    el("button", {type: "button", class: "primary", on: {click: () => { location.href = "../"; }}}, "← 길찾기로 돌아가기 (막힘을 피해 다시 찾기)")));
+  sheet.append(el("h2", {}, "무엇을 알려 주시겠어요?"),
+    el("div", {class: "cards"},
+      el("button", {type: "button", class: "card block", on: {click: () => startReport("block")}}, "막힘 신고", el("small", {}, "지금 못 지나감 · 바로 표시(60분)")),
+      el("button", {type: "button", class: "card caution", on: {click: () => startReport("hazard")}}, "주의 구역", el("small", {}, "공사·파손·턱·사고 · 검수 후 표시")),
+      el("a", {class: "card ent", href: "../entrance-test/"}, "출입구 등록", el("small", {}, "문·턱·사진 · 검수 후 표시"))));
   statusBox = el("div", {class: "status"}); statusBox.hidden = true; sheet.append(statusBox);
   if (activeError) setStatus(activeError, "err");
   sheet.append(el("h2", {style: "margin-top:14px"}, `지금 표시 중 ${active.length}곳`));
-  if (!active.length) sheet.append(el("p", {class: "hint"}, "승인된 주의 구역이 없습니다."));
+  if (!active.length) sheet.append(el("p", {class: "hint"}, "지금 표시 중인 막힘이나 주의 구역이 없습니다."));
+  else sheet.append(el("p", {class: "hint", style: "margin-top:0"}, "누르면 사진과 '아직 있어요 / 없어졌어요'가 나옵니다."));
   const ul = el("ul", {class: "list"});
   for (const h of active) {
     ul.append(el("li", {on: {click: () => { map.setView([h.lat, h.lon], 19); openHazard(h); }}},
       el("i", {class: "dot", style: `background:${color(h)}`}),
-      el("div", {class: "t"}, el("div", {}, h.title, el("span", {class: "tag " + (h.severity === "blocked" ? "block" : "caution")}, h.severity === "blocked" ? "통행 불가" : "주의")),
+      el("div", {class: "t"}, el("div", {}, h.title, tag(h)),
         el("div", {class: "small"}, `${KIND[h.kind] || h.kind} · ${period(h)} · 확인 ${h.still}/${h.gone}`))));
   }
   sheet.append(ul);
 }
-function startReport() {
-  mode = "report"; state = freshState(); render();
+function startReport(flow) {
+  mode = "report"; state = freshState(flow === "block" ? "block" : "hazard");
+  document.body.classList.toggle("flow-block", state.flow === "block");
+  render();
   const at = new URLSearchParams(location.hash.slice(1)).get("at");   // 길찾기에서 넘어온 위치 (#at=위도,경도)
   const [la, lo] = (at || "").split(",").map(Number);
   if (Number.isFinite(la) && Number.isFinite(lo) && insideCampus({lat: la, lon: lo})) { setPin(la, lo); map.setView([la, lo], 19); }
@@ -395,12 +432,14 @@ function renderPinStatus() {
   setStatus(`핀 위치 ${p.lat.toFixed(6)}, ${p.lon.toFixed(6)}${acc}\n핀을 끌어 정확한 곳에 맞추세요.`, "ok");
 }
 function renderPin() {
-  sheet.append(...header("어디인가요?", "주의할 곳 한가운데에 핀을 놓고, 범위를 고르세요."));
+  const block = state.flow === "block";
+  sheet.append(...header(block ? "어디가 막혔나요?" : "어디인가요?",
+    block ? "막힌 곳에 핀을 맞추세요. 길찾기가 이 범위를 60분 동안 피해 갑니다." : "주의할 곳 한가운데에 핀을 놓고, 범위를 고르세요."));
   sheet.append(el("div", {class: "row", style: "margin-top:0"}, el("button", {type: "button", on: {click: locate}}, "현재 위치")));
   sheet.append(el("label", {class: "field"}, "범위 (반경)"),
-    chips([[5, "5m"], [10, "10m"], [20, "20m"], [30, "30m"]], state.radius, v => { state.radius = v; drawRadius(); render(); }));
+    chips(block ? [[5, "5m"], [10, "10m"]] : [[5, "5m"], [10, "10m"], [20, "20m"], [30, "30m"]], state.radius, v => { state.radius = v; drawRadius(); render(); }));
   statusBox = el("div", {class: "status"}); sheet.append(statusBox);
-  sheet.append(nav("다음: 종류", !!state.pin && insideCampus(state.pin)));
+  sheet.append(nav(block ? "다음: 이유·사진" : "다음: 종류", !!state.pin && insideCampus(state.pin)));
   renderPinStatus();
 }
 function renderKind() {
@@ -417,8 +456,7 @@ function renderKind() {
   const row = nav("다음: 사진", ok()); const next = row.querySelector("button.primary");
   sheet.append(row);
 }
-function renderPhoto() {
-  sheet.append(...header("사진 (선택)", "상황이 보이게 찍어 주세요. 사람 얼굴과 차량 번호판은 나오지 않게 해 주세요."));
+function photoPicker() {
   const preview = el("img", {id: "preview", alt: "미리보기"});
   if (state.photo) { preview.src = URL.createObjectURL(state.photo); preview.style.display = "block"; }
   const input = el("input", {type: "file", accept: "image/*", capture: "environment", on: {change: async e => {
@@ -426,9 +464,24 @@ function renderPhoto() {
     setStatus("사진 줄이는 중...");
     try { state.photo = await compress(f); render(); } catch (err) { setStatus("사진을 읽지 못했습니다.", "err"); }
   }}});
-  sheet.append(el("label", {class: "photo-btn"}, state.photo ? "다시 찍기" : "카메라 열기", input), preview);
+  return [el("label", {class: "photo-btn"}, state.photo ? "다시 찍기" : "카메라 열기", input), preview];
+}
+function renderPhoto() {
+  sheet.append(...header("사진 (선택)", "상황이 보이게 찍어 주세요. 사람 얼굴과 차량 번호판은 나오지 않게 해 주세요."));
+  sheet.append(...photoPicker());
   statusBox = el("div", {class: "status"}, state.photo ? "사진 준비됨" : "사진 없이도 제보할 수 있습니다."); sheet.append(statusBox);
   sheet.append(nav(state.photo ? "다음: 기간" : "사진 없이 다음", true));
+}
+// 막힘 2단계: 이유 + 사진 + 메모 → 바로 신고
+function renderBlockWhy() {
+  sheet.append(...header("왜 막혔나요? (선택)", "이유와 사진이 있으면 다른 사람이 돌아갈지 판단하기 쉽습니다."));
+  sheet.append(chips(REASONS, state.reason, v => { state.reason = state.reason === v ? null : v; render(); }));
+  sheet.append(el("label", {class: "field"}, "사진 (선택)"), ...photoPicker(),
+    el("p", {class: "hint", style: "margin-top:6px"}, "사진은 검수 없이 바로 모두에게 보입니다. 사람 얼굴과 차량 번호판이 나오지 않게 찍어 주세요."));
+  sheet.append(el("label", {class: "field"}, "메모 (선택, 300자)"),
+    el("textarea", {maxlength: "300", placeholder: "예: 왼쪽 보도는 지나갈 수 있음", on: {input: e => { state.note = e.target.value; }}}, state.note));
+  statusBox = el("div", {class: "status"}, `반경 ${state.radius}m · 지금부터 ${BLOCK_MIN}분 동안 표시${state.photo ? " · 사진 있음" : ""}`); sheet.append(statusBox);
+  sheet.append(nav("막힘 신고하기", true, submit));
 }
 function endAt() {
   const d = new Date();
@@ -459,13 +512,15 @@ function renderConfirm() {
   sheet.append(statusBox, nav("제보하기", true, submit));
 }
 async function submit() {
-  const s = state, now = new Date().toISOString();
+  const s = state, t = Date.now(), now = new Date(t).toISOString(), block = s.flow === "block";
   const record = {
-    id: crypto.randomUUID(), recorded_at: now, client_id: clientId(), kind: s.kind, severity: s.severity,
-    title: s.title.trim().slice(0, 60), note: s.note.trim().slice(0, 300) || null,
-    lat: s.pin.lat, lon: s.pin.lon, radius_m: s.radius,
+    id: crypto.randomUUID(), recorded_at: now, client_id: clientId(),
+    kind: block ? "block" : s.kind, severity: block ? "blocked" : s.severity,
+    title: (block ? (s.reason || "통행 막힘") : s.title.trim()).slice(0, 60), note: s.note.trim().slice(0, 300) || null,
+    lat: s.pin.lat, lon: s.pin.lon, radius_m: block ? Math.min(s.radius, 10) : s.radius,
     gps_lat: s.gps ? s.gps.lat : null, gps_lon: s.gps ? s.gps.lon : null, gps_accuracy_m: s.gps ? s.gps.accuracy : null,
-    starts_at: now, ends_at: endAt(), photo_path: null, client: navigator.userAgent.slice(0, 200), status: "pending",
+    starts_at: now, ends_at: block ? new Date(t + BLOCK_MIN * 60000).toISOString() : endAt(),
+    photo_path: null, client: navigator.userAgent.slice(0, 200), status: block ? "approved" : "pending",
   };
   await queuePut({record, photo: s.photo ? await s.photo.arrayBuffer() : null});
   setStatus(navigator.onLine ? "올리는 중..." : "오프라인: 휴대폰에 저장했습니다. 연결되면 자동으로 올립니다.", navigator.onLine ? "" : "warn");
@@ -473,7 +528,8 @@ async function submit() {
   const left = (await queueAll()).some(i => i.record.id === record.id);
   mode = "browse"; clearReportLayers(); state = freshState(); render();
   setStatus(left ? `휴대폰에 임시 저장했습니다. 위 '전송 대기'를 눌러 다시 올릴 수 있습니다.${lastUploadError ? "\n" + lastUploadError : ""}`
-                 : "제보를 접수했습니다. 검수 후 지도에 표시됩니다.", left ? "warn" : "ok");
+                 : block ? `막힘을 알렸습니다. 지금부터 ${BLOCK_MIN}분 동안 지도와 길찾기에 표시됩니다.` : "제보를 접수했습니다. 검수 후 지도에 표시됩니다.", left ? "warn" : "ok");
+  if (block && !left) loadActive();
 }
 
 function renderSetup(message) {
@@ -489,7 +545,7 @@ function renderSetup(message) {
         statusBox.hidden = false; statusBox.textContent = bad || "주소와 키를 확인하세요."; return;
       }
       localStorage.setItem("hazard.test.config", JSON.stringify({url: url.value.trim(), key: key.value.trim()}));
-      CONFIG = loadConfig(); render(); flush(); loadActive();
+      CONFIG = loadConfig(); render(); flush(); loadActive(); openFromLink();
     }}}, "저장")));
 }
 function render() {
@@ -497,16 +553,26 @@ function render() {
   if (!CONFIG) return renderSetup();
   const bad = checkKey(CONFIG.key);
   if (bad) { localStorage.removeItem("hazard.test.config"); CONFIG = null; return renderSetup(bad); }
+  document.body.classList.toggle("flow-block", isBlock());
   if (mode === "browse") return renderBrowse();
   if (pinMarker) state.step === 0 ? pinMarker.dragging.enable() : pinMarker.dragging.disable();
-  [renderPin, renderKind, renderPhoto, renderPeriod, renderConfirm][state.step]();
+  (state.flow === "block" ? [renderPin, renderBlockWhy] : [renderPin, renderKind, renderPhoto, renderPeriod, renderConfirm])[state.step]();
+}
+// 길찾기에서 넘어온 링크: #mode=block&at=위도,경도 → 막힘 신고, #mode=hazard → 주의 구역 제보.
+// at만 있으면 고르는 화면을 그 위치에 보여 주고, 제보를 시작하면 그 위치에 핀을 놓는다.
+function openFromLink() {
+  const h = new URLSearchParams(location.hash.slice(1)), m = h.get("mode");
+  const [la, lo] = (h.get("at") || "").split(",").map(Number);
+  if (Number.isFinite(la) && Number.isFinite(lo) && insideCampus({lat: la, lon: lo})) map.setView([la, lo], 18);
+  if (CONFIG && (m === "block" || m === "hazard")) startReport(m);
 }
 
 render();
 updateQueueBadge();
 flush();
 loadActive();
-if (new URLSearchParams(location.hash.slice(1)).get("at") && CONFIG) startReport();
+setInterval(() => { if (mode === "browse") loadActive(); }, 60000);   // 끝난 막힘을 내린다
+openFromLink();
 </script>
 </body>
 </html>

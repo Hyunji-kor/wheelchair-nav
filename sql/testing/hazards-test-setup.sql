@@ -1,11 +1,13 @@
--- 주의 구역(공사·통제, 노면 파손, 턱·급경사, 사고 등) 크라우드소싱 시험용.
+-- 제보(막힘 + 주의 구역: 공사·통제, 노면 파손, 턱·급경사, 사고 등) 크라우드소싱 시험용.
 -- 운영 entrances / nav_reports / 관측 / 경로 데이터는 변경하지 않습니다.
 -- Supabase SQL Editor에서 실행. 먼저 sql/testing/entrances-test-setup.sql을 실행해야 합니다
 -- (검수자 명단 entrance_reviewers_test와 is_entrance_reviewer_test()를 같이 씁니다).
 -- 반복 실행 가능. 기존 시험 기록과 상태는 보존합니다.
 --
--- 흐름: 누구나 제보(대기) → 검수자가 승인 → 지도에 표시 → 이용자가 '아직 있어요/없어졌어요'로 확인
+-- 흐름: 주의 구역 = 누구나 제보(대기) → 검수자가 승인 → 지도에 표시 → 이용자가 '아직 있어요/없어졌어요'로 확인
 --       → 서로 다른 휴대폰 3대 이상이 '없어졌어요'이고 '아직 있어요'의 2배를 넘으면 자동으로 내림(해소).
+--       막힘 = 검수 없이 바로 표시(사진 포함), 60분 뒤 저절로 끝남. '없어졌어요'가 '아직 있어요'보다 많아지면 바로 내림.
+-- 이전 버전을 이미 실행했어도 이 파일을 다시 실행하면 막힘 종류와 정책이 추가됩니다.
 begin;
 
 do $$ begin
@@ -20,7 +22,7 @@ create table if not exists public.hazards_test (
     recorded_at     timestamptz not null,             -- 휴대폰에서 제보를 누른 시각
     client_id       uuid not null,                    -- 휴대폰마다 무작위 ID. 요청 제한용, 공개하지 않음
 
-    kind            text not null check (kind in ('construction', 'damage', 'step', 'slope', 'accident', 'other')),
+    kind            text not null,
     severity        text not null check (severity in ('caution', 'blocked')),   -- 주의 / 휠체어 통행 불가
     title           text not null check (char_length(btrim(title)) between 2 and 60),
     note            text check (note is null or char_length(note) <= 300),
@@ -44,6 +46,9 @@ create table if not exists public.hazards_test (
     review_note     text
 );
 
+alter table public.hazards_test drop constraint if exists hazards_test_kind_check;
+alter table public.hazards_test add constraint hazards_test_kind_check
+  check (kind in ('block', 'construction', 'damage', 'step', 'slope', 'accident', 'other'));
 alter table public.hazards_test drop constraint if exists hazards_test_status_check;
 alter table public.hazards_test add constraint hazards_test_status_check
   check (status in ('pending', 'approved', 'rejected', 'resolved'));
@@ -57,7 +62,7 @@ alter table public.hazards_test add constraint hazards_test_photo_matches_id
 create index if not exists hazards_test_status_created_idx on public.hazards_test(status, created_at desc);
 create index if not exists hazards_test_client_created_idx on public.hazards_test(client_id, created_at desc);
 
--- ───────── 권한: 공개 키는 '대기' 제보만 넣고, '승인'된 공개 열만 읽는다
+-- ───────── 권한: 공개 키는 주의 구역을 '대기'로만, 막힘은 60분짜리로 바로 넣는다. '승인'된 공개 열만 읽는다
 alter table public.hazards_test enable row level security;
 drop policy if exists "hazards moderated read test" on public.hazards_test;
 drop policy if exists "hazards pending insert test" on public.hazards_test;
@@ -81,10 +86,15 @@ create policy "hazards moderated read test" on public.hazards_test
 create policy "hazards pending insert test" on public.hazards_test
   for insert to anon, authenticated
   with check (
-    status = 'pending' and reviewed_at is null and reviewed_by is null and review_note is null
+    reviewed_at is null and reviewed_by is null and review_note is null
     and recorded_at between now() - interval '7 days' and now() + interval '10 minutes'
     and starts_at > now() - interval '30 days'
-    and (ends_at is null or ends_at < now() + interval '180 days'));
+    and (
+      -- 주의 구역: 검수 대기로만
+      (kind <> 'block' and status = 'pending' and (ends_at is null or ends_at < now() + interval '180 days'))
+      -- 막힘: 바로 표시. 반경 5·10m, 끝나는 시각은 지금부터 65분 안
+      or (kind = 'block' and status = 'approved' and severity = 'blocked' and radius_m in (5, 10)
+          and ends_at is not null and ends_at <= now() + interval '65 minutes')));
 
 -- ───────── 요청 제한: 같은 휴대폰 1시간 5건, 전체 1분 30건, 검수 대기 300건
 create or replace function public.hazards_test_rate_limit()
@@ -144,12 +154,12 @@ create or replace function public.vote_hazard_test(p_id uuid, p_client uuid, p_v
 returns table (still integer, gone integer, status text)
 language plpgsql security definer set search_path = ''
 as $$
-declare s integer; g integer; st text;
+declare s integer; g integer; st text; k text;
 begin
   if p_client is null or p_vote is null or p_vote not in ('still', 'gone') then
     raise exception 'Invalid vote' using errcode = '22023';
   end if;
-  perform 1 from public.hazards_test h
+  select h.kind into k from public.hazards_test h
     where h.id = p_id and h.status = 'approved' and (h.ends_at is null or h.ends_at > now());
   if not found then raise exception 'Active hazard not found' using errcode = 'P0002'; end if;
   if (select count(*) from public.hazard_votes_test v
@@ -160,7 +170,8 @@ begin
     on conflict (hazard_id, client_id) do update set vote = excluded.vote, created_at = now();
   select count(*) filter (where v.vote = 'still'), count(*) filter (where v.vote = 'gone') into s, g
     from public.hazard_votes_test v where v.hazard_id = p_id and v.created_at > now() - interval '30 days';
-  if g >= 3 and g > 2 * s then
+  -- 주의 구역: 3표 이상이고 '아직 있어요'의 2배 초과. 막힘: '없어졌어요'가 더 많으면 바로
+  if (g >= 3 and g > 2 * s) or (k = 'block' and g >= 1 and g > s) then
     update public.hazards_test h
       set status = 'resolved',
           review_note = concat_ws(' / ', h.review_note, '이용자 확인으로 해소 ' || to_char(now(), 'YYYY-MM-DD'))
@@ -186,7 +197,7 @@ end $$;
 revoke all on function public.review_hazard_test(uuid, text, text) from public;
 grant execute on function public.review_hazard_test(uuid, text, text) to authenticated;
 
--- ───────── 사진: 비공개 버킷. 승인된 구역의 사진만 공개 키로 인증 조회
+-- ───────── 사진: 비공개 버킷. 승인된 구역(막힘은 바로)의 사진만 공개 키로 인증 조회
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('hazard-photos-test', 'hazard-photos-test', false, 5242880, array['image/jpeg'])
 on conflict (id) do nothing;

@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="주의 구역">
+<meta name="theme-color" content="#b45309">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>주의 구역 제보 · 캠퍼스 휠체어 길찾기</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;font:16px -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;color:#0f172a;background:#f1f5f9}
+body{display:flex;flex-direction:column;height:100dvh}
+header{display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;background:#b45309;color:white}
+header h1{font-size:17px;margin:0;flex:1}
+header a{color:white;font-size:14px;white-space:nowrap}
+#queue{font-size:13px;background:rgba(255,255,255,.2);border:0;color:white;border-radius:14px;padding:4px 10px}
+.note{padding:8px 14px;background:#fff4ce;color:#5d4500;font-size:13px;line-height:1.45}
+#map{flex:1;min-height:34vh}
+#sheet{background:white;border-top:1px solid #cbd5e1;padding:10px 14px calc(12px + env(safe-area-inset-bottom));max-height:60vh;overflow:auto}
+.steps{display:flex;gap:4px;margin-bottom:8px}
+.steps span{flex:1;height:4px;border-radius:2px;background:#e2e8f0}
+.steps span.on{background:#b45309}
+h2{font-size:17px;margin:4px 0 6px}
+p.hint{margin:4px 0 10px;color:#475569;font-size:14px;line-height:1.45}
+input[type=text],input[type=date],textarea{width:100%;font-size:16px;padding:10px;border:1px solid #cbd5e1;border-radius:8px;background:white;font-family:inherit}
+textarea{min-height:64px}
+label.field{display:block;margin:10px 0 4px;font-size:14px;color:#334155}
+button{font-size:16px;border-radius:10px;border:0;padding:12px 14px;background:#e2e8f0;color:#0f172a;font-family:inherit}
+button.primary{background:#b45309;color:white}
+button:disabled{opacity:.45}
+.row{display:flex;gap:8px;margin-top:12px}
+.row>button{flex:1}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.chips button{padding:8px 12px;border-radius:16px;background:white;border:1px solid #cbd5e1;font-size:15px}
+.chips button.on{background:#b45309;color:white;border-color:#b45309}
+.seg{display:flex;border:1px solid #cbd5e1;border-radius:9px;overflow:hidden;margin-top:4px}
+.seg button{flex:1;border-radius:0;background:white;padding:10px 4px;font-size:15px}
+.seg button.on{background:#b45309;color:white}
+.seg button.on.block{background:#b91c1c}
+.status{font-size:14px;color:#334155;background:#f8fafc;border-radius:8px;padding:8px 10px;margin-top:8px;line-height:1.5;white-space:pre-line}
+.warn{color:#b45309}.ok{color:#15803d}.err{color:#b91c1c}
+#preview{max-width:100%;max-height:26vh;border-radius:8px;display:none;margin-top:8px}
+.photo-btn{display:block;text-align:center;padding:14px;border-radius:10px;background:#b45309;color:white;font-size:16px}
+.photo-btn input{display:none}
+.pin{width:22px;height:22px;border-radius:50%;background:#dc2626;border:3px solid white;box-shadow:0 1px 5px #333}
+ul.list{list-style:none;margin:6px 0 0;padding:0}
+ul.list li{display:flex;gap:10px;align-items:flex-start;padding:10px 2px;border-top:1px solid #f1f5f9;cursor:pointer}
+ul.list li .t{flex:1;min-width:0}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:10px;margin-left:4px}
+.tag.block{background:#fee2e2;color:#b91c1c}.tag.caution{background:#fef3c7;color:#92400e}
+.dot{width:12px;height:12px;border-radius:50%;margin-top:5px;flex:none}
+.small{font-size:13px;color:#64748b}
+.pop b{font-size:15px}.pop .acts{display:flex;gap:6px;margin-top:8px}.pop .acts button{flex:1;font-size:13px;padding:8px 6px}
+.pop img{width:200px;border-radius:6px;margin-top:6px;display:block}
+</style>
+</head>
+<body>
+<header>
+  <h1>주의 구역 제보</h1>
+  <a href="../">길찾기</a>
+  <a href="../entrance-test/">출입구 등록</a>
+  <button id="queue" type="button" hidden></button>
+</header>
+<div class="note" role="note">시험 화면 · 누구나 제보할 수 있고, 검수 후 지도에 표시됩니다. 아직 실제 길찾기 경로에는 반영하지 않습니다.</div>
+<div id="map"></div>
+<section id="sheet"></section>
+
+<script src="config.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+"use strict";
+// ───────────────────────────── 설정
+const DEFAULTS = {table: "hazards_test", bucket: "hazard-photos-test"};
+function loadConfig() {
+  const hash = new URLSearchParams(location.hash.slice(1));
+  if (hash.get("url") && hash.get("key")) {
+    localStorage.setItem("hazard.test.config", JSON.stringify({url: hash.get("url").trim(), key: hash.get("key").trim()}));
+    history.replaceState(null, "", location.pathname + location.search + (hash.get("at") ? "#at=" + hash.get("at") : ""));
+  }
+  let saved = null;
+  for (const k of ["hazard.test.config", "entrance.test.config"]) {   // 출입구 시험 설정이 있으면 그대로 쓴다
+    try { saved = saved || JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { /* 무시 */ }
+  }
+  const fromFile = window.HAZARD_CONFIG && window.HAZARD_CONFIG.url ? window.HAZARD_CONFIG : null;
+  const c = Object.assign({}, DEFAULTS, fromFile || {}, saved || {});
+  c.table = DEFAULTS.table; c.bucket = DEFAULTS.bucket;
+  return c.url && c.key ? c : null;
+}
+function checkKey(key) {
+  if (!/^[A-Za-z0-9._-]+$/.test(key)) return "키에 한글·공백 같은 글자가 들어 있습니다. Supabase 공개 키를 다시 넣으세요.";
+  if (!/^(sb_publishable_|eyJ)/.test(key)) return "공개 키는 sb_publishable_로 시작합니다.";
+  if (/^sb_secret_/.test(key) || /service_role/.test(atobSafe(key.split(".")[1] || ""))) {
+    return "비밀 키입니다. 웹앱에는 공개 키(sb_publishable_...)만 넣으세요.";
+  }
+  return "";
+}
+function atobSafe(s) { try { return atob(s.replace(/-/g, "+").replace(/_/g, "/")); } catch (e) { return ""; } }
+let CONFIG = loadConfig();
+
+// 휴대폰마다 무작위 ID 하나. 요청 제한과 '확인' 한 표에만 쓰고 공개하지 않는다.
+function clientId() {
+  let id = null;
+  try { id = localStorage.getItem("hazard.client"); } catch (e) { /* 무시 */ }
+  if (!/^[0-9a-f-]{36}$/.test(id || "")) {
+    id = crypto.randomUUID();
+    try { localStorage.setItem("hazard.client", id); } catch (e) { /* 무시 */ }
+  }
+  return id;
+}
+
+// ───────────────────────────── 상태
+const KINDS = [["construction", "공사·통제"], ["damage", "노면 파손"], ["step", "턱·계단"], ["slope", "급경사"], ["accident", "사고"], ["other", "기타"]];
+const KIND = Object.fromEntries(KINDS);
+const SEVERITY = {caution: "주의하면 지나갈 수 있음", blocked: "휠체어 통행 불가"};
+const PERIODS = [["today", "오늘만"], ["week", "1주"], ["month", "1달"], ["open", "고칠 때까지"], ["date", "날짜 지정"]];
+const freshState = () => ({step: 0, gps: null, pin: null, pinFromGps: false, radius: 10, kind: null, severity: "caution",
+  title: "", photo: null, period: "week", endDate: "", note: ""});
+let state = freshState();
+let mode = "browse";   // browse: 승인된 구역 보기, report: 제보 단계
+
+// ───────────────────────────── 지도
+const map = L.map("map", {zoomControl: false}).setView([37.3825, 126.6705], 17);
+L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+  {maxZoom: 21, maxNativeZoom: 19, attribution: "&copy; OpenStreetMap"}).addTo(map);
+L.control.zoom({position: "topright"}).addTo(map);
+const hazardLayer = L.layerGroup().addTo(map);
+let pinMarker = null, radiusCircle = null, accuracyCircle = null, gpsMarker = null;
+let active = [], activeError = "";
+
+map.on("click", e => { if (mode === "report" && state.step === 0) { state.pinFromGps = false; setPin(e.latlng.lat, e.latlng.lng); } });
+
+function setPin(lat, lon) {
+  state.pin = {lat, lon};
+  if (!pinMarker) {
+    pinMarker = L.marker([lat, lon], {draggable: true,
+      icon: L.divIcon({className: "", html: '<div class="pin"></div>', iconSize: [22, 22], iconAnchor: [11, 11]})}).addTo(map);
+    pinMarker.on("drag", ev => { const p = ev.target.getLatLng(); state.pin = {lat: p.lat, lon: p.lng}; state.pinFromGps = false; drawRadius(); renderPinStatus(); });
+  } else pinMarker.setLatLng([lat, lon]);
+  drawRadius(); renderPinStatus();
+}
+function drawRadius() {
+  if (radiusCircle) map.removeLayer(radiusCircle);
+  radiusCircle = state.pin ? L.circle([state.pin.lat, state.pin.lon], {radius: state.radius, color: "#b45309", weight: 2, fillOpacity: 0.15, interactive: false}).addTo(map) : null;
+}
+function clearReportLayers() {
+  for (const layer of [pinMarker, radiusCircle, accuracyCircle, gpsMarker]) if (layer) map.removeLayer(layer);
+  pinMarker = radiusCircle = accuracyCircle = gpsMarker = null;
+}
+const insideCampus = p => p.lat >= 37.374 && p.lat <= 37.392 && p.lon >= 126.660 && p.lon <= 126.682;
+
+function locate() {
+  if (!navigator.geolocation) { setStatus("이 브라우저는 위치를 지원하지 않습니다. 지도를 눌러 핀을 놓으세요.", "err"); return; }
+  if (!isSecureContext) { setStatus("https 주소에서만 위치를 쓸 수 있습니다. 지도를 눌러 핀을 놓으세요.", "err"); return; }
+  setStatus("위치를 찾는 중... 10초 정도 기다리면 더 정확해집니다.");
+  let best = null; const started = Date.now();
+  const watch = navigator.geolocation.watchPosition(pos => {
+    const c = pos.coords;
+    if (!best || c.accuracy < best.accuracy) {
+      best = {lat: c.latitude, lon: c.longitude, accuracy: c.accuracy};
+      state.gps = best;
+      if (accuracyCircle) map.removeLayer(accuracyCircle);
+      if (gpsMarker) map.removeLayer(gpsMarker);
+      accuracyCircle = L.circle([best.lat, best.lon], {radius: best.accuracy, color: "#2563eb", weight: 1, fillOpacity: 0.08, interactive: false}).addTo(map);
+      gpsMarker = L.circleMarker([best.lat, best.lon], {radius: 5, color: "#2563eb", fillOpacity: 1, interactive: false}).addTo(map);
+      if (!state.pin || state.pinFromGps) { setPin(best.lat, best.lon); state.pinFromGps = true; }
+      map.setView([best.lat, best.lon], Math.max(map.getZoom(), 19));
+    }
+    if (best.accuracy <= 5 || Date.now() - started > 12000) navigator.geolocation.clearWatch(watch);
+  }, err => {
+    navigator.geolocation.clearWatch(watch);
+    setStatus((err.code === 1 ? "위치 권한이 꺼져 있습니다." : "위치를 찾지 못했습니다.") + " 지도를 눌러 핀을 놓으세요.", "err");
+  }, {enableHighAccuracy: true, maximumAge: 0, timeout: 15000});
+  setTimeout(() => navigator.geolocation.clearWatch(watch), 15000);
+}
+
+// ───────────────────────────── 사진
+async function compress(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((ok, fail) => { const i = new Image(); i.onload = () => ok(i); i.onerror = fail; i.src = url; });
+    const scale = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(img.naturalWidth * scale);
+    canvas.height = Math.round(img.naturalHeight * scale);
+    canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+    return await new Promise(ok => canvas.toBlob(ok, "image/jpeg", 0.8));
+  } finally { URL.revokeObjectURL(url); }
+}
+
+// ───────────────────────────── 임시 저장 (IndexedDB): 통신이 끊겨도 제보를 잃지 않는다
+function db() {
+  return new Promise((ok, fail) => {
+    const req = indexedDB.open("hazard-app-test", 1);
+    req.onupgradeneeded = () => req.result.createObjectStore("queue", {keyPath: "record.id"});
+    req.onsuccess = () => ok(req.result);
+    req.onerror = () => fail(req.error);
+  });
+}
+async function tx(mode_, fn) {
+  const d = await db();
+  return new Promise((ok, fail) => {
+    const t = d.transaction("queue", mode_);
+    const out = fn(t.objectStore("queue"));
+    t.oncomplete = () => ok(out && out.result !== undefined ? out.result : out);
+    t.onerror = () => fail(t.error);
+  });
+}
+const queueAll = () => tx("readonly", s => s.getAll());
+const queuePut = item => tx("readwrite", s => s.put(item));
+const queueDel = id => tx("readwrite", s => s.delete(id));
+
+// ───────────────────────────── 서버
+function headers(extra) {
+  return Object.assign({apikey: CONFIG.key, Authorization: "Bearer " + CONFIG.key}, extra || {});
+}
+const base = () => CONFIG.url.replace(/\/+$/, "").replace(/\/rest\/v1$/, "");
+async function rpc(name, body) {
+  const res = await fetch(`${base()}/rest/v1/rpc/${name}`, {method: "POST", headers: headers({"Content-Type": "application/json"}), body: JSON.stringify(body || {})});
+  const data = await res.json().catch(() => null);
+  if (!res.ok) throw new Error((data && data.message) || `HTTP ${res.status}`);
+  return data;
+}
+async function photoBytes(photo) {
+  if (!photo) return null;
+  if (photo instanceof ArrayBuffer) return photo;
+  try { return await photo.arrayBuffer(); } catch (e) { return undefined; }
+}
+async function uploadOne(item) {
+  const r = item.record;
+  r.status = "pending";   // 이전 전송 대기 건도 반드시 대기로 제출
+  if (item.photo && !r.photo_path) {
+    const bytes = await photoBytes(item.photo);
+    if (bytes === undefined) {
+      r.note = [r.note, "사진 전송 실패"].filter(Boolean).join(" · ").slice(0, 300);
+      item.photo = null; await queuePut(item);
+    } else {
+      const path = `${r.recorded_at.slice(0, 10)}/${r.id}.jpg`;
+      let res;
+      try {
+        res = await fetch(`${base()}/storage/v1/object/${CONFIG.bucket}/${path}`, {
+          method: "POST", headers: headers({"Content-Type": "image/jpeg", "x-upsert": "false"}),
+          body: new Blob([bytes], {type: "image/jpeg"})});
+      } catch (e) { throw new Error(`사진 업로드 중 연결 실패: ${e.message}`); }
+      const text = res.ok ? "" : await res.text();
+      if (!res.ok && res.status !== 409 && !/Duplicate|already exists/i.test(text)) throw new Error(`사진 업로드 실패 (HTTP ${res.status}) ${text.slice(0, 160)}`);
+      r.photo_path = path; await queuePut(item);
+    }
+  }
+  let res;
+  try {
+    res = await fetch(`${base()}/rest/v1/${CONFIG.table}`, {method: "POST",
+      headers: headers({"Content-Type": "application/json", Prefer: "return=minimal"}), body: JSON.stringify(r)});
+  } catch (e) { throw new Error(`제보 저장 중 연결 실패: ${e.message}`); }
+  if (!res.ok) {
+    const error = await res.json().catch(() => ({}));
+    // 응답이 끊긴 뒤 재전송: 같은 ID가 이미 저장됐으면 성공. 대기 기록은 읽을 수 없어 고유키 충돌로 확인한다.
+    if (!(res.status === 409 && error.code === "23505" && String(error.message).includes("hazards_test_pkey"))) {
+      throw new Error(error.message ? String(error.message).slice(0, 160) : `저장 실패 (HTTP ${res.status})`);
+    }
+  }
+  await queueDel(r.id);
+}
+let flushing = false, lastUploadError = "";
+async function flush() {
+  if (flushing || !CONFIG) return;
+  flushing = true; let lastError = "";
+  try {
+    for (const item of await queueAll()) {
+      try { await uploadOne(item); } catch (e) { lastError = e.message; break; }
+    }
+  } finally { flushing = false; await updateQueueBadge(lastError); }
+}
+async function updateQueueBadge(error) {
+  const n = (await queueAll()).length, b = document.getElementById("queue");
+  lastUploadError = n ? (error || lastUploadError) : "";
+  b.hidden = n === 0;
+  b.textContent = n ? `전송 대기 ${n}건` + (lastUploadError ? " · 다시 시도" : "") : "";
+  if (lastUploadError && n) setStatus("올리지 못했습니다: " + lastUploadError, "err");
+}
+document.getElementById("queue").onclick = () => flush();
+window.addEventListener("online", flush);
+
+// ───────────────────────────── 승인된 구역 보기와 확인
+function fmtDate(s) { return s ? s.slice(0, 10).replace(/-/g, ".") : ""; }
+function period(h) { return h.ends_at ? `${fmtDate(h.starts_at)} ~ ${fmtDate(h.ends_at)}` : `${fmtDate(h.starts_at)}부터 · 고칠 때까지`; }
+const color = h => h.severity === "blocked" ? "#b91c1c" : "#d97706";
+async function loadActive() {
+  if (!CONFIG) return;
+  try { active = await rpc("active_hazards_test"); activeError = ""; }
+  catch (e) { activeError = "시험 DB에 연결하지 못했습니다. 주의 구역 SQL(sql/testing/hazards-test-setup.sql) 적용이 필요할 수 있습니다.\n" + e.message; active = []; }
+  hazardLayer.clearLayers();
+  for (const h of active) {
+    L.circle([h.lat, h.lon], {radius: h.radius_m, color: color(h), weight: 2, fillOpacity: 0.2}).addTo(hazardLayer).on("click", () => openHazard(h));
+    L.circleMarker([h.lat, h.lon], {radius: 6, color: "#fff", weight: 2, fillColor: color(h), fillOpacity: 1}).addTo(hazardLayer).on("click", () => openHazard(h));
+  }
+  if (mode === "browse" && !(statusBox && /접수|임시 저장/.test(statusBox.textContent))) render();
+}
+function hazardBox(h) {
+  const box = el("div", {class: "pop"},
+    el("b", {}, h.title), el("span", {class: "tag " + (h.severity === "blocked" ? "block" : "caution")}, h.severity === "blocked" ? "통행 불가" : "주의"),
+    el("div", {class: "small"}, `${KIND[h.kind] || h.kind} · 반경 ${h.radius_m}m · ${period(h)}`));
+  if (h.note) box.append(el("div", {style: "margin-top:4px;white-space:pre-line"}, h.note));
+  if (h.photo_path) {
+    const img = el("img", {alt: "제보 사진"});
+    const url = `${base()}/storage/v1/object/authenticated/${CONFIG.bucket}/${h.photo_path.split("/").map(encodeURIComponent).join("/")}`;
+    fetch(url, {headers: headers()}).then(async res => {
+      if (!res.ok) throw new Error();
+      const objectUrl = URL.createObjectURL(await res.blob()); img.onload = () => URL.revokeObjectURL(objectUrl); img.src = objectUrl;
+    }).catch(() => { img.alt = "사진을 불러올 수 없습니다"; });
+    box.append(img);
+  }
+  const counts = el("div", {class: "small", style: "margin-top:6px"}, `이용자 확인: 아직 있어요 ${h.still} · 없어졌어요 ${h.gone}`);
+  const vote = v => async () => {
+    try {
+      const [r] = await rpc("vote_hazard_test", {p_id: h.id, p_client: clientId(), p_vote: v});
+      h.still = r.still; h.gone = r.gone;
+      counts.textContent = r.status === "resolved" ? "여러 이용자가 없어졌다고 확인해 지도에서 내렸습니다." : `이용자 확인: 아직 있어요 ${r.still} · 없어졌어요 ${r.gone}`;
+      if (r.status === "resolved") loadActive();
+    } catch (e) { counts.textContent = "확인을 보내지 못했습니다: " + e.message; }
+  };
+  box.append(counts, el("div", {class: "acts"},
+    el("button", {type: "button", on: {click: vote("still")}}, "아직 있어요"),
+    el("button", {type: "button", on: {click: vote("gone")}}, "없어졌어요")));
+  return box;
+}
+function openHazard(h) { L.popup({maxWidth: 260}).setLatLng([h.lat, h.lon]).setContent(hazardBox(h)).openOn(map); }
+
+// ───────────────────────────── 화면
+const sheet = document.getElementById("sheet");
+function el(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (k === "on") for (const [ev, fn] of Object.entries(v)) e.addEventListener(ev, fn);
+    else if (k === "class") e.className = v;
+    else if (v !== false && v != null) e.setAttribute(k, v === true ? "" : v);
+  }
+  for (const k of kids) e.append(k);
+  return e;
+}
+let statusBox = null;
+function setStatus(text, cls) { if (statusBox) { statusBox.textContent = text; statusBox.className = "status " + (cls || ""); statusBox.hidden = !text; } }
+function chips(list, current, onPick) {
+  const wrap = el("div", {class: "chips"});
+  for (const [v, t] of list) wrap.append(el("button", {type: "button", class: v === current ? "on" : "", on: {click: () => onPick(v)}}, t));
+  return wrap;
+}
+function header(title, hint) {
+  const steps = el("div", {class: "steps"});
+  for (let i = 0; i < 5; i++) steps.append(el("span", {class: i <= state.step ? "on" : ""}));
+  return [steps, el("h2", {}, `${state.step + 1}. ${title}`), el("p", {class: "hint"}, hint)];
+}
+function nav(nextLabel, enabled, onNext) {
+  const back = el("button", {type: "button", on: {click: () => { if (state.step === 0) { mode = "browse"; clearReportLayers(); } else state.step--; render(); }}}, state.step === 0 ? "취소" : "이전");
+  const next = el("button", {type: "button", class: "primary", on: {click: onNext || (() => { state.step++; render(); })}}, nextLabel);
+  next.disabled = !enabled;
+  return el("div", {class: "row"}, back, next);
+}
+
+function renderBrowse() {
+  sheet.append(el("h2", {}, "캠퍼스 주의 구역"),
+    el("p", {class: "hint"}, "공사·파손·턱·사고처럼 휠체어로 지나가기 어렵거나 조심해야 하는 곳을 알려 주세요. 검수 후 지도에 표시되고, 다른 이용자가 '아직 있어요/없어졌어요'로 확인합니다."));
+  sheet.append(el("div", {class: "row"}, el("button", {type: "button", class: "primary", on: {click: startReport}}, "+ 새 주의 구역 제보")));
+  statusBox = el("div", {class: "status"}); statusBox.hidden = true; sheet.append(statusBox);
+  if (activeError) setStatus(activeError, "err");
+  sheet.append(el("h2", {style: "margin-top:14px"}, `지금 표시 중 ${active.length}곳`));
+  if (!active.length) sheet.append(el("p", {class: "hint"}, "승인된 주의 구역이 없습니다."));
+  const ul = el("ul", {class: "list"});
+  for (const h of active) {
+    ul.append(el("li", {on: {click: () => { map.setView([h.lat, h.lon], 19); openHazard(h); }}},
+      el("i", {class: "dot", style: `background:${color(h)}`}),
+      el("div", {class: "t"}, el("div", {}, h.title, el("span", {class: "tag " + (h.severity === "blocked" ? "block" : "caution")}, h.severity === "blocked" ? "통행 불가" : "주의")),
+        el("div", {class: "small"}, `${KIND[h.kind] || h.kind} · ${period(h)} · 확인 ${h.still}/${h.gone}`))));
+  }
+  sheet.append(ul);
+}
+function startReport() {
+  mode = "report"; state = freshState(); render();
+  const at = new URLSearchParams(location.hash.slice(1)).get("at");   // 길찾기에서 넘어온 위치 (#at=위도,경도)
+  const [la, lo] = (at || "").split(",").map(Number);
+  if (Number.isFinite(la) && Number.isFinite(lo) && insideCampus({lat: la, lon: lo})) { setPin(la, lo); map.setView([la, lo], 19); }
+  else locate();
+}
+function renderPinStatus() {
+  if (!statusBox || mode !== "report" || state.step !== 0) return;
+  const p = state.pin, next = sheet.querySelector(".row button.primary");
+  if (next) next.disabled = !(p && insideCampus(p));
+  if (!p) return setStatus("지도를 누르거나 '현재 위치'로 핀을 놓으세요.");
+  if (!insideCampus(p)) return setStatus("국제캠퍼스 주변만 제보할 수 있습니다. 핀을 캠퍼스 안으로 옮기세요.", "err");
+  const acc = state.gps ? ` · GPS 정확도 약 ${Math.round(state.gps.accuracy)}m` : "";
+  setStatus(`핀 위치 ${p.lat.toFixed(6)}, ${p.lon.toFixed(6)}${acc}\n핀을 끌어 정확한 곳에 맞추세요.`, "ok");
+}
+function renderPin() {
+  sheet.append(...header("어디인가요?", "주의할 곳 한가운데에 핀을 놓고, 범위를 고르세요."));
+  sheet.append(el("div", {class: "row", style: "margin-top:0"}, el("button", {type: "button", on: {click: locate}}, "현재 위치")));
+  sheet.append(el("label", {class: "field"}, "범위 (반경)"),
+    chips([[5, "5m"], [10, "10m"], [20, "20m"], [30, "30m"]], state.radius, v => { state.radius = v; drawRadius(); render(); }));
+  statusBox = el("div", {class: "status"}); sheet.append(statusBox);
+  sheet.append(nav("다음: 종류", !!state.pin && insideCampus(state.pin)));
+  renderPinStatus();
+}
+function renderKind() {
+  sheet.append(...header("무슨 일인가요?", "종류와 휠체어로 지나갈 수 있는지 골라 주세요."));
+  sheet.append(chips(KINDS, state.kind, v => { const oldDefault = KIND[state.kind]; state.kind = v; if (!state.title || state.title === oldDefault) state.title = KIND[v]; render(); }));
+  sheet.append(el("label", {class: "field"}, "휠체어 통행"));
+  const seg = el("div", {class: "seg"});
+  for (const [v, t] of Object.entries(SEVERITY)) seg.append(el("button", {type: "button", class: (v === state.severity ? "on " : "") + (v === "blocked" ? "block" : ""), on: {click: () => { state.severity = v; render(); }}}, t));
+  sheet.append(seg);
+  const title = el("input", {type: "text", maxlength: "60", value: state.title, placeholder: "예: 도서관 앞 보도블록 공사",
+    on: {input: e => { state.title = e.target.value; next.disabled = !ok(); }}});
+  sheet.append(el("label", {class: "field"}, "한 줄 설명 (지도에 보이는 이름)"), title);
+  const ok = () => !!state.kind && state.title.trim().length >= 2;
+  const row = nav("다음: 사진", ok()); const next = row.querySelector("button.primary");
+  sheet.append(row);
+}
+function renderPhoto() {
+  sheet.append(...header("사진 (선택)", "상황이 보이게 찍어 주세요. 사람 얼굴과 차량 번호판은 나오지 않게 해 주세요."));
+  const preview = el("img", {id: "preview", alt: "미리보기"});
+  if (state.photo) { preview.src = URL.createObjectURL(state.photo); preview.style.display = "block"; }
+  const input = el("input", {type: "file", accept: "image/*", capture: "environment", on: {change: async e => {
+    const f = e.target.files && e.target.files[0]; if (!f) return;
+    setStatus("사진 줄이는 중...");
+    try { state.photo = await compress(f); render(); } catch (err) { setStatus("사진을 읽지 못했습니다.", "err"); }
+  }}});
+  sheet.append(el("label", {class: "photo-btn"}, state.photo ? "다시 찍기" : "카메라 열기", input), preview);
+  statusBox = el("div", {class: "status"}, state.photo ? "사진 준비됨" : "사진 없이도 제보할 수 있습니다."); sheet.append(statusBox);
+  sheet.append(nav(state.photo ? "다음: 기간" : "사진 없이 다음", true));
+}
+function endAt() {
+  const d = new Date();
+  if (state.period === "today") { d.setHours(23, 59, 0, 0); return d.toISOString(); }
+  if (state.period === "week") return new Date(Date.now() + 7 * 864e5).toISOString();
+  if (state.period === "month") return new Date(Date.now() + 30 * 864e5).toISOString();
+  if (state.period === "date" && state.endDate) return new Date(state.endDate + "T23:59:00").toISOString();
+  return null;
+}
+function renderPeriod() {
+  sheet.append(...header("언제까지인가요?", "공사·사고는 끝나는 날을, 파손·턱처럼 고쳐야 없어지는 것은 '고칠 때까지'를 고르세요."));
+  sheet.append(chips(PERIODS, state.period, v => { state.period = v; render(); }));
+  if (state.period === "date") {
+    const min = new Date(Date.now() + 864e5).toISOString().slice(0, 10), max = new Date(Date.now() + 170 * 864e5).toISOString().slice(0, 10);
+    sheet.append(el("label", {class: "field"}, "끝나는 날"), el("input", {type: "date", min, max, value: state.endDate, on: {change: e => { state.endDate = e.target.value; render(); }}}));
+  }
+  sheet.append(el("label", {class: "field"}, "메모 (선택, 300자)"),
+    el("textarea", {maxlength: "300", placeholder: "예: 오른쪽 보도로 돌아가면 됩니다", on: {input: e => { state.note = e.target.value; }}}, state.note));
+  sheet.append(el("p", {class: "hint", style: "margin-top:6px"}, "이름·연락처 같은 개인정보는 적지 마세요."));
+  sheet.append(nav("다음: 확인", state.period !== "date" || !!state.endDate));
+}
+function renderConfirm() {
+  sheet.append(...header("확인 후 제보", "검수 후 지도에 표시됩니다. 같은 휴대폰은 1시간에 5건까지 제보할 수 있습니다."));
+  const end = endAt();
+  statusBox = el("div", {class: "status"},
+    `${KIND[state.kind]} · ${SEVERITY[state.severity]}\n${state.title}\n반경 ${state.radius}m · ${end ? fmtDate(new Date().toISOString()) + " ~ " + fmtDate(end) : "고칠 때까지"}` +
+    `${state.photo ? "\n사진 있음" : ""}${state.note ? "\n메모: " + state.note : ""}`);
+  sheet.append(statusBox, nav("제보하기", true, submit));
+}
+async function submit() {
+  const s = state, now = new Date().toISOString();
+  const record = {
+    id: crypto.randomUUID(), recorded_at: now, client_id: clientId(), kind: s.kind, severity: s.severity,
+    title: s.title.trim().slice(0, 60), note: s.note.trim().slice(0, 300) || null,
+    lat: s.pin.lat, lon: s.pin.lon, radius_m: s.radius,
+    gps_lat: s.gps ? s.gps.lat : null, gps_lon: s.gps ? s.gps.lon : null, gps_accuracy_m: s.gps ? s.gps.accuracy : null,
+    starts_at: now, ends_at: endAt(), photo_path: null, client: navigator.userAgent.slice(0, 200), status: "pending",
+  };
+  await queuePut({record, photo: s.photo ? await s.photo.arrayBuffer() : null});
+  setStatus(navigator.onLine ? "올리는 중..." : "오프라인: 휴대폰에 저장했습니다. 연결되면 자동으로 올립니다.", navigator.onLine ? "" : "warn");
+  await flush();
+  const left = (await queueAll()).some(i => i.record.id === record.id);
+  mode = "browse"; clearReportLayers(); state = freshState(); render();
+  setStatus(left ? `휴대폰에 임시 저장했습니다. 위 '전송 대기'를 눌러 다시 올릴 수 있습니다.${lastUploadError ? "\n" + lastUploadError : ""}`
+                 : "제보를 접수했습니다. 검수 후 지도에 표시됩니다.", left ? "warn" : "ok");
+}
+
+function renderSetup(message) {
+  sheet.append(el("h2", {}, "처음 한 번 설정"),
+    el("p", {class: "hint"}, "팀에서 받은 설정 링크로 열면 이 화면은 건너뜁니다. 출입구 검수 시험에 설정한 휴대폰은 자동으로 연결됩니다."));
+  const url = el("input", {type: "text", placeholder: "https://xxxx.supabase.co", autocapitalize: "off"});
+  const key = el("input", {type: "text", placeholder: "sb_publishable_...", autocapitalize: "off"});
+  statusBox = el("div", {class: "status err"}, message || ""); statusBox.hidden = !message;
+  sheet.append(el("label", {class: "field"}, "프로젝트 주소"), url, el("label", {class: "field"}, "공개 키"), key, statusBox,
+    el("div", {class: "row"}, el("button", {type: "button", class: "primary", on: {click: () => {
+      const bad = checkKey(key.value.trim());
+      if (!/^https:\/\/.+|^http:\/\/(localhost|127\.0\.0\.1):[0-9]+$/.test(url.value.trim()) || !key.value.trim() || bad) {
+        statusBox.hidden = false; statusBox.textContent = bad || "주소와 키를 확인하세요."; return;
+      }
+      localStorage.setItem("hazard.test.config", JSON.stringify({url: url.value.trim(), key: key.value.trim()}));
+      CONFIG = loadConfig(); render(); flush(); loadActive();
+    }}}, "저장")));
+}
+function render() {
+  sheet.replaceChildren(); statusBox = null;
+  if (!CONFIG) return renderSetup();
+  const bad = checkKey(CONFIG.key);
+  if (bad) { localStorage.removeItem("hazard.test.config"); CONFIG = null; return renderSetup(bad); }
+  if (mode === "browse") return renderBrowse();
+  if (pinMarker) state.step === 0 ? pinMarker.dragging.enable() : pinMarker.dragging.disable();
+  [renderPin, renderKind, renderPhoto, renderPeriod, renderConfirm][state.step]();
+}
+
+render();
+updateQueueBadge();
+flush();
+loadActive();
+if (new URLSearchParams(location.hash.slice(1)).get("at") && CONFIG) startReport();
+</script>
+</body>
+</html>

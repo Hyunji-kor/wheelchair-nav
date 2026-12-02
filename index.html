@@ -3,21 +3,141 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>휠체어 길찾기 2차 보완본</title>
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="휠체어 길찾기">
+<title>캠퍼스 휠체어 길찾기 (3차 보완본)</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
-:root { --ink:#1b2433; --muted:#5b6b7f; --line:#d9e0e6; --bg:#ffffff; --panel:#f4f7f9; --accent:#1b7f8c; --warn:#b45309; --bad:#b91c1c; }
-* { box-sizing:border-box; }
+:root { --ink:#111827; --muted:#6b7280; --line:#e5e7eb; --bg:#ffffff; --soft:#f3f4f6; --accent:#1b7f8c; --accent-soft:#e6f3f4;
+  --blue:#2563eb; --red:#e11d48; --warn:#b45309; --bad:#b91c1c; --ok:#15803d; --assist:#9f1239;
+  --shadow:0 2px 10px rgba(15,23,42,.16); --top:calc(8px + env(safe-area-inset-top)); }
+* { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+[hidden] { display:none !important; }
 html, body { margin:0; height:100%; background:var(--bg); color:var(--ink);
-  font:15px/1.45 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; }
-#map { position:fixed; inset:0 0 auto 0; height:55vh; }
-#sheet { position:fixed; left:0; right:0; bottom:0; top:55vh; overflow-y:auto; background:var(--bg);
-  border-top:1px solid var(--line); padding:12px 16px calc(16px + env(safe-area-inset-bottom));
-  display:flex; flex-direction:column; }
-#sheet > * { flex:none; }
-body.navigating #map { height:64%; }
-body.navigating #sheet { top:64%; }
-body.navigating #navigation { order:-1; }
+  font:15px/1.45 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; overflow:hidden; }
+button { font:inherit; color:inherit; cursor:pointer; }
+a { color:var(--blue); }
+svg.i { width:20px; height:20px; stroke:currentColor; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; flex:none; }
+#map { position:fixed; inset:0; z-index:0; }
+
+/* 위: 출발·도착 카드 */
+#topcard { position:fixed; z-index:1000; left:8px; right:8px; top:var(--top); background:#fff; border-radius:14px; box-shadow:var(--shadow); padding:8px 8px 8px 12px; }
+.route { display:flex; align-items:stretch; gap:8px; }
+.rail { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; padding:2px 0; }
+.rail i { display:block; }
+.rail .s { width:10px; height:10px; border-radius:50%; background:var(--blue); box-shadow:0 0 0 3px #dbeafe; }
+.rail .v { width:2px; height:16px; background:repeating-linear-gradient(var(--line) 0 3px, transparent 3px 6px); }
+.rail .d { width:10px; height:10px; border-radius:50% 50% 50% 0; transform:rotate(-45deg); background:var(--red); }
+.fields { flex:1; min-width:0; display:flex; flex-direction:column; gap:6px; }
+.field { display:flex; align-items:center; gap:6px; width:100%; min-height:40px; padding:8px 10px; text-align:left; border:0; border-radius:10px; background:var(--soft); }
+.field .t { flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.field .ph { color:var(--muted); }
+.field .tag { flex:none; font-size:12px; font-weight:600; padding:2px 7px; border-radius:10px; }
+.icon { display:inline-flex; align-items:center; justify-content:center; width:40px; min-height:40px; border:0; border-radius:10px; background:transparent; color:var(--muted); padding:0; }
+.icon:active, .field:active { background:#e5e7eb; }
+.modes { display:flex; align-items:center; gap:6px; margin-top:8px; }
+.chips { flex:1; display:flex; gap:6px; }
+.chip { border:1px solid var(--line); background:#fff; border-radius:18px; padding:6px 12px; font-size:14px; }
+.chip.on { background:var(--ink); border-color:var(--ink); color:#fff; font-weight:600; }
+
+/* 오른쪽 지도 버튼 */
+#fab { position:fixed; z-index:900; right:10px; display:flex; flex-direction:column; gap:8px; }
+.fab { width:44px; height:44px; border-radius:12px; border:0; background:#fff; box-shadow:var(--shadow); display:flex; align-items:center; justify-content:center; color:var(--ink); }
+.fab.on { color:var(--blue); }
+#layers { position:fixed; z-index:950; right:62px; background:#fff; border-radius:12px; box-shadow:var(--shadow); padding:10px; width:min(300px, calc(100vw - 80px)); }
+.seg { display:flex; background:var(--soft); border-radius:10px; padding:3px; gap:3px; }
+.seg button { flex:1; border:0; border-radius:8px; background:transparent; padding:7px 4px; font-size:14px; color:var(--muted); }
+.seg button.on { background:#fff; color:var(--ink); font-weight:600; box-shadow:0 1px 2px rgba(0,0,0,.12); }
+.legend { display:flex; gap:4px 10px; flex-wrap:wrap; font-size:12px; color:var(--muted); margin-top:8px; }
+.legend span { display:inline-flex; align-items:center; gap:4px; }
+.legend i { width:12px; height:12px; border-radius:3px; display:inline-block; flex:none; }
+#picking { position:fixed; z-index:1100; left:50%; transform:translateX(-50%); top:calc(var(--top) + 8px); background:var(--ink); color:#fff; border-radius:12px; padding:10px 12px; display:flex; gap:12px; align-items:center; box-shadow:var(--shadow); white-space:nowrap; }
+#picking button { border:0; background:rgba(255,255,255,.18); color:#fff; border-radius:8px; padding:6px 10px; }
+
+/* 아래 시트 */
+#sheet { position:fixed; z-index:1000; left:0; right:0; bottom:0; background:#fff; border-radius:16px 16px 0 0; box-shadow:0 -2px 12px rgba(15,23,42,.14);
+  max-height:36vh; display:flex; flex-direction:column; transition:max-height .2s ease; }
+#sheet.full { max-height:74vh; }
+.handle { display:flex; justify-content:center; padding:8px 0 4px; cursor:pointer; flex:none; }
+.handle span { width:40px; height:5px; border-radius:3px; background:#d1d5db; }
+.tabs { display:flex; gap:4px; padding:0 16px 6px; flex:none; border-bottom:1px solid var(--line); }
+.tabs button { border:0; background:transparent; padding:8px 10px; font-size:15px; color:var(--muted); border-bottom:2px solid transparent; margin-bottom:-7px; }
+.tabs button.on { color:var(--ink); font-weight:600; border-bottom-color:var(--ink); }
+.body { overflow-y:auto; padding:12px 16px 8px; flex:1; -webkit-overflow-scrolling:touch; }
+.attr { flex:none; font-size:11px; color:var(--muted); text-align:right; padding:2px 12px calc(6px + env(safe-area-inset-bottom)); }
+.view[hidden] { display:none !important; }
+h2 { font-size:18px; margin:0 0 4px; }
+h3 { font-size:15px; margin:16px 0 6px; }
+.muted { color:var(--muted); font-size:13px; }
+.big { font-size:24px; font-weight:700; letter-spacing:-.3px; }
+.sum { display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; }
+.sum .time { font-size:17px; font-weight:600; }
+.pill { display:inline-block; font-size:12px; font-weight:600; padding:2px 8px; border-radius:10px; background:var(--soft); color:var(--ink); }
+.pill.ok { background:#dcfce7; color:var(--ok); } .pill.warn { background:#fef3c7; color:var(--warn); }
+.pill.bad { background:#ffe4e6; color:var(--assist); } .pill.place { background:#ede9fe; color:#6d28d9; } .pill.rec { background:var(--accent-soft); color:var(--accent); }
+.stats { display:flex; gap:8px; margin:10px 0 4px; }
+.stat { flex:1; background:var(--soft); border-radius:10px; padding:8px 10px; }
+.stat b { display:block; font-size:16px; }
+.stat span { font-size:12px; color:var(--muted); }
+.warnline { color:var(--warn); font-size:14px; margin-top:6px; }
+.badline { color:var(--bad); font-size:14px; margin-top:6px; }
+.assistline { color:var(--assist); font-size:14px; margin-top:6px; font-weight:600; }
+.actions { display:flex; gap:8px; margin:12px 0 6px; }
+.btn { flex:1; border:1px solid var(--line); background:#fff; border-radius:12px; padding:11px 12px; font-size:15px; font-weight:600; }
+.btn.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+.btn.primary.on { background:var(--ink); border-color:var(--ink); }
+.btn.warn { color:var(--bad); }
+details { margin-top:8px; } summary { cursor:pointer; color:var(--muted); font-size:14px; padding:4px 0; }
+ul.facts { margin:6px 0 0; padding-left:18px; font-size:14px; }
+.feats { display:flex; flex-wrap:wrap; gap:6px; margin:8px 0; }
+.feats span { font-size:13px; padding:4px 9px; border-radius:8px; background:var(--soft); }
+.feats span.no { background:#fff7ed; color:var(--warn); }
+img.photo { width:100%; max-height:220px; object-fit:cover; border-radius:12px; margin-top:8px; background:var(--soft); }
+.alts { list-style:none; margin:4px 0 0; padding:0; }
+.alts li { display:flex; align-items:center; gap:8px; padding:10px 0; border-top:1px solid var(--line); cursor:pointer; }
+.alts li .t { flex:1; }
+.kv { display:grid; grid-template-columns:auto 1fr; gap:4px 12px; font-size:14px; margin-top:6px; }
+.kv dt { color:var(--muted); } .kv dd { margin:0; }
+select { width:100%; font:inherit; padding:9px 10px; border:1px solid var(--line); border-radius:10px; background:#fff; }
+label.chk { display:flex; gap:8px; align-items:center; font-size:14px; padding:6px 0; }
+label.chk input { width:18px; height:18px; }
+
+/* 검색 화면 */
+#search { position:fixed; z-index:1200; inset:0; background:#fff; display:flex; flex-direction:column; }
+.s-head { display:flex; align-items:center; gap:4px; padding:var(--top) 8px 8px; border-bottom:1px solid var(--line); }
+.s-head input { flex:1; min-width:0; font:inherit; font-size:16px; padding:10px 12px; border:0; border-radius:10px; background:var(--soft); outline:none; }
+#s-quick { display:flex; gap:8px; padding:10px 12px 0; }
+#s-quick button { flex:1; display:flex; align-items:center; justify-content:center; gap:6px; border:1px solid var(--line); background:#fff; border-radius:12px; padding:10px; font-size:14px; font-weight:600; }
+.s-opts { padding:4px 14px; border-bottom:1px solid var(--line); }
+#s-list { list-style:none; margin:0; padding:0 0 calc(24px + env(safe-area-inset-bottom)); overflow-y:auto; flex:1; -webkit-overflow-scrolling:touch; }
+#s-list li.b { padding:14px 16px 4px; font-weight:700; font-size:15px; display:flex; align-items:center; gap:8px; }
+#s-list li.b span { font-weight:400; }
+#s-list li.e { padding:10px 16px 10px 28px; display:flex; gap:10px; align-items:flex-start; cursor:pointer; border-bottom:1px solid #f3f4f6; }
+#s-list li.e:active { background:var(--soft); }
+#s-list li.e .t { flex:1; min-width:0; }
+#s-list li.e .t div:first-child { font-size:15px; }
+#s-list li.none { padding:24px 16px; color:var(--muted); }
+.s-foot { padding:12px 16px; font-size:13px; color:var(--muted); border-top:1px solid var(--line); }
+.dot { width:10px; height:10px; border-radius:50%; margin-top:6px; flex:none; }
+
+#toast { position:fixed; left:50%; bottom:calc(38vh + 12px); transform:translateX(-50%); background:rgba(17,24,39,.92); color:#fff; padding:9px 14px;
+  border-radius:10px; font-size:14px; z-index:2000; display:none; max-width:90vw; text-align:center; }
+.pin { width:26px; height:26px; border-radius:50% 50% 50% 0; transform:rotate(-45deg); background:var(--red); border:3px solid #fff; box-shadow:0 2px 6px rgba(0,0,0,.35); }
+.leaflet-popup-content { font-size:13px; }
+
+/* 넓은 화면: 왼쪽 패널 */
+@media (min-width: 820px) {
+  #topcard { left:16px; right:auto; top:16px; width:384px; }
+  #sheet { left:16px; right:auto; width:384px; top:var(--sheet-top, 150px); bottom:16px; border-radius:16px; max-height:none; }
+  #sheet.full { max-height:none; }
+  .handle { display:none; }
+  #search { left:16px; right:auto; top:16px; bottom:16px; width:384px; border-radius:16px; box-shadow:var(--shadow); }
+  .s-head { padding-top:8px; }
+  #toast { bottom:24px; }
+  #picking { left:calc(50% + 200px); }
+}
+#navigation { order:-1; }
 #guidance { display:grid; grid-template-columns:auto 1fr; align-items:center; gap:12px; }
 #guidance[hidden], #recenter[hidden] { display:none; }
 #direction { display:grid; place-items:center; width:44px; height:44px; background:#e3f2ef; border-radius:50%; color:#12636c; font-size:26px; }
@@ -25,93 +145,133 @@ body.navigating #navigation { order:-1; }
 #btn-follow { background:var(--accent); border-color:var(--accent); color:white; }
 #navigation button { min-height:44px; }
 h1 { font-size:16px; margin:0 0 8px; }
-.row { display:flex; gap:8px; align-items:center; margin:8px 0; flex-wrap:wrap; }
-select, input[type=text] { flex:1; min-width:0; font:inherit; padding:9px 10px; border:1px solid var(--line); border-radius:8px; background:#fff; }
-button { font:inherit; padding:9px 12px; border:1px solid var(--line); border-radius:8px; background:#fff; color:var(--ink); }
-button.on { background:var(--accent); border-color:var(--accent); color:#fff; }
-button.warn { border-color:var(--bad); color:var(--bad); }
-.seg { display:flex; border:1px solid var(--line); border-radius:8px; overflow:hidden; flex:1; }
-.seg button { flex:1; border:0; border-radius:0; }
-label.chk { display:flex; gap:6px; align-items:center; color:var(--muted); font-size:14px; }
-.box { background:var(--panel); border-radius:10px; padding:10px 12px; margin:10px 0; }
-.big { font-size:20px; font-weight:600; }
-.muted { color:var(--muted); font-size:13px; }
-.warnline { color:var(--warn); font-size:14px; margin-top:4px; }
-.badline { color:var(--bad); font-size:14px; margin-top:4px; }
-.assistline { color:#9f1239; font-size:14px; margin-top:4px; font-weight:600; }
-ul { margin:4px 0 0; padding-left:18px; }
-.legend { display:flex; gap:6px; flex-wrap:wrap; font-size:12px; color:var(--muted); }
-.legend span { display:inline-flex; align-items:center; gap:4px; }
-.legend i { width:12px; height:12px; border-radius:2px; display:inline-block; }
-img.photo { width:100%; max-height:200px; object-fit:cover; border-radius:8px; margin-top:6px; }
-#toast { position:fixed; left:50%; top:12px; transform:translateX(-50%); background:var(--ink); color:#fff; padding:8px 12px;
-  border-radius:8px; font-size:14px; z-index:2000; display:none; max-width:90vw; }
+
 </style>
 </head>
 <body>
 <div id="map"></div>
-<div id="toast"></div>
-<div id="sheet">
-  <h1>휠체어 길찾기 <span class="muted">2차 보완본 · 11/19~12/01 주행 데이터 · 11/30 현장 확인 반영</span></h1>
-  <div class="row">
-    <input id="dest-search" type="text" placeholder="건물이나 출입구 이름" list="dest-list" autocomplete="off">
-    <datalist id="dest-list"></datalist>
+<div id="toast" role="status"></div>
+
+<header id="topcard">
+  <div class="route">
+    <div class="rail" aria-hidden="true"><i class="s"></i><i class="v"></i><i class="d"></i></div>
+    <div class="fields">
+      <button id="f-start" class="field" type="button"><span class="t ph">출발지 · 내 위치, 지도, 건물</span></button>
+      <button id="f-dest" class="field" type="button"><span class="t ph">도착할 건물·출입구 검색</span></button>
+    </div>
+    <div style="display:flex;flex-direction:column;justify-content:center">
+      <button id="btn-swap" class="icon" type="button" aria-label="출발지와 도착지 바꾸기">
+        <svg class="i" viewBox="0 0 24 24"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></svg></button>
+    </div>
   </div>
-  <div class="row">
-    <label class="chk"><input id="ok-only" type="checkbox"> 휠체어 접근 가능한 출입구만</label>
+  <div class="modes">
+    <div class="chips" role="tablist" aria-label="경로 종류">
+      <button id="m-rec" class="chip on" type="button">휠체어 추천</button>
+      <button id="m-short" class="chip" type="button">최단 거리</button>
+    </div>
+    <button id="btn-settings" class="icon" type="button" aria-label="설정">
+      <svg class="i" viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button>
   </div>
-  <div class="row">
-    <button id="btn-gps">내 위치에서 출발</button>
-    <button id="btn-pick">지도에서 출발점 고르기</button>
+</header>
+
+<div id="fab">
+  <button id="btn-layers" class="fab" type="button" aria-label="지도 칸 색 바꾸기">
+    <svg class="i" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg></button>
+  <button id="btn-locate" class="fab" type="button" aria-label="내 위치 보기">
+    <svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
+</div>
+<div id="layers" hidden>
+  <div class="seg"><button id="l-slope" class="on" type="button">경사</button><button id="l-comfort" type="button">편안함</button><button id="l-surface" type="button">재질</button></div>
+  <div id="legend" class="legend"></div>
+</div>
+<div id="picking" hidden>지도를 눌러 출발지를 고르세요 <button id="pick-cancel" type="button">취소</button></div>
+
+<section id="sheet" aria-label="경로와 출입구 정보">
+  <div class="handle" id="sheet-handle" role="button" aria-label="펼치기·접기"><span></span></div>
+  <div class="tabs" id="tabs" hidden>
+    <button id="t-route" class="on" type="button">경로</button>
+    <button id="t-ent" type="button">출입구 정보</button>
   </div>
-  <div class="row">
-    <div class="seg"><button id="m-rec" class="on">휠체어 추천</button><button id="m-short">휠체어 최단</button></div>
-  </div>
+  <div class="body">
+    <div id="v-home" class="view">
+      <div class="muted" style="margin-bottom:6px"><b style="color:var(--ink)">캠퍼스 휠체어 길찾기</b> · 3차 보완본 · 11/19~12/01 주행, 11/30 현장 확인</div>
+      <h2>어디로 갈까요?</h2>
+      <div class="muted">위의 도착 칸을 눌러 건물이나 출입구를 검색하세요. 지도의 점을 눌러도 됩니다.</div>
+      <div class="legend" style="margin-top:10px">
+        <span><i style="background:#15803d;border-radius:50%"></i>휠체어 접근 가능</span>
+        <span><i style="background:#d97706;border-radius:50%"></i>접근 불편</span>
+        <span><i style="background:#9f1239;border-radius:50%"></i>도움 필요</span>
+        <span><i style="background:#6d28d9;border-radius:50%"></i>장소</span>
+      </div>
+    </div>
+    <div id="v-route" class="view" hidden>
+      <div id="result"></div>
   <section id="navigation" aria-label="실시간 길안내">
     <div id="guidance" hidden>
       <div id="direction" aria-hidden="true">◎</div>
       <div><div id="live-dest" class="muted"></div><div id="live-message" role="status"></div>
         <div id="live-distance"></div><div id="live-caution" class="warnline"></div></div>
     </div>
-    <div class="row">
-      <button id="btn-follow">실시간 안내 시작</button>
-      <button id="recenter" hidden>내 위치로</button>
-      <button id="btn-report" class="warn">여기 막힘 신고</button>
-    </div>
   </section>
-  <div id="result" class="box" style="display:none"></div>
-  <div id="entrance" class="box" style="display:none"></div>
-  <div id="share" class="muted"></div>
-  <div id="reports" class="muted"></div>
-  <div class="box">
-    <div class="row" style="margin:0">
-      <span class="muted">칸 색</span>
-      <div class="seg"><button id="l-slope" class="on">경사</button><button id="l-comfort">편안함</button><button id="l-surface">재질</button></div>
+      <button id="recenter" class="btn" type="button" hidden>내 위치로</button>
+      <div class="actions" id="route-actions">
+        <button id="btn-follow" class="btn primary" type="button">실시간 안내 시작</button>
+        <button id="btn-report" class="btn warn" type="button">여기 막힘 신고</button>
+      </div>
+      <div id="result-more"></div>
+      <div id="reports" class="muted"></div>
     </div>
-    <div id="legend" class="legend" style="margin-top:8px"></div>
-    <div class="row">
-      <span class="muted">오르막 한도</span>
-      <select id="lim-up">
-        <option value="14.05">14% (현재 휠체어 프로필, 8°)</option>
-        <option value="8.33">8.33% (경사로 법규 1/12)</option>
-      </select>
-    </div>
-    <div class="row">
-      <span class="muted">내리막 한도</span>
-      <select id="lim-down">
-        <option value="14.05">14% (현재 휠체어 프로필, 8°)</option>
-        <option value="8.33">8.33% (경사로 법규 1/12)</option>
-      </select>
+    <div id="v-ent" class="view" hidden><div id="entrance"></div></div>
+    <div id="v-settings" class="view" hidden>
+      <div style="display:flex;align-items:center;justify-content:space-between"><h2>설정</h2>
+        <button id="settings-close" class="icon" type="button" aria-label="닫기"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <h3>경사 한도</h3>
+      <div class="muted" style="margin-bottom:6px">한도를 넘는 칸은 지나가지 않습니다.</div>
+      <dl class="kv" style="align-items:center">
+        <dt>오르막</dt><dd><select id="lim-up">
+          <option value="14.05">14% (현재 휠체어 프로필, 8°)</option>
+          <option value="8.33">8.33% (경사로 법규 1/12)</option></select></dd>
+        <dt>내리막</dt><dd><select id="lim-down">
+          <option value="14.05">14% (현재 휠체어 프로필, 8°)</option>
+          <option value="8.33">8.33% (경사로 법규 1/12)</option></select></dd>
+      </dl>
+      <h3>막힘 신고</h3>
+      <div id="share" class="muted"></div>
+      <h3>주의 구역 (시험)</h3>
+      <div class="muted">공사·노면 파손·턱·사고처럼 오래 가는 문제는 <a class="hz-link" href="hazard-test/">주의 구역 제보</a>로 알려 주세요.
+        누구나 제보할 수 있고 검수 후 표시됩니다. 아직 경로 계산에는 넣지 않았습니다.</div>
+      <h3>출입구</h3>
+      <div class="muted">출입구 정보가 틀렸거나 빠진 곳이 있으면 <a href="entrance/">출입구 등록 (팀용)</a>에서 남겨 주세요.</div>
+      <details>
+        <summary>경로 계산 방식</summary>
+        <div class="muted" style="margin-top:6px">
+          휠체어가 지나간 5m 칸에서 건물과 식재 영역을 잘라 낸다. 계단은 휠체어 경로에서 제외한다. 기숙사(송도학사) 출입구 앞 빈 구간은 보도블록 칸으로 채웠고,
+          포스코그린빌딩 앞은 보도가 없어 차도를 지나야 하므로 '도움 필요 구간'으로 표시했다(11/30 현장 확인).
+          편안함의 빈 값은 길망 IDW로 보간한다. 하늘색 확장 면은 표시용이다.
+          칸마다 경사 크기와 오르막 방향을 구해, 지나가는 방향의 경사를 오르막(+)과 내리막(−)으로 나눈다.
+          휠체어 추천 비용 = 거리 × (1 + 3 × (오르막/8.33)² + 2 × (내리막/8.33)² + 1 × (옆 기울기/8.33)² + 0.5 × (편안함 − 1)), 칸마다 절반씩 계산.
+          오르막 방향은 주행 기록으로 정하고, 기록으로 못 정한 칸은 "종합관·진리관 아래, 셔틀버스·양자·지혜관 위, 기숙사 제일 아래"로 가정한다.
+          경사가 없는 칸은 5.2%(3°)로 본다. 한도를 넘는 칸과 신고된 칸은 지나가지 않는다. 무게는 임시값이다.
+          <br>3차 보완본. 데이터: 11/19~12/01 주행, 11/30 현장 확인. 칸 크기 5m.
+        </div>
+      </details>
     </div>
   </div>
-  <div class="muted">
-    <b>계산 방식.</b> 휠체어가 지나간 5m 칸에서 건물과 식재 영역을 잘라 낸다. 계단은 보행 전용이며 휠체어 경로에서 제외한다. 기숙사(송도학사) 출입구 앞 빈 구간은 보도블록 칸으로 채웠고,
-    포스코그린빌딩 앞은 보도가 없어 차도를 지나야 하므로 '도움 필요 구간'으로 표시했다(11/30 현장 확인).
-    칸마다 경사 크기와 오르막 방향을 구해, 지나가는 방향의 경사를 오르막(+)과 내리막(−)으로 나눈다.
-    휠체어 추천 비용 = 거리 × (1 + 3 × (오르막/8.33)² + 2 × (내리막/8.33)² + 1 × (옆 기울기/8.33)² + 0.5 × (편안함 − 1)), 칸마다 절반씩 계산.
-    오르막 방향은 주행 기록으로 정하고, 기록으로 못 정한 칸은 "종합관·진리관 아래, 셔틀버스·양자·지혜관 위, 기숙사 제일 아래"로 가정한다.
-    경사가 없는 칸은 5.2%(3°)로 본다. 한도를 넘는 칸과 신고된 칸은 지나가지 않는다. 무게는 임시값이다.
+  <div class="attr">지도 © OpenStreetMap 기여자</div>
+</section>
+
+<div id="search" hidden>
+  <div class="s-head">
+    <button id="s-back" class="icon" type="button" aria-label="닫기"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <input id="dest-search" type="search" placeholder="건물이나 출입구 이름" autocomplete="off" enterkeyhint="search">
   </div>
+  <div id="s-quick">
+    <button id="btn-gps" type="button"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg>내 위치</button>
+    <button id="btn-pick" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0114 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>지도에서 선택</button>
+  </div>
+  <div class="s-opts"><label class="chk"><input id="ok-only" type="checkbox"> 휠체어 접근 가능한 출입구만</label></div>
+  <ul id="s-list"></ul>
+  <div class="s-foot">찾는 출입구가 없나요? <a href="entrance/">출입구 등록 (팀용)</a> · 공사·파손은 <a class="hz-link" href="hazard-test/">주의 구역 제보</a></div>
 </div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="nav-data.js"></script>
@@ -129,12 +289,13 @@ const adj = new Map(D.nodes.map(n => [n.id, []]));
 for (const [a, b, d] of D.edges) { adj.get(a).push([b, d]); adj.get(b).push([a, d]); }
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"})[c]);
-let mode = "rec", layerMode = "slope", start = null, dest = null, picking = false;
+let mode = "rec", layerMode = "slope", start = null, dest = null, route = null, picking = false;
+let me = null;
 let live = null, startRequest = 0;
 let routePoints = [], remainingLine = null;
 
 // ---------- 지도 ----------
-const map = L.map("map", {zoomControl:false, preferCanvas:true}).setView(D.nodes[0].center, 17);
+const map = L.map("map", {zoomControl:false, attributionControl:false, zoomSnap:0.25, preferCanvas:true}).setView(D.nodes[0].center, 17);
 L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom:20, maxNativeZoom:19,
   attribution:"© OpenStreetMap"}).addTo(map);
 if (D.road_display_cells?.length) {
@@ -358,33 +519,46 @@ function summarize(path) {
   return {dist, steep, maxUp, maxDown, upLen, downLen, unk, noDir, filled, assist, comfort:comfortLen ? comfortSum / comfortLen : null, bySurf};
 }
 function plan() {
-  routeLayer.clearLayers(); $("result").style.display = "none";
+  routeLayer.clearLayers(); route = null; $("result-more").innerHTML = "";
   routePoints = []; remainingLine = null;
   if (live) {
     live.offSince = null; live.arrivalSince = null; live.turns = []; live.nextTurn = 0;
-    if (!live.fix) return;
-    const near = nearestNode(live.fix);
-    if (!near || near[0] > 25) {
-      liveMessage("안내 가능한 길에서 멀리 있습니다", "주행 경로 가까이 이동하면 안내를 시작합니다.");
-      return;
+    if (live.fix) {
+      const near = nearestNode(live.fix);
+      if (!near || near[0] > 25) {
+        liveMessage("안내 가능한 길에서 멀리 있습니다", "주행 경로 가까이 이동하면 안내를 시작합니다.");
+        return;
+      }
+      start = {lat:live.fix.lat, lng:live.fix.lng, node:near[1], gap:near[0], label:"내 위치"};
+      renderFields();
     }
-    start = {lat:live.fix.lat, lng:live.fix.lng, node:near[1], gap:near[0]};
   }
-  if (!start || !dest) return;
+  if (!dest) { $("route-actions").hidden = true; $("result").innerHTML = ""; if (view === "route") showView("home"); return; }
+  if (!start) {
+    $("route-actions").hidden = true;
+    $("result").innerHTML = `<h2>${esc(entLabel(dest))}</h2><div class="muted" style="margin:2px 0 4px">출발지를 정하면 경로를 찾습니다.</div>
+      <div class="actions"><button class="btn primary" id="r-gps" type="button">내 위치에서 출발</button><button class="btn" id="r-pick" type="button">출발지 고르기</button></div>`;
+    $("r-gps").onclick = useGps; $("r-pick").onclick = () => openSearch("start");
+    if (!live) map.setView([dest.lat, dest.lon], Math.max(map.getZoom(), 17));
+    return;
+  }
   const src = start.node, dst = dest.target;
   const path = dijkstra(src, dst);
   const other = (() => { const m = mode; mode = m === "rec" ? "short" : "rec"; const p = dijkstra(src, dst); mode = m; return p; })();
-  if (!path) { $("result").style.display = "block"; $("result").innerHTML = `<div class="badline">이 조건으로 갈 수 있는 길이 없습니다 (경사 한도나 막힘 신고 때문일 수 있음).</div>`;
-    if (dest.outside_main_network) $("result").textContent = "이 출입구 앞의 길은 캠퍼스 주요 경로와 연결되지 않습니다.";
+  if (!path) {
+    $("route-actions").hidden = !live;
+    $("result").innerHTML = `<h2>경로 없음</h2><div class="badline">${dest.outside_main_network ? "이 출입구 앞의 길은 캠퍼스 주요 경로와 연결되지 않습니다." : "이 조건으로 갈 수 있는 길이 없습니다 (경사 한도나 막힘 신고 때문일 수 있음)."}</div>`;
     if (live) liveMessage("안내할 수 있는 경로가 없습니다", "경사 한도와 막힘 신고를 확인하세요.");
-    return; }
+    return;
+  }
+  route = path; $("route-actions").hidden = false;
   const latlngs = path.map(id => nodes.get(id).center);
   if (!dest.outdoor_target_only) latlngs.push([dest.lat, dest.lon]);
   if (latlngs.length === 1) latlngs.push(latlngs[0]);
-  L.polyline(latlngs, {color:"#ffffff", weight:9, opacity:0.9}).addTo(routeLayer);
+  L.polyline(latlngs, {color:"#ffffff", weight:10, opacity:0.95}).addTo(routeLayer);
   if (live) L.polyline(latlngs, {color:"#94a3b8", weight:5, interactive:false}).addTo(routeLayer);
   routePoints = latlngs;
-  remainingLine = L.polyline(latlngs, {color:mode === "rec" ? "#1b7f8c" : "#334155", weight:5, interactive:false}).addTo(routeLayer);
+  remainingLine = L.polyline(latlngs, {color:mode === "rec" ? "#1b7f8c" : "#334155", weight:6, interactive:false}).addTo(routeLayer);
   const s = summarize(path), lastLeg = dest.outdoor_target_only ? 0 : meters(nodes.get(dst).center, [dest.lat, dest.lon]);
   const total = s.dist + lastLeg;
   const idwCells = path.filter(id => nodes.get(id).comfort_radius_m != null).length;
@@ -396,23 +570,30 @@ function plan() {
   if (other) { const o = summarize(other), dd = Math.round(s.dist - o.dist);
     cmp = mode === "rec" ? (dd > 2 ? `최단보다 ${dd}m 길다. 최단 경로는 ${steepest(o)}, 5% 넘는 칸 ${o.steep}개.` : "최단 경로와 거리가 거의 같다.")
                          : `휠체어 추천 경로는 ${Math.round(o.dist + lastLeg)}m, ${steepest(o)}, 5% 넘는 칸 ${o.steep}개.`; }
-  $("result").style.display = "block";
-  $("result").innerHTML = `<div class="big">${Math.round(total)}m · 약 ${Math.max(1, Math.round(total / SPEED / 60))}분</div>
-    <div class="muted">초속 ${SPEED}m 기준. 칸 ${path.length}개.</div>
-    <ul><li>${steepest(s)}</li>
-    <li>오르막 ${Math.round(s.upLen)}m · 내리막 ${Math.round(s.downLen)}m (경사 1% 이상)</li>
-    <li>5% 넘는 칸 ${s.steep}개</li>
-    <li>재질: ${surf || "정보 없음"}</li>
-    <li>편안함 평균 ${s.comfort == null ? "없음" : s.comfort.toFixed(2)} (1 = 보통, 낮을수록 덜 흔들림)${idwCells ? ` · IDW 보간 ${idwCells}칸 포함` : ""}</li>
-    ${cmp ? `<li>${cmp}</li>` : ""}</ul>
-    ${s.unk ? `<div class="warnline">경사 미측정 칸 ${s.unk}개 (5.2% 오르막으로 가정)</div>` : ""}
+  const alt = bestAlt(dest);
+  const destWarn = dest.kind === "entrance" && !dest.recommended
+    ? `<div class="warnline">이 출입구는 휠체어 사용자 접근 불편${dest.reasons.length ? " (" + esc(dest.reasons.join(", ")) + ")" : ""}.${alt ? ` <a href="#" id="r-alt">${esc(alt.name || "접근 가능한 출입구")}로 바꾸기</a>` : ""}</div>` : "";
+  $("result").innerHTML = `<div class="sum"><span class="big">${Math.round(total)}m</span><span class="time">약 ${Math.max(1, Math.round(total / SPEED / 60))}분</span>
+      <span class="pill rec">${mode === "rec" ? "휠체어 추천" : "최단 거리"}</span></div>
+    <div class="muted">${esc(start.label)} → ${esc(entLabel(dest))}</div>
+    <div class="stats"><div class="stat"><b>${s.maxUp.toFixed(1)}%</b><span>오르막 최대</span></div>
+      <div class="stat"><b>${s.maxDown.toFixed(1)}%</b><span>내리막 최대</span></div>
+      <div class="stat"><b>${s.steep}칸</b><span>경사 5% 넘음</span></div></div>`;
+  $("result-more").innerHTML = `${destWarn}
     ${s.assist >= 1 || dest.assist ? `<div class="assistline">도움 필요 구간 ${Math.round(s.assist)}m: 보도가 없어 차도를 지나야 해요. 혼자 가기 어려우면 도움을 요청하세요.</div>` : ""}
-    ${s.filled >= 5 ? `<div class="warnline">주행 기록 없이 채운 칸 ${Math.round(s.filled)}m (경사 미측정)</div>` : ""}
-    ${start.gap > 25 ? `<div class="warnline">출발점에서 가장 가까운 주행 칸까지 ${Math.round(start.gap)}m (확인 안 된 구간)</div>` : ""}
+    ${s.unk ? `<div class="warnline">경사 미측정 칸 ${s.unk}개 (5.2% 오르막으로 가정)</div>` : ""}
+    ${s.filled >= 5 ? `<div class="warnline">주행 기록 없이 채운 칸 ${Math.round(s.filled)}m (기숙사 보도블록, 경사 미측정)</div>` : ""}
+    ${start.gap > 25 ? `<div class="warnline">출발지에서 가장 가까운 주행 칸까지 ${Math.round(start.gap)}m (확인 안 된 구간)</div>` : ""}
     ${dest.outdoor_target_only ? `<div class="warnline">건물, 식재 영역, 계단을 피하기 위해 바깥쪽 길까지만 안내합니다.</div>` :
-      dest.target_m > 15 ? `<div class="warnline">마지막 칸에서 출입구까지 ${Math.round(dest.target_m)}m는 주행 기록이 없는 구간</div>` : ""}`;
-  if (live) {
-    // 출발 GPS와 출입구를 격자에 잇는 직선은 회전 판정에서 제외한다.
+      dest.target_m > 15 ? `<div class="warnline">마지막 칸에서 출입구까지 ${Math.round(dest.target_m)}m는 주행 기록이 없는 구간</div>` : ""}
+    <details><summary>경로 자세히</summary><ul class="facts">
+      <li>오르막 ${Math.round(s.upLen)}m · 내리막 ${Math.round(s.downLen)}m (경사 1% 이상)</li>
+      <li>재질: ${surf || "정보 없음"}</li>
+      <li>편안함 평균 ${s.comfort == null ? "없음" : s.comfort.toFixed(2)} (1 = 보통, 낮을수록 덜 흔들림)${idwCells ? ` · IDW 보간 ${idwCells}칸 포함` : ""}</li>
+      ${cmp ? `<li>${cmp}</li>` : ""}
+      <li>초속 ${SPEED}m 기준, 칸 ${path.length}개</li></ul></details>`;
+  if (alt && $("r-alt")) $("r-alt").onclick = ev => { ev.preventDefault(); chooseDest(alt); };
+  if (live?.fix) {
     const pathMeters = path.map(id => {
       const [lat, lng] = nodes.get(id).center;
       return [(lng - start.lng) * KX, (lat - start.lat) * KY];
@@ -422,73 +603,249 @@ function plan() {
       dest.outdoor_target_only ? "바깥쪽 길까지만 안내합니다." :
       dest.target_m > 15 ? "출입구 앞에 주행 기록이 없는 구간이 있습니다." : "";
     updateGuidance();
-  } else map.fitBounds(L.latLngBounds(latlngs), {padding:[20, 20]});
+  } else if (!live) fitTo(latlngs);
 }
 
-// ---------- 출발·도착 ----------
-function drawStart() {
-  markLayer.clearLayers();
-  if (start) L.circleMarker([start.lat, start.lng], {radius:8, color:"#fff", weight:2, fillColor:"#2563eb", fillOpacity:1}).addTo(markLayer);
+// ---------- 화면: 위 출발·도착 카드, 아래 시트, 검색 ----------
+let view = "home", lastView = "home", searchFor = "dest";
+const destLayer = L.layerGroup().addTo(map);
+const isWide = () => matchMedia("(min-width: 820px)").matches;
+function layoutTop() {
+  const bottom = $("topcard").getBoundingClientRect().bottom;
+  document.documentElement.style.setProperty("--sheet-top", `${Math.round(bottom + 12)}px`);
+  const y = isWide() ? 16 : Math.round(bottom + 10);
+  $("fab").style.top = `${y}px`; $("layers").style.top = `${y}px`;
 }
-function setStart(latlng, quiet) {
-  $("guidance").hidden = true;
-  const near = nearestNode(latlng); if (!near) return;
-  start = {lat:latlng.lat, lng:latlng.lng, node:near[1], gap:near[0]}; picking = false; $("btn-pick").classList.remove("on");
-  drawStart();
-  if (!quiet) toast(near[0] > 25 ? `가장 가까운 주행 칸까지 ${Math.round(near[0])}m` : "출발점을 정했습니다");
-  plan();
+function showView(v) {
+  if (v !== "settings") lastView = v;
+  view = v;
+  for (const k of ["home", "route", "ent", "settings"]) $("v-" + k).hidden = k !== v;
+  $("tabs").hidden = !(dest && dest.kind !== "point" && (v === "route" || v === "ent"));
+  $("t-route").classList.toggle("on", v === "route"); $("t-ent").classList.toggle("on", v === "ent");
+  $("sheet").classList.toggle("full", v === "ent" || v === "settings");
+  $("btn-settings").classList.toggle("on", v === "settings");
 }
-function entLabel(e) { return `${e.building || ""} · ${e.name || (e.kind === "place" ? "장소" : "출입구")}`; }
+function fitTo(latlngs) {
+  const b = L.latLngBounds(latlngs), top = $("topcard").getBoundingClientRect().bottom;
+  if (isWide()) map.fitBounds(b, {paddingTopLeft:[420, 24], paddingBottomRight:[72, 24], maxZoom:18});
+  else map.fitBounds(b, {paddingTopLeft:[24, top + 16], paddingBottomRight:[64, $("sheet").getBoundingClientRect().height + 16], maxZoom:18});
+}
+function entLabel(e) { return e.kind === "point" ? e.name : `${e.building || ""} · ${e.name || (e.kind === "place" ? "장소" : "출입구")}`; }
 function entColor(e) { return e.kind === "place" ? "#6d28d9" : e.assist ? "#9f1239" : e.recommended ? "#15803d" : "#d97706"; }
+function badge(e, cls = "") {
+  if (!e || e.kind === "point") return "";
+  const [k, t] = e.kind === "place" ? ["place", "장소"] : e.assist ? ["bad", "도움 필요"] : e.recommended ? ["ok", "접근 가능"] : ["warn", "접근 불편"];
+  return `<span class="${cls} pill ${k}">${t}</span>`;
+}
+function entDetail(e) {
+  if (e.kind === "place") return "장소";
+  const f = [e.stairs === "yes" ? `계단 ${e.stairs_count ? e.stairs_count + "단" : "있음"}` : "계단 없음"];
+  if (e.threshold === "yes") f.push(`문턱 ${e.threshold_cm ? e.threshold_cm + "cm" : "있음"}`);
+  if (e.ramp === "yes") f.push("경사로 있음");
+  if (DOOR[e.door]) f.push(DOOR[e.door]);
+  return f.join(" · ");
+}
+const usable = e => e.kind === "entrance" && e.recommended && !e.assist;
+function bestAlt(e) {
+  if (!e || e.kind !== "entrance" || usable(e)) return null;
+  return D.entrances.find(x => x.building === e.building && x.id !== e.id && usable(x)) || null;
+}
+function setField(id, text, ph, extra) {
+  $(id).innerHTML = text ? `<span class="t">${esc(text)}</span>${extra || ""}` : `<span class="t ph">${ph}</span>`;
+}
+function renderFields() {
+  setField("f-start", start && start.label, "출발지 · 내 위치, 지도, 건물");
+  setField("f-dest", dest && entLabel(dest), "도착할 건물·출입구 검색", dest ? badge(dest, "tag") : "");
+  $("btn-swap").disabled = !start && !dest;
+}
+
+// 지도 위 출입구 점: 누르면 출입구 정보 카드
 function drawEntrances() {
   entLayer.clearLayers(); const okOnly = $("ok-only").checked;
-  const list = D.entrances.filter(e => !okOnly || e.kind === "place" || (e.recommended && !e.assist));
-  $("dest-list").innerHTML = list.map(e => `<option value="${esc(entLabel(e))}">`).join("");
-  for (const e of list) {
-    L.circleMarker([e.lat, e.lon], {radius:6, color:"#fff", weight:1.5, fillColor:entColor(e), fillOpacity:1})
-      .bindTooltip(esc(entLabel(e))).on("click", () => chooseDest(e)).addTo(entLayer);
+  for (const e of D.entrances) {
+    if (okOnly && e.kind !== "place" && !usable(e)) continue;
+    L.circleMarker([e.lat, e.lon], {radius:7, color:"#fff", weight:2, fillColor:entColor(e), fillOpacity:1})
+      .bindTooltip(esc(entLabel(e))).on("click", () => showPlace(e)).addTo(entLayer);
   }
 }
-function chooseDest(e) {
-  dest = e; $("dest-search").value = entLabel(e);
-  $("live-dest").textContent = entLabel(e);
-  if (!live) $("guidance").hidden = true;
-  const stairs = e.stairs === "yes" ? `계단 ${e.stairs_count ? e.stairs_count + "단" : "있음"}` : "계단 없음";
-  const thr = e.threshold === "yes" ? `문턱 ${e.threshold_cm ? e.threshold_cm + "cm" : "있음"}` : "문턱 없음";
-  const feats = e.kind === "place" ? [] : [stairs, thr, `경사로 ${YN[e.ramp] || "없음"}`].concat(DOOR[e.door] ? [DOOR[e.door]] : []);
-  const status = e.kind === "place" ? `<div class="muted">장소</div>`
-    : e.recommended ? `<div class="muted" style="color:#15803d">휠체어 접근 가능</div>`
-    : `<div class="warnline">휠체어 사용자 접근 불편${e.reasons.length ? ": " + esc(e.reasons.join(", ")) : ""}</div>`;
-  const others = D.entrances.filter(x => x.building === e.building && x.id !== e.id && x.kind === "entrance");
-  const alt = (!e.recommended || e.assist) && e.kind === "entrance" && others.some(x => x.recommended && !x.assist)
-    ? `<div class="muted">같은 건물의 접근 가능한 출입구: ${others.filter(x => x.recommended && !x.assist).map(x => `<a href="#" data-id="${x.id}">${esc(x.name || "출입구")}</a>`).join(", ")}</div>` : "";
-  $("entrance").style.display = "block";
-  const assist = e.assist ? `<div class="assistline">도움 필요: ${esc(e.assist)}</div>` : "";
-  $("entrance").innerHTML = `<b>${esc(entLabel(e))}</b>${status}${assist}
-    ${feats.length ? `<div class="muted">${feats.join(" · ")}</div>` : ""}
-    ${e.hours ? `<div class="muted">운영: ${esc(e.hours)}</div>` : ""}${e.note ? `<div class="muted">${esc(e.note)}</div>` : ""}${alt}
-    ${e.photo ? `<img class="photo" src="${esc(e.photo)}" alt="출입구 사진" loading="lazy">` : ""}
-    <div class="muted">등록 ${esc(e.recorded_at)}</div>`;
-  for (const a of $("entrance").querySelectorAll("a[data-id]")) a.onclick = ev => { ev.preventDefault(); chooseDest(D.entrances.find(x => x.id === a.dataset.id)); };
-  if (!start && !live) toast("실시간 안내를 시작하거나 출발점을 고르세요");
+
+// 검색 화면 (출발 또는 도착)
+const norm = s => String(s || "").toLowerCase().replace(/\s+/g, "");
+function openSearch(which) {
+  searchFor = which; stopPicking(); $("layers").hidden = true;
+  $("search").hidden = false; $("s-quick").hidden = which !== "start";
+  $("dest-search").placeholder = which === "start" ? "출발할 건물이나 출입구" : "도착할 건물이나 출입구";
+  $("dest-search").value = ""; renderList();
+  setTimeout(() => $("dest-search").focus(), 60);
+}
+function closeSearch() { $("search").hidden = true; $("dest-search").blur(); }
+function renderList() {
+  const q = norm($("dest-search").value), okOnly = $("ok-only").checked, groups = new Map();
+  for (const e of D.entrances) {
+    if (okOnly && e.kind !== "place" && !usable(e)) continue;
+    if (q && !norm(`${e.building}${e.name}`).includes(q) && !norm(e.name).includes(q)) continue;
+    if (!groups.has(e.building)) groups.set(e.building, []);
+    groups.get(e.building).push(e);
+  }
+  const rank = e => e.kind === "place" ? 2 : usable(e) ? 0 : 1;
+  const names = [...groups.keys()].sort((a, b) => a.localeCompare(b, "ko"));
+  $("s-list").innerHTML = names.length ? names.map(b => {
+    const list = groups.get(b).sort((x, y) => rank(x) - rank(y) || (x.name || "").localeCompare(y.name || "", "ko"));
+    const ents = list.filter(e => e.kind === "entrance");
+    return `<li class="b">${esc(b)}${ents.length ? ` <span class="muted">출입구 ${ents.length}곳 · 접근 가능 ${ents.filter(usable).length}곳</span>` : ""}</li>`
+      + list.map(e => `<li class="e" data-id="${esc(e.id)}"><i class="dot" style="background:${entColor(e)}"></i>
+          <div class="t"><div>${esc(e.name || (e.kind === "place" ? b : "출입구"))}</div><div class="muted">${esc(entDetail(e))}</div></div>${badge(e)}</li>`).join("");
+  }).join("") : `<li class="none">찾는 건물이 없습니다. 이름을 줄여서 검색해 보세요.</li>`;
+  for (const li of $("s-list").querySelectorAll("li.e")) li.onclick = () => {
+    const e = D.entrances.find(x => x.id === li.dataset.id); closeSearch();
+    if (searchFor === "start") { setStartEnt(e); showView(dest ? "route" : "home"); } else chooseDest(e);
+  };
+}
+
+// 출발
+function drawStart() {
+  markLayer.clearLayers();
+  if (start) L.circleMarker([start.lat, start.lng], {radius:8, color:"#fff", weight:3, fillColor:"#2563eb", fillOpacity:1}).addTo(markLayer);
+}
+function setStart(latlng, quiet, label) {
+  startRequest++;
+  if (live) stopNavigation();
+  const near = nearestNode(latlng); if (!near) return;
+  start = {lat:latlng.lat, lng:latlng.lng, node:near[1], gap:near[0], label:label || "지도에서 고른 곳"};
+  stopPicking(); drawStart(); renderFields();
+  if (!quiet) toast(near[0] > 25 ? `가장 가까운 주행 칸까지 ${Math.round(near[0])}m` : "출발지를 정했습니다");
+  if (dest && view !== "route" && !live) showView("route");
   plan();
 }
-$("dest-search").addEventListener("change", () => { const e = D.entrances.find(x => entLabel(x) === $("dest-search").value); if (e) chooseDest(e); });
-$("ok-only").onchange = drawEntrances;
-$("btn-pick").onclick = () => { if (live) stopNavigation(); startRequest++; picking = !picking; $("btn-pick").classList.toggle("on", picking); if (picking) toast("지도를 눌러 출발점을 고르세요"); };
-map.on("click", e => { if (picking) setStart(e.latlng); });
-$("btn-gps").onclick = () => {
-  if (!navigator.geolocation) return toast("이 브라우저는 위치를 지원하지 않습니다");
+function setStartEnt(e) {
+  startRequest++;
   if (live) stopNavigation();
+  start = {lat:e.lat, lng:e.lon, node:e.target, gap:e.target_m, label:entLabel(e), ent:e};
+  stopPicking(); drawStart(); renderFields(); plan();
+}
+function startPicking() { startRequest++; closeSearch(); picking = true; $("picking").hidden = false; }
+function stopPicking() { picking = false; $("picking").hidden = true; }
+function useGps() {
+  closeSearch();
+  if (!navigator.geolocation) return toast("이 브라우저는 위치를 지원하지 않습니다");
   const request = ++startRequest;
-  navigator.geolocation.getCurrentPosition(p => { if (request === startRequest) setStart({lat:p.coords.latitude, lng:p.coords.longitude}); },
-    err => { if (request === startRequest) toast("위치를 가져오지 못했습니다: " + err.message); }, {enableHighAccuracy:true, timeout:15000});
+  toast("내 위치를 찾는 중…", 15000);
+  navigator.geolocation.getCurrentPosition(p => {
+    if (request === startRequest) setStart({lat:p.coords.latitude, lng:p.coords.longitude}, false, "내 위치");
+  }, err => {
+    if (request === startRequest) toast("위치를 가져오지 못했습니다: " + err.message);
+  }, {enableHighAccuracy:true, timeout:15000});
+}
+
+// 도착
+function chooseDest(e) {
+  dest = e; destLayer.clearLayers();
+  if (live) $("live-dest").textContent = entLabel(e);
+  L.marker([e.lat, e.lon], {icon:L.divIcon({className:"", html:'<div class="pin"></div>', iconSize:[26, 26], iconAnchor:[13, 30]}),
+    interactive:false, zIndexOffset:1000}).addTo(destLayer);
+  renderFields();
+  if (e.kind !== "point") renderEntrance(e);
+  showView("route"); plan();
+}
+
+// 출입구 정보 (도착 칸을 누르거나 지도 점을 눌렀을 때)
+function renderEntrance(e) {
+  const isDest = !!dest && dest.id === e.id;
+  const others = D.entrances.filter(x => x.building === e.building && x.id !== e.id && x.kind === "entrance")
+    .sort((x, y) => (usable(y) ? 1 : 0) - (usable(x) ? 1 : 0));
+  const feats = e.kind === "place" ? [] : [
+    [e.stairs === "yes" ? `계단 ${e.stairs_count ? e.stairs_count + "단" : "있음"}` : "계단 없음", e.stairs === "yes"],
+    [e.threshold === "yes" ? `문턱 ${e.threshold_cm ? e.threshold_cm + "cm" : "있음"}` : "문턱 없음", e.threshold === "yes"],
+    [`경사로 ${YN[e.ramp] || "없음"}`, false]].concat(DOOR[e.door] ? [[DOOR[e.door], e.door === "revolving"]] : []);
+  const status = e.kind !== "entrance" || e.recommended ? ""
+    : `<div class="warnline">휠체어 사용자 접근 불편${e.reasons.length ? ": " + esc(e.reasons.join(", ")) : ""}</div>`;
+  const buttons = isDest
+    ? `<div class="actions"><button class="btn" id="p-search" type="button">다른 도착지 검색</button><button class="btn primary" id="p-route" type="button">경로 보기</button></div>`
+    : `<div class="actions"><button class="btn" id="p-start" type="button">여기서 출발</button><button class="btn primary" id="p-dest" type="button">여기로 도착</button></div>`;
+  const alts = others.length ? `<h3>같은 건물의 다른 출입구</h3><ul class="alts">${others.map(x => `<li data-id="${esc(x.id)}">
+      <i class="dot" style="background:${entColor(x)};margin-top:0"></i><span class="t">${esc(x.name || "출입구")}<br><span class="muted">${esc(entDetail(x))}</span></span>${badge(x)}</li>`).join("")}</ul>` : "";
+  $("entrance").innerHTML = `<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><h2 style="margin:0">${esc(e.name || e.building)}</h2>${badge(e)}</div>
+    <div class="muted">${esc(e.building)}${isDest ? " · 도착지" : ""}</div>
+    ${status}${e.assist ? `<div class="assistline">도움 필요: ${esc(e.assist)}</div>` : ""}
+    ${feats.length ? `<div class="feats">${feats.map(([t, bad]) => `<span class="${bad ? "no" : ""}">${t}</span>`).join("")}</div>` : ""}
+    <dl class="kv">${e.hours ? `<dt>운영</dt><dd>${esc(e.hours)}</dd>` : ""}${e.note ? `<dt>메모</dt><dd>${esc(e.note)}</dd>` : ""}
+      ${e.target_m > 15 ? `<dt>주의</dt><dd>마지막 주행 칸에서 ${Math.round(e.target_m)}m는 기록 없는 구간</dd>` : ""}
+      <dt>등록</dt><dd>${esc(e.recorded_at || "-")}</dd></dl>
+    ${buttons}
+    ${e.photo ? `<img class="photo" src="${esc(e.photo)}" alt="${esc(entLabel(e))} 사진" loading="lazy">` : ""}${alts}`;
+  if (isDest) { $("p-search").onclick = () => openSearch("dest"); $("p-route").onclick = () => showView("route"); }
+  else {
+    $("p-start").onclick = () => { setStartEnt(e); showView(dest ? "route" : "home"); if (!dest) toast("출발지를 정했습니다. 도착지를 검색하세요"); };
+    $("p-dest").onclick = () => chooseDest(e);
+  }
+  for (const li of $("entrance").querySelectorAll(".alts li")) li.onclick = () => {
+    const x = D.entrances.find(y => y.id === li.dataset.id); if (isDest) chooseDest(x); else showPlace(x);
+  };
+}
+function showPlace(e) {
+  $("layers").hidden = true;
+  if (dest && dest.id === e.id) { renderEntrance(dest); showView("ent"); return; }
+  renderEntrance(e); showView("ent");
+}
+
+// 위 카드
+$("f-start").onclick = () => openSearch("start");
+$("f-dest").onclick = () => { if (dest && dest.kind !== "point") { renderEntrance(dest); showView("ent"); } else openSearch("dest"); };
+$("btn-swap").onclick = () => {
+  startRequest++;
+  if (live) stopNavigation();
+  if (!start && !dest) return;
+  const a = start, b = dest;
+  start = !b ? null : b.kind === "point" ? {lat:b.lat, lng:b.lon, node:b.target, gap:b.target_m, label:b.name}
+    : {lat:b.lat, lng:b.lon, node:b.target, gap:b.target_m, label:entLabel(b), ent:b};
+  drawStart();
+  if (a) chooseDest(a.ent || {kind:"point", id:"point", building:"", name:a.label, lat:a.lat, lon:a.lng, target:a.node, target_m:a.gap});
+  else { dest = null; destLayer.clearLayers(); renderFields(); showView("home"); plan(); }
 };
 for (const [id, m] of [["m-rec", "rec"], ["m-short", "short"]]) $(id).onclick = () => { mode = m;
-  $("m-rec").classList.toggle("on", m === "rec"); $("m-short").classList.toggle("on", m === "short"); plan(); };
+  $("m-rec").classList.toggle("on", m === "rec"); $("m-short").classList.toggle("on", m === "short");
+  if (dest && start && view !== "route") showView("route"); plan(); };
+$("btn-settings").onclick = () => showView(view === "settings" ? lastView : "settings");
+$("settings-close").onclick = () => showView(lastView);
+$("lim-up").onchange = $("lim-down").onchange = () => plan();
+
+// 시트
+$("sheet-handle").onclick = () => $("sheet").classList.toggle("full");
+$("t-route").onclick = () => showView("route");
+$("t-ent").onclick = () => { renderEntrance(dest); showView("ent"); };
+
+// 검색 화면
+$("s-back").onclick = closeSearch;
+$("dest-search").addEventListener("input", renderList);
+$("ok-only").onchange = () => { drawEntrances(); renderList(); };
+$("btn-gps").onclick = useGps;
+$("btn-pick").onclick = startPicking;
+$("pick-cancel").onclick = stopPicking;
+document.addEventListener("keydown", ev => { if (ev.key === "Escape") { if (!$("search").hidden) closeSearch(); else stopPicking(); } });
+
+// 지도 버튼
+$("btn-layers").onclick = () => { $("layers").hidden = !$("layers").hidden; $("btn-layers").classList.toggle("on", !$("layers").hidden); };
 for (const [id, m] of [["l-slope", "slope"], ["l-comfort", "comfort"], ["l-surface", "surface"]]) $(id).onclick = () => { layerMode = m;
   for (const k of ["l-slope", "l-comfort", "l-surface"]) $(k).classList.toggle("on", k === id); drawCells(); };
-$("lim-up").onchange = $("lim-down").onchange = () => plan();
+$("btn-locate").onclick = () => {
+  if (live?.fix) return map.setView([live.fix.lat, live.fix.lng], 18);
+  if (me) return map.setView(me.getLatLng(), 18);
+  if (!navigator.geolocation) return toast("이 브라우저는 위치를 지원하지 않습니다");
+  navigator.geolocation.getCurrentPosition(p => {
+    const ll = {lat:p.coords.latitude, lng:p.coords.longitude};
+    me = L.circleMarker(ll, {radius:7, color:"#fff", weight:2, fillColor:"#2563eb", fillOpacity:1}).addTo(map); map.setView(ll, 18);
+  }, err => toast("위치를 가져오지 못했습니다: " + err.message), {enableHighAccuracy:true, timeout:15000});
+};
+map.on("click", e => {
+  if (picking) { setStart(e.latlng, false, "지도에서 고른 곳"); return; }
+  if (!$("layers").hidden) { $("layers").hidden = true; $("btn-layers").classList.remove("on"); }
+});
+addEventListener("resize", layoutTop);
+// 주의 구역 제보로 갈 때 지금 위치(따라가기 중이면 내 위치, 아니면 출발지)를 넘긴다
+for (const a of document.querySelectorAll(".hz-link")) a.onclick = () => {
+  const ll = live?.fix || (me ? me.getLatLng() : start);
+  a.href = "hazard-test/" + (ll ? `#at=${ll.lat.toFixed(6)},${ll.lng.toFixed(6)}` : "");
+};
 
 // ---------- 따라가기 ----------
 // 출입구 연결 구간까지 포함한 경로의 선분에 현재 위치를 투영한다.
@@ -617,7 +974,7 @@ $("btn-follow").onclick = () => {
   if (live) { stopNavigation(); return; }
   if (!dest) { toast("먼저 목적지나 출입구를 선택하세요"); $("dest-search").focus(); return; }
   if (!navigator.geolocation) return toast("이 브라우저는 위치를 지원하지 않습니다");
-  startRequest++; picking = false; $("btn-pick").classList.remove("on");
+  startRequest++; closeSearch(); stopPicking(); showView("route");
   const session = {camera:true, lastTime:0};
   live = session;
   markLayer.clearLayers();
@@ -642,10 +999,11 @@ $("btn-report").onclick = async () => {
   const note = (prompt("막힌 이유 (선택, 예: 공사, 차량 주차)", "") || "").trim().slice(0, 100);
   if (await addEvent("block", best[1], note)) {
     toast(`칸 ${best[1]}을 ${REPORT_MIN}분 동안 피합니다${shared() ? " (공유됨)" : ""}`);
-    if (!live && start && start.node === best[1]) setStart({lat:start.lat, lng:start.lng}, true);
+    if (!live && start && start.node === best[1]) setStart({lat:start.lat, lng:start.lng}, true, start.label);
   }
 };
-drawCells(); drawEntrances(); refreshReports();
+drawCells(); drawEntrances(); renderFields(); showView("home"); layoutTop(); refreshReports();
+fitTo(D.nodes.map(n => n.center));
 setInterval(refreshReports, REFRESH_S * 1000);
 </script>
 </body>

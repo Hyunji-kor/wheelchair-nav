@@ -8,6 +8,8 @@ const browser = await chromium.launch({executablePath: process.env.CHROME_PATH |
 try {
   const ctx = await browser.newContext({viewport: {width: 390, height: 844}, isMobile: true, hasTouch: true});
   const page = await ctx.newPage(); const errors = []; page.on('pageerror', e => errors.push(e.message));
+  // 저장소의 config.js에는 실제 프로젝트 공개 키가 있다. 시험은 모의 서버만 쓰도록 비운다
+  await page.route(/\/(nav-)?config\.js$/, r => r.fulfill({status: 200, contentType: 'application/javascript', body: 'window.HAZARD_CONFIG = {}; window.ENTRANCE_CONFIG = {}; window.NAV_CONFIG = {};'}));
   let active = []; const votes = [];
   await ctx.route(/tile\.openstreetmap/, r => r.fulfill({status: 204}));
   await ctx.route('https://test-project.supabase.co/**', async route => {

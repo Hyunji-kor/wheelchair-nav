@@ -6,9 +6,10 @@ const browser=await chromium.launch({executablePath:process.env.CHROME_PATH || '
 try {
 const page=await browser.newPage({viewport:{width:390,height:844}});const errors=[];page.on('pageerror',e=>errors.push(e.message));let fail=false;let duplicate=false;const posts=[];
 await page.route('https://test-project.supabase.co/**',async route=>{const req=route.request();if(req.method()==='POST'){posts.push({body:req.postData(),headers:req.headers()});await route.fulfill({status:fail?503:duplicate?409:201,contentType:'application/json',body:fail?'test unavailable':duplicate?JSON.stringify({code:'23505',message:'duplicate key violates entrances_test_pkey'}):''});}else await route.fulfill({status:200,contentType:'application/json',body:'[]'});});
+await page.route('**/config.js',r=>r.fulfill({status:200,contentType:'application/javascript',body:'window.ENTRANCE_CONFIG={};'}));
 await page.goto(url,{waitUntil:'networkidle'});
 assert.match(await page.locator('#sheet').innerText(),/처음 한 번 설정/);
-assert.equal(new URL(await page.locator('header a').getAttribute('href'),page.url()).pathname,'/');
+assert.equal(new URL(await page.locator('header a').first().getAttribute('href'),page.url()).pathname,'/');
 await page.goto(url+'#url=https://test-project.supabase.co&key=sb_publishable_testonly',{waitUntil:'networkidle'});await page.reload({waitUntil:'networkidle'});
 assert.equal(new URL(page.url()).hash,'');assert.match(await page.locator('body').innerText(),/검수 시험 화면/);
 await page.waitForFunction(()=>buildings.length>0);
@@ -28,6 +29,8 @@ await page.evaluate(async()=>{await queuePut({record:{id:'00000000-0000-4000-800
 assert.equal(await page.evaluate(async()=>(await queueAll()).length),0);
 await page.reload({waitUntil:'networkidle'});assert.ok(await page.evaluate(()=>CONFIG.url==='https://test-project.supabase.co'));
 const manifest=await(await page.request.get(new URL('manifest.webmanifest',url).href)).json();assert.equal(manifest.start_url,'./');
+assert.deepEqual(await page.locator('.rtabs .rtab').allInnerTexts(),['막힘·주의','출입구','팀 검수']);
+assert.ok(posts.every(p=>/^[0-9a-f-]{36}$/.test(JSON.parse(p.body).client_id)));
 await page.screenshot({path:'/tmp/entrance-pages-mobile.png',fullPage:true});
-assert.deepEqual(errors,[]);console.log('PASS: setup, key rejection, persisted config, buildings, navigation, failed upload retry, same record ID, manifest, no JS errors');
+assert.deepEqual(errors,[]);console.log('PASS: tabs, phone ID on posts, setup, key rejection, persisted config, buildings, navigation, failed upload retry, same record ID, manifest, no JS errors');
 } finally {await browser.close();}

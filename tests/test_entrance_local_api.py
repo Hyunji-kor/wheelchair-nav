@@ -32,7 +32,7 @@ def main():
         import io
         image = io.BytesIO(); Image.new('RGB', (2, 2), 'white').save(image, format='JPEG')
         assert req('POST', obj, image.getvalue(), content='image/jpeg')[0] in (200,201)
-        row = dict(id=rid,recorded_at='2026-12-02T00:00:00Z',building_name='Local API test',pin_lat=37.38,pin_lon=126.67,status='pending',photo_path=path)
+        row = dict(id=rid,recorded_at='2026-12-02T00:00:00Z',building_name='Local API test',pin_lat=37.38,pin_lon=126.67,status='pending',photo_path=path,client_id=str(uuid.uuid4()))  # 공개 키 제보는 휴대폰 ID가 있어야 한다
         for _ in range(2):
             code, body = req('POST', table, row, prefer='return=minimal')
             assert (code in (200,201,204)) if _ == 0 else (code == 409 and json.loads(body)['code'] == '23505'), (code,body.decode())

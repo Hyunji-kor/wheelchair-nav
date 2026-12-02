@@ -62,10 +62,12 @@ button:disabled{opacity:.45}
 <div id="map"></div>
 <section id="sheet"></section>
 
+<script src="../report-shared.js"></script>
 <script src="config.js"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 "use strict";
+ReportShared.tabs("entrance");   // 막힘·주의 | 출입구 | 팀 검수
 // ───────────────────────────── 설정
 const DEFAULTS = {table: "entrances_test", bucket: "entrance-photos-test"};
 function loadConfig() {
@@ -242,6 +244,7 @@ async function photoBytes(photo) {
 async function uploadOne(item) {
   const r = item.record;
   r.status = "pending"; // 이전 전송 대기 건도 반드시 대기로 제출
+  if (!r.client_id && !item.noClientColumn) r.client_id = ReportShared.clientId();   // 요청 제한용 휴대폰 ID (이전 전송 대기 건에도 붙인다)
   if (item.photo && !r.photo_path) {
     const bytes = await photoBytes(item.photo);
     if (bytes === undefined) {
@@ -274,6 +277,11 @@ async function uploadOne(item) {
   } catch (e) { throw new Error(`기록 저장 중 연결 실패: ${e.message}`); }
   if (!res.ok) {
     const error = await res.json().catch(() => ({}));
+    // 서버에 client_id 열이 아직 없으면(새 SQL 적용 전) 그 열만 빼고 한 번 더 보낸다
+    if (res.status === 400 && error.code === "PGRST204" && /client_id/.test(String(error.message)) && r.client_id) {
+      item.noClientColumn = true; delete r.client_id; return uploadOne(item);
+    }
+    if (ReportShared.isLimit(error.message)) throw new Error(String(error.message));   // 하루 30건 등: 서버 문구 그대로
     // 응답 유실 후 재전송: 같은 UUID가 이미 저장됐으면 성공으로 처리.
     // 대기 기록은 조회 불가이므로 ON CONFLICT 대신 일반 INSERT의 고유키 충돌을 확인한다.
     if (!(res.status === 409 && error.code === "23505" && String(error.message).includes("entrances_test_pkey"))) {
@@ -381,7 +389,7 @@ function nav(nextLabel, canNext, onNext) {
     el("button", {type: "button", class: "primary", disabled: !canNext, on: {click: onNext || (() => go(state.step + 1))}}, nextLabel));
 }
 let statusBox = null;
-function setStatus(text, cls) { if (statusBox) { statusBox.textContent = text; statusBox.className = "status " + (cls || ""); } }
+function setStatus(text, cls) { if (statusBox) { statusBox.textContent = text; statusBox.className = "status " + (cls || ""); statusBox.hidden = !text; } }
 function go(step) { state.step = step; render(); }
 
 function selectBuilding(b) {
@@ -393,6 +401,7 @@ function selectBuilding(b) {
 
 function renderBuilding() {
   sheet.append(...header("건물 선택", "지도에서 건물을 누르거나 이름으로 찾으세요."));
+  statusBox = el("div", {class: "status"}); statusBox.hidden = true; sheet.append(statusBox);   // 방금 보낸 제보 결과를 여기 보여 준다
   const search = el("input", {type: "search", placeholder: "건물 이름 (예: 진리관 B)", autocomplete: "off"});
   const list = el("ul", {id: "results"});
   const fill = () => {
@@ -510,13 +519,14 @@ function renderSave() {
     `${state.building.name} · 핀 ${state.gps ? "GPS ±" + Math.round(state.gps.accuracy) + "m에서 조정" : "직접 지정"} · 사진 ${state.photo ? "있음" : "없음"}` +
     (unknowns.length ? `\n미확인: ${unknowns.join(", ")} (경로 계산에는 확인 후 반영)` : ""));
   statusBox.style.whiteSpace = "pre-line";
-  sheet.append(statusBox, nav("검수 요청", true, save));
+  const row = nav("검수 요청", ReportShared.consented(), save), send = row.querySelector("button.primary");
+  sheet.append(statusBox, ReportShared.consentBox(ok => { send.disabled = !ok; }), row);
 }
 
 function num(v, int) { if (v === "" || v == null) return null; const n = int ? parseInt(v, 10) : parseFloat(v); return Number.isFinite(n) && n >= 0 ? n : null; }
 let saving = false;
 async function save() {
-  if (saving) return;             // 두 번 눌러도 한 건만 저장
+  if (saving || !ReportShared.consented()) return;             // 두 번 눌러도 한 건만 저장, 동의 전에는 보내지 않음
   saving = true;
   const button = sheet.querySelector("button.primary");
   if (button) { button.disabled = true; button.textContent = "저장 중..."; }
@@ -528,6 +538,7 @@ async function saveOnce() {
     id: crypto.randomUUID ? crypto.randomUUID() : ([1e7] + -1e3 + -4e3 + -8e3 + -1e11).replace(/[018]/g, c => (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16)),
     recorded_at: new Date().toISOString(),
     status: "pending",
+    client_id: ReportShared.clientId(),
     recorder: (localStorage.getItem("entrance.test.recorder") || "").trim() || null,
     building_id: s.building.id, building_name: s.building.name.trim(), entrance_name: s.entranceName.trim() || null,
     pin_lat: s.pin.lat, pin_lon: s.pin.lon,
@@ -548,7 +559,9 @@ async function saveOnce() {
   for (const layer of [pinMarker, accuracyCircle, gpsMarker]) if (layer) map.removeLayer(layer);
   pinMarker = accuracyCircle = gpsMarker = null;
   render();
-  setStatus(left ? "휴대폰에 임시 저장됨. 위 '전송 대기'를 눌러 다시 올릴 수 있습니다." : "제보를 접수했습니다. 검수 대기 중이며 승인 후 지도에 표시됩니다.", left ? "warn" : "ok");
+  sheet.scrollTop = 0;   // 결과 문구가 맨 위에 있다
+  setStatus(left ? (ReportShared.isLimit(lastUploadError) ? `${lastUploadError} 휴대폰에 저장해 두었으니 나중에 위 '전송 대기'를 누르면 올라갑니다.`
+                                                          : "휴대폰에 임시 저장됨. 위 '전송 대기'를 눌러 다시 올릴 수 있습니다.") : "제보를 접수했습니다. 검수 대기 중이며 승인 후 지도에 표시됩니다.", left ? "warn" : "ok");
 }
 
 function renderSetup(message) {

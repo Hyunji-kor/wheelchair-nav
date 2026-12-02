@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="출입구 등록">
+<meta name="apple-mobile-web-app-title" content="출입구 제보">
 <meta name="theme-color" content="#1d4ed8">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>출입구 등록 · 캠퍼스 휠체어 길찾기</title>
+<title>출입구 제보 · 캠퍼스 휠체어 길찾기</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
@@ -54,29 +54,33 @@ button:disabled{opacity:.45}
 </head>
 <body>
 <header>
-  <h1>출입구 등록</h1>
+  <h1>출입구 제보</h1>
   <a href="../" style="color:white;margin-left:auto;margin-right:12px">길찾기로</a>
   <button id="queue" type="button" hidden></button>
 </header>
-<div role="note" style="padding:10px 14px;background:#fff4ce;color:#5d4500;font-size:14px">팀용 등록 화면 · 공개 제보와 승인 절차는 준비 중입니다. 기존 설정 링크의 프로젝트 주소와 공개 키로 연결해 주세요.</div>
+<div role="note" style="padding:10px 14px;background:#fff4ce;color:#5d4500;font-size:14px">누구나 출입구 정보를 제보할 수 있습니다. 팀이 사진과 위치를 확인한 뒤 승인된 제보를 이 지도에 표시합니다. 길찾기 연결은 별도로 확인합니다.</div>
 <div id="map"></div>
 <section id="sheet"></section>
 
+<script src="../report-shared.js"></script>
 <script src="config.js"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 "use strict";
+ReportShared.tabs("entrance");   // 막힘·주의 | 출입구 | 팀 검수
 // ───────────────────────────── 설정
-const DEFAULTS = {table: "entrances", bucket: "entrance-photos"};
+const DEFAULTS = {table: "entrances_test", bucket: "entrance-photos-test"};
 function loadConfig() {
   const hash = new URLSearchParams(location.hash.slice(1));
   if (hash.get("url") && hash.get("key")) {
-    localStorage.setItem("entrance.config", JSON.stringify({url: hash.get("url").trim(), key: hash.get("key").trim()}));
+    localStorage.setItem("entrance.test.config", JSON.stringify({url: hash.get("url").trim(), key: hash.get("key").trim()}));
     history.replaceState(null, "", location.pathname + location.search);
   }
-  const saved = JSON.parse(localStorage.getItem("entrance.config") || "null");
+  const saved = JSON.parse(localStorage.getItem("entrance.test.config") || localStorage.getItem("entrance.config") || "null");
   const fromFile = window.ENTRANCE_CONFIG || null;
   const c = Object.assign({}, DEFAULTS, fromFile || {}, saved || {});
+  c.table = DEFAULTS.table; c.bucket = DEFAULTS.bucket;
+  if (c.url && c.key) localStorage.setItem("entrance.test.config", JSON.stringify(c));
   return c.url && c.key ? c : null;
 }
 function checkKey(key) {
@@ -240,6 +244,8 @@ async function photoBytes(photo) {
 }
 async function uploadOne(item) {
   const r = item.record;
+  r.status = "pending"; // 이전 전송 대기 건도 반드시 대기로 제출
+  if (!r.client_id && !item.noClientColumn) r.client_id = ReportShared.clientId();   // 요청 제한용 휴대폰 ID (이전 전송 대기 건에도 붙인다)
   if (item.photo && !r.photo_path) {
     const bytes = await photoBytes(item.photo);
     if (bytes === undefined) {
@@ -265,12 +271,24 @@ async function uploadOne(item) {
   }
   let res;
   try {
-    res = await fetch(`${base()}/rest/v1/${CONFIG.table}?on_conflict=id`, {
+    res = await fetch(`${base()}/rest/v1/${CONFIG.table}`, {
       method: "POST",
-      headers: headers({"Content-Type": "application/json", Prefer: "resolution=ignore-duplicates,return=minimal"}),
+      headers: headers({"Content-Type": "application/json", Prefer: "return=minimal"}),
       body: JSON.stringify(r)});
   } catch (e) { throw new Error(`기록 저장 중 연결 실패: ${e.message}`); }
-  if (!res.ok) throw new Error(`저장 실패 (HTTP ${res.status}) ${(await res.text()).slice(0, 160)}`);
+  if (!res.ok) {
+    const error = await res.json().catch(() => ({}));
+    // 서버에 client_id 열이 아직 없으면(새 SQL 적용 전) 그 열만 빼고 한 번 더 보낸다
+    if (res.status === 400 && error.code === "PGRST204" && /client_id/.test(String(error.message)) && r.client_id) {
+      item.noClientColumn = true; delete r.client_id; return uploadOne(item);
+    }
+    if (ReportShared.isLimit(error.message)) throw new Error(String(error.message));   // 하루 30건 등: 서버 문구 그대로
+    // 응답 유실 후 재전송: 같은 UUID가 이미 저장됐으면 성공으로 처리.
+    // 대기 기록은 조회 불가이므로 ON CONFLICT 대신 일반 INSERT의 고유키 충돌을 확인한다.
+    if (!(res.status === 409 && error.code === "23505" && String(error.message).includes("entrances_test_pkey"))) {
+      throw new Error(`저장 실패 (HTTP ${res.status}) ${String(error.message || "").slice(0,160)}`);
+    }
+  }
   await queueDel(r.id);
 }
 let flushing = false;
@@ -309,11 +327,11 @@ window.addEventListener("online", flush);
 async function loadDone() {
   if (!CONFIG) return;
   try {
-    const q = "select=id,building_id,building_name,entrance_name,pin_lat,pin_lon,stairs,ramp,threshold,door_type,photo_path,recorded_at,recorder&order=recorded_at.desc&limit=1000";
+    const q = "select=id,building_id,building_name,entrance_name,pin_lat,pin_lon,stairs,ramp,threshold,door_type,photo_path,recorded_at,status&status=eq.approved&order=recorded_at.desc&limit=1000";
     const res = await fetch(`${base()}/rest/v1/${CONFIG.table}?${q}`, {headers: headers()});
-    if (!res.ok) return;
+    if (!res.ok) { setStatus("제보 서버 연결을 확인하세요. 문제가 계속되면 관리자에게 알려주세요.", "err"); return; }
     doneLayer.clearLayers();
-    const rows = await res.json();
+    const rows = (await res.json()).filter(e => e.status === "approved");
     const before = JSON.stringify(knownNames);
     for (const e of rows.slice().reverse()) {
       const b = buildings.find(x => x.id === e.building_id);
@@ -328,11 +346,19 @@ async function loadDone() {
       const body = document.createElement("div");
       body.style.whiteSpace = "pre-line";
       body.textContent = `계단 ${LABEL[e.stairs]} · 경사로 ${LABEL[e.ramp]} · 문턱 ${LABEL[e.threshold]}\n` +
-        `${(DOORS.find(d => d[0] === e.door_type) || ["", "모름"])[1]} · ${(e.recorded_at || "").slice(0, 16).replace("T", " ")} ${e.recorder || ""}`;
+        `${(DOORS.find(d => d[0] === e.door_type) || ["", "모름"])[1]} · ${(e.recorded_at || "").slice(0, 16).replace("T", " ")}`;
       box.append(title, body);
+      if (e.status !== "approved") continue;
       if (e.photo_path) {
         const img = document.createElement("img");
-        img.src = `${base()}/storage/v1/object/public/${CONFIG.bucket}/${e.photo_path}`;
+        img.alt = "승인된 출입구 사진";
+        const photoUrl = `${base()}/storage/v1/object/authenticated/${CONFIG.bucket}/${e.photo_path.split('/').map(encodeURIComponent).join('/')}`;
+        fetch(photoUrl, {headers: headers()}).then(async res => {
+          if (!res.ok) throw new Error("사진 조회 실패");
+          const objectUrl = URL.createObjectURL(await res.blob());
+          img.onload = () => URL.revokeObjectURL(objectUrl);
+          img.src = objectUrl;
+        }).catch(() => { img.alt = "사진을 불러올 수 없습니다"; });
         img.style.cssText = "width:180px;border-radius:6px;margin-top:6px";
         box.append(img);
       }
@@ -364,7 +390,7 @@ function nav(nextLabel, canNext, onNext) {
     el("button", {type: "button", class: "primary", disabled: !canNext, on: {click: onNext || (() => go(state.step + 1))}}, nextLabel));
 }
 let statusBox = null;
-function setStatus(text, cls) { if (statusBox) { statusBox.textContent = text; statusBox.className = "status " + (cls || ""); } }
+function setStatus(text, cls) { if (statusBox) { statusBox.textContent = text; statusBox.className = "status " + (cls || ""); statusBox.hidden = !text; } }
 function go(step) { state.step = step; render(); }
 
 function selectBuilding(b) {
@@ -376,6 +402,7 @@ function selectBuilding(b) {
 
 function renderBuilding() {
   sheet.append(...header("건물 선택", "지도에서 건물을 누르거나 이름으로 찾으세요."));
+  statusBox = el("div", {class: "status"}); statusBox.hidden = true; sheet.append(statusBox);   // 방금 보낸 제보 결과를 여기 보여 준다
   const search = el("input", {type: "search", placeholder: "건물 이름 (예: 진리관 B)", autocomplete: "off"});
   const list = el("ul", {id: "results"});
   const fill = () => {
@@ -399,7 +426,7 @@ function renderBuilding() {
     nameBox.append(el("label", {class: "field"}, "지도에 이름이 없는 건물입니다. 건물 이름을 적어 주세요."), input);
   }
   const info = el("p", {class: "small"}, `연결: ${CONFIG.url.replace(/^https:\/\//, "")} · 키 ${CONFIG.key.slice(0, 15)}… `);
-  info.append(el("a", {href: "#", on: {click: ev => { ev.preventDefault(); if (confirm("연결 설정을 지우고 다시 입력할까요? (전송 대기 기록은 남습니다)")) { localStorage.removeItem("entrance.config"); CONFIG = null; render(); } }}}, "설정 바꾸기"));
+  info.append(el("a", {href: "#", on: {click: ev => { ev.preventDefault(); if (confirm("연결 설정을 지우고 다시 입력할까요? (전송 대기 기록은 남습니다)")) { localStorage.removeItem("entrance.test.config"); CONFIG = null; render(); } }}}, "설정 바꾸기"));
   sheet.append(search, list, chosen);
   if (nameBox) sheet.append(nameBox);
   sheet.append(nav("다음: 출입구 위치", !!state.building && !!state.building.name.trim()), info);
@@ -482,8 +509,8 @@ function renderSave() {
   field("출입구 이름", "entranceName", {type: "text", placeholder: "예: 정문, 지하 1층 문"});
   field("운영 시간", "hours", {type: "text", placeholder: "예: 평일 08:00–22:00, 주말 닫힘"});
   field("메모", "note", {placeholder: "예: 버튼은 오른쪽 기둥"}, "textarea");
-  const recorder = el("input", {type: "text", placeholder: "등록한 사람 (선택)", value: localStorage.getItem("entrance.recorder") || "",
-    on: {input: e => localStorage.setItem("entrance.recorder", e.target.value)}});
+  const recorder = el("input", {type: "text", placeholder: "등록한 사람 (선택)", value: localStorage.getItem("entrance.test.recorder") || "",
+    on: {input: e => localStorage.setItem("entrance.test.recorder", e.target.value)}});
   sheet.append(el("label", {class: "field"}, "등록한 사람 (선택)"), recorder);
   const unknowns = ["stairs", "ramp", "threshold"].filter(k => state[k] === "unknown").map(k => ({stairs: "계단", ramp: "경사로", threshold: "문턱"})[k]);
   if (state.stairs === "yes" && !(num(state.stairsCount, true) > 0)) unknowns.push("계단 단수");
@@ -493,13 +520,14 @@ function renderSave() {
     `${state.building.name} · 핀 ${state.gps ? "GPS ±" + Math.round(state.gps.accuracy) + "m에서 조정" : "직접 지정"} · 사진 ${state.photo ? "있음" : "없음"}` +
     (unknowns.length ? `\n미확인: ${unknowns.join(", ")} (경로 계산에는 확인 후 반영)` : ""));
   statusBox.style.whiteSpace = "pre-line";
-  sheet.append(statusBox, nav("저장", true, save));
+  const row = nav("검수 요청", ReportShared.consented(), save), send = row.querySelector("button.primary");
+  sheet.append(statusBox, ReportShared.consentBox(ok => { send.disabled = !ok; }), row);
 }
 
 function num(v, int) { if (v === "" || v == null) return null; const n = int ? parseInt(v, 10) : parseFloat(v); return Number.isFinite(n) && n >= 0 ? n : null; }
 let saving = false;
 async function save() {
-  if (saving) return;             // 두 번 눌러도 한 건만 저장
+  if (saving || !ReportShared.consented()) return;             // 두 번 눌러도 한 건만 저장, 동의 전에는 보내지 않음
   saving = true;
   const button = sheet.querySelector("button.primary");
   if (button) { button.disabled = true; button.textContent = "저장 중..."; }
@@ -510,7 +538,9 @@ async function saveOnce() {
   const record = {
     id: crypto.randomUUID ? crypto.randomUUID() : ([1e7] + -1e3 + -4e3 + -8e3 + -1e11).replace(/[018]/g, c => (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16)),
     recorded_at: new Date().toISOString(),
-    recorder: (localStorage.getItem("entrance.recorder") || "").trim() || null,
+    status: "pending",
+    client_id: ReportShared.clientId(),
+    recorder: (localStorage.getItem("entrance.test.recorder") || "").trim() || null,
     building_id: s.building.id, building_name: s.building.name.trim(), entrance_name: s.entranceName.trim() || null,
     pin_lat: s.pin.lat, pin_lon: s.pin.lon,
     gps_lat: s.gps ? s.gps.lat : null, gps_lon: s.gps ? s.gps.lon : null,
@@ -530,7 +560,9 @@ async function saveOnce() {
   for (const layer of [pinMarker, accuracyCircle, gpsMarker]) if (layer) map.removeLayer(layer);
   pinMarker = accuracyCircle = gpsMarker = null;
   render();
-  setStatus(left ? "휴대폰에 임시 저장됨. 위 '전송 대기'를 눌러 다시 올릴 수 있습니다." : "저장했습니다. 같은 건물의 다른 출입구를 이어서 등록할 수 있어요.", left ? "warn" : "ok");
+  sheet.scrollTop = 0;   // 결과 문구가 맨 위에 있다
+  setStatus(left ? (ReportShared.isLimit(lastUploadError) ? `${lastUploadError} 휴대폰에 저장해 두었으니 나중에 위 '전송 대기'를 누르면 올라갑니다.`
+                                                          : "휴대폰에 임시 저장됨. 위 '전송 대기'를 눌러 다시 올릴 수 있습니다.") : "제보를 접수했습니다. 검수 대기 중이며 승인 후 지도에 표시됩니다.", left ? "warn" : "ok");
 }
 
 function renderSetup(message) {
@@ -543,10 +575,10 @@ function renderSetup(message) {
   sheet.append(el("label", {class: "field"}, "프로젝트 주소"), url, el("label", {class: "field"}, "공개 키"), key, statusBox,
     el("div", {class: "row"}, el("button", {type: "button", class: "primary", on: {click: () => {
       const bad = checkKey(key.value.trim());
-      if (!/^https:\/\/.+/.test(url.value.trim()) || !key.value.trim() || bad) {
+      if (!/^https:\/\/.+|^http:\/\/(localhost|127\.0\.0\.1):[0-9]+$/.test(url.value.trim()) || !key.value.trim() || bad) {
         statusBox.style.display = "block"; statusBox.textContent = bad || "주소와 키를 확인하세요."; return;
       }
-      localStorage.setItem("entrance.config", JSON.stringify({url: url.value.trim(), key: key.value.trim()}));
+      localStorage.setItem("entrance.test.config", JSON.stringify({url: url.value.trim(), key: key.value.trim()}));
       CONFIG = loadConfig(); render(); flush(); loadDone();
     }}}, "저장")));
 }
@@ -556,12 +588,12 @@ function render() {
   statusBox = null;
   if (!CONFIG) return renderSetup();
   const bad = checkKey(CONFIG.key);
-  if (bad) { localStorage.removeItem("entrance.config"); CONFIG = null; return renderSetup(bad); }
+  if (bad) { localStorage.removeItem("entrance.test.config"); CONFIG = null; return renderSetup(bad); }
   if (pinMarker) state.step === 1 ? pinMarker.dragging.enable() : pinMarker.dragging.disable();
   [renderBuilding, renderPin, renderPhoto, renderState, renderSave][state.step]();
 }
 
-fetch("buildings.json").then(r => r.json()).then(d => { buildings = d.buildings; drawBuildings(); render(); loadDone(); })
+fetch("../entrance/buildings.json").then(r => r.json()).then(d => { buildings = d.buildings; drawBuildings(); render(); loadDone(); })
   .catch(() => { render(); setStatus("건물 목록을 불러오지 못했습니다. 이름을 직접 입력하세요.", "err"); });
 render();
 updateQueueBadge();

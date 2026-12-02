@@ -270,7 +270,7 @@ h1 { font-size:16px; margin:0 0 8px; }
         공사·노면 파손·턱·사고처럼 오래 가는 문제는 같은 화면의 '주의 구역'으로 알려 주세요. 검수 후 표시되며, 통행 불가는 경로에서 피하고 주의는 경로 안내에 경고로 보여 줍니다.</div>
       <div id="share" class="muted" style="margin-top:4px"></div>
       <h3>출입구</h3>
-      <div class="muted">출입구 정보가 틀렸거나 빠진 곳이 있으면 <a href="entrance/">출입구 등록 (팀용)</a>에서 남겨 주세요.</div>
+      <div class="muted">출입구 정보가 틀렸거나 빠진 곳이 있으면 <a href="entrance/">출입구 제보</a>에서 남겨 주세요.</div>
       <h3>길망 현장 확인</h3>
       <div class="muted"><a href="road-gap-review.html">통행 후보 지도 열기</a></div>
       <details>
@@ -303,7 +303,7 @@ h1 { font-size:16px; margin:0 0 8px; }
   </div>
   <div class="s-opts"><label class="chk"><input id="ok-only" type="checkbox"> 휠체어 접근 가능한 출입구만</label></div>
   <ul id="s-list"></ul>
-  <div class="s-foot">찾는 출입구가 없나요? <a href="entrance/">출입구 등록 (팀용)</a> · 막힘·공사·파손은 <a class="hz-link" href="hazard-test/">제보</a></div>
+  <div class="s-foot">찾는 출입구가 없나요? <a href="entrance/">출입구 제보</a> · 막힘·공사·파손은 <a class="hz-link" href="hazard-test/">제보</a></div>
 </div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/leaflet-rotate@0.2.8/dist/leaflet-rotate.js"></script>
@@ -574,9 +574,14 @@ async function refreshReports(redraw = true) {
     try {
       const since = new Date(Date.now() - 3 * 3600000).toISOString();
       const r = await fetch(`${CFG.url}/rest/v1/nav_reports?select=kind,cell,note,created_at,expires_at&created_at=gt.${since}&order=created_at.asc`, {headers:headers()});
-      if (!r.ok) throw new Error(`${r.status}`);
-      events = await r.json();
-      $("share").textContent = `막힘 신고는 다른 사용자와 공유됩니다 (${new Date().toLocaleTimeString("ko-KR", {hour:"2-digit", minute:"2-digit"})} 갱신)`;
+      if (r.status === 404 && HZ) {   // 예전 nav_reports 표가 없는 DB: 막힘은 제보 화면(hazards_test)으로만 받는다
+        events = loadLocal();
+        $("share").textContent = "제보 화면과 같은 DB에서 막힘·주의 구역을 불러옵니다.";
+      } else {
+        if (!r.ok) throw new Error(`${r.status}`);
+        events = await r.json();
+        $("share").textContent = `막힘 신고는 다른 사용자와 공유됩니다 (${new Date().toLocaleTimeString("ko-KR", {hour:"2-digit", minute:"2-digit"})} 갱신)`;
+      }
     } catch (err) { $("share").textContent = "공유 신고를 불러오지 못했습니다. 인터넷 연결을 확인하세요."; }
   } else {
     events = loadLocal();

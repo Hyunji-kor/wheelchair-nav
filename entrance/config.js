@@ -1,2 +1,2 @@
-// 공개 키만 사용합니다. 기존 설정 링크의 #url=...&key=...로도 연결할 수 있습니다.
-window.ENTRANCE_CONFIG = {url: "", key: "", table: "entrances", bucket: "entrance-photos"};
+// 공개 키입니다. 실제 권한은 Supabase RLS로 제한합니다.
+window.ENTRANCE_CONFIG = {"url": "https://vptvvtxqqocpaepziqmz.supabase.co", "key": "sb_publishable_eiirAKdmo9oSnEyOXHUDTQ_Elx5s1-w"};

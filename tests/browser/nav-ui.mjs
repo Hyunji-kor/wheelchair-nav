@@ -9,7 +9,7 @@ try {
   const errors = []; page.on('pageerror', e => errors.push(e.message));
   await page.route(/tile\.openstreetmap|supabase/, r => r.fulfill({status: 204}));
   await page.goto(url, {waitUntil: 'networkidle'});
-  assert.match(await page.locator('#v-home').innerText(), /어디로 갈까요/);
+  assert.equal(await page.locator('#sheet').isHidden(), true);   // 처음에는 아래 시트 없이 지도만
 
   // 횡단보도 그림이 켜져 있어도 지도에서 출입구를 누를 수 있다.
   const entrancePoint = await page.evaluate(() => {
@@ -49,6 +49,22 @@ try {
   assert.ok(parseInt(shortest) <= parseInt(rec), `최단 ${shortest} > 추천 ${rec}`);
   await page.click('#m-rec');
 
+  // 칸(격자)은 기본으로 숨기고, 경로를 편한 정도로 칠한다
+  assert.equal(await page.evaluate(() => map.hasLayer(cellLayer)), false);
+  assert.match(await page.locator('#result').innerText(), /편함 \d+m/);
+  assert.ok(await page.evaluate(() => routeLayer.getLayers().length > 3));
+  await page.click('#btn-layers'); await page.click('#l-slope');
+  assert.equal(await page.evaluate(() => map.hasLayer(cellLayer)), true);
+  await page.click('#l-off'); await page.click('#btn-layers');
+  assert.equal(await page.evaluate(() => map.hasLayer(cellLayer)), false);
+
+  // 아래 시트: 지도를 누르면 접히고, 손잡이를 누르면 다시 보통 → 펼침
+  await page.evaluate(() => map.fire('click', {latlng: map.getCenter()}));
+  assert.equal(await page.evaluate(() => sheetState()), 0);
+  await page.click('#sheet-handle'); assert.equal(await page.evaluate(() => sheetState()), 1);
+  await page.click('#sheet-handle'); assert.equal(await page.evaluate(() => sheetState()), 2);
+  await page.click('#sheet-handle'); assert.equal(await page.evaluate(() => sheetState()), 1);
+
   // 도착 칸을 다시 누르면 출입구 정보
   await page.click('#f-dest');
   const info = await page.locator('#entrance').innerText();
@@ -59,6 +75,25 @@ try {
   assert.match(await page.locator('#f-start').innerText(), /언더우드 기념도서관/);
   assert.match(await page.locator('#f-dest').innerText(), /송도학사 A/);
 
+
+  // 지도 회전: 돌아가 있으면 나침반 단추가 나오고, 누르면 북쪽이 위로
+  assert.equal(await page.locator('#btn-north').isHidden(), true);
+  await page.evaluate(() => map.setBearing(45));
+  assert.equal(await page.locator('#btn-north').isVisible(), true);
+  await page.click('#btn-north');
+  assert.equal(await page.evaluate(() => map.getBearing()), 0);
+  assert.equal(await page.locator('#btn-north').isHidden(), true);
+
+  // 시트 닫기(X): 경로를 지우고 지도만 남긴다
+  await page.click('#sheet-close');
+  assert.equal(await page.locator('#sheet').isHidden(), true);
+  assert.match(await page.locator('#f-dest').innerText(), /도착할 건물/);
+  assert.equal(await page.evaluate(() => route), null);
+  // 지도 점(출입구 정보)도 X로 닫힌다
+  await page.evaluate(() => showPlace(D.entrances.find(e => e.kind === 'entrance')));
+  assert.equal(await page.locator('#sheet').isVisible(), true);
+  await page.click('#sheet-close');
+  assert.equal(await page.locator('#sheet').isHidden(), true);
   // 지혜관 A–자유관 A에서 보행만 계단을 지나고, 벽과 막힘 신고는 두 경로에 공통으로 적용된다.
   await page.evaluate(() => {
     setStartEnt(D.entrances.find(e => e.target === 16480));
@@ -145,5 +180,5 @@ try {
   assert.equal(await page.evaluate(() => route), null);
 
   assert.deepEqual(errors, []);
-  console.log(`PASS: 검색으로 도착·출발, 추천 ${rec} / 최단 ${shortest}, 출입구 정보, 바꾸기, JS 오류 없음`);
+  console.log(`PASS: 검색으로 도착·출발, 추천 ${rec} / 최단 ${shortest}, 칸 숨김·경로 색, 지도 회전, 시트 접기·X 닫기, 출입구 정보, 바꾸기, JS 오류 없음`);
 } finally { await browser.close(); }

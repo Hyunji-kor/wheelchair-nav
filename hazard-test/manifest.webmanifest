@@ -1,1 +1,1 @@
-{"name":"주의 구역 제보 (시험)","short_name":"주의 구역","start_url":"./","display":"standalone","background_color":"#ffffff","theme_color":"#b45309","icons":[{"src":"../entrance/icon.svg","sizes":"any","type":"image/svg+xml"}]}
+{"name":"캠퍼스 제보 (시험)","short_name":"제보","start_url":"./","display":"standalone","background_color":"#ffffff","theme_color":"#b45309","icons":[{"src":"../entrance/icon.svg","sizes":"any","type":"image/svg+xml"}]}

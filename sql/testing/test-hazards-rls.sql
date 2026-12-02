@@ -140,5 +140,57 @@ do $$ begin
   exception when insufficient_privilege then null; end;
 end $$;
 reset role;
+-- 7) 막힘: 검수 없이 바로 표시(사진 포함). 60분 안쪽, 반경 5·10m만. '없어졌어요'가 더 많으면 바로 내림
+select set_config('request.jwt.claim.sub', '', true);
+set local role anon;
+insert into public.hazards_test(id, recorded_at, client_id, kind, severity, title, lat, lon, radius_m, starts_at, ends_at, photo_path, status)
+values ('66666666-6666-4666-8666-666666666666', now(), 'b0000000-0000-4000-8000-000000000001', 'block', 'blocked', '차량·물건',
+        37.3826, 126.6705, 10, now(), now() + interval '60 minutes',
+        to_char(now(), 'YYYY-MM-DD') || '/66666666-6666-4666-8666-666666666666.jpg', 'approved');
+insert into storage.objects(bucket_id, name)
+values ('hazard-photos-test', to_char(now(), 'YYYY-MM-DD') || '/66666666-6666-4666-8666-666666666666.jpg');
+do $$ declare r record; begin
+  if not exists (select 1 from public.active_hazards_test() where id = '66666666-6666-4666-8666-666666666666') then
+    raise exception 'Block not listed immediately'; end if;
+  if not exists (select 1 from storage.objects where name like '%/66666666-6666-4666-8666-666666666666.jpg') then
+    raise exception 'Block photo hidden'; end if;
+  begin  -- 오래 가는 막힘은 안 됨
+    insert into public.hazards_test(id, recorded_at, client_id, kind, severity, title, lat, lon, radius_m, ends_at, status)
+    values (gen_random_uuid(), now(), 'b0000000-0000-4000-8000-000000000001', 'block', 'blocked', '세 시간', 37.3826, 126.6705, 10, now() + interval '3 hours', 'approved');
+    raise exception 'Long block accepted';
+  exception when insufficient_privilege then null; end;
+  begin  -- 끝나는 시각 없는 막힘은 안 됨
+    insert into public.hazards_test(id, recorded_at, client_id, kind, severity, title, lat, lon, radius_m, status)
+    values (gen_random_uuid(), now(), 'b0000000-0000-4000-8000-000000000001', 'block', 'blocked', '끝없음', 37.3826, 126.6705, 10, 'approved');
+    raise exception 'Open-ended block accepted';
+  exception when insufficient_privilege then null; end;
+  begin  -- 넓은 막힘은 안 됨
+    insert into public.hazards_test(id, recorded_at, client_id, kind, severity, title, lat, lon, radius_m, ends_at, status)
+    values (gen_random_uuid(), now(), 'b0000000-0000-4000-8000-000000000001', 'block', 'blocked', '넓음', 37.3826, 126.6705, 30, now() + interval '60 minutes', 'approved');
+    raise exception 'Wide block accepted';
+  exception when insufficient_privilege then null; end;
+  begin  -- 주의 구역 종류로 바로 승인은 여전히 안 됨
+    insert into public.hazards_test(id, recorded_at, client_id, kind, severity, title, lat, lon, radius_m, ends_at, status)
+    values (gen_random_uuid(), now(), 'b0000000-0000-4000-8000-000000000001', 'construction', 'blocked', '공사 위장', 37.3826, 126.6705, 10, now() + interval '60 minutes', 'approved');
+    raise exception 'Non-block instant approval accepted';
+  exception when insufficient_privilege then null; end;
+  select * into r from public.vote_hazard_test('66666666-6666-4666-8666-666666666666', 'b0000000-0000-4000-8000-000000000002', 'still');
+  if r.status <> 'approved' then raise exception 'Block resolved by still vote: %', r; end if;
+  select * into r from public.vote_hazard_test('66666666-6666-4666-8666-666666666666', 'b0000000-0000-4000-8000-000000000003', 'gone');
+  if r.status <> 'approved' then raise exception 'Block resolved on tie: %', r; end if;
+  select * into r from public.vote_hazard_test('66666666-6666-4666-8666-666666666666', 'b0000000-0000-4000-8000-000000000004', 'gone');
+  if r.status <> 'resolved' then raise exception 'Block not resolved when gone > still: %', r; end if;
+  if exists (select 1 from public.active_hazards_test() where id = '66666666-6666-4666-8666-666666666666') then
+    raise exception 'Resolved block still listed'; end if;
+end $$;
+-- 아무도 반박하지 않으면 '없어졌어요' 한 표로 바로 내린다
+insert into public.hazards_test(id, recorded_at, client_id, kind, severity, title, lat, lon, radius_m, ends_at, status)
+values ('77777777-7777-4777-8777-777777777777', now(), 'b0000000-0000-4000-8000-000000000005', 'block', 'blocked', '행사·통제',
+        37.3826, 126.6705, 5, now() + interval '60 minutes', 'approved');
+do $$ declare r record; begin
+  select * into r from public.vote_hazard_test('77777777-7777-4777-8777-777777777777', 'b0000000-0000-4000-8000-000000000006', 'gone');
+  if r.status <> 'resolved' then raise exception 'Single gone vote did not resolve block: %', r; end if;
+end $$;
+reset role;
 rollback;
-\echo PASS: pending hidden, forged approval/outside campus/direct update blocked, private columns and votes hidden, client rate limit, reviewer-only approval, crowd resolve after 3 gone votes, reviewer restore, photo path/visibility
+\echo PASS: pending hidden, forged approval/outside campus/direct update blocked, private columns and votes hidden, client rate limit, reviewer-only approval, crowd resolve after 3 gone votes, reviewer restore, photo path/visibility, instant 60-min block with photo, long/open/wide/non-block instant denied, block resolve when gone > still

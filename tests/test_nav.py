@@ -198,7 +198,8 @@ def test_campus_footways_repair_gaps_and_preserve_crossings():
     nodes = {n["id"]: n for n in data["nodes"]}
     inferred = {i for i, n in nodes.items() if n["source"] == SOURCE}
     assert inferred and data["osm_footways"]["added_cells"] == len(inferred)
-    assert {17291, 17093, 16895, 16697, 16499, 16301, 16103, 15905, 15707} <= inferred
+    shuttle_path = (17291, 17093, 16895, 16697, 16499, 16301, 16103, 15905, 15707)
+    assert all(nodes[i]["osm_way"] == 479019939 and "slope" not in nodes[i] for i in shuttle_path)
     for i in inferred:
         node = nodes[i]
         assert "slope" not in node
@@ -215,6 +216,7 @@ def test_campus_footways_repair_gaps_and_preserve_crossings():
         if a in inferred or b in inferred:
             edge = LineString([outdoor.point(nodes[i]["center"]) for i in (a, b)])
             assert not edge.relate_pattern(carriageways, "T********")
+    assert all(b in adj[a] for a, b in zip(shuttle_path, shuttle_path[1:]))
     for start, end, max_m in ((17687, 15509, 60), (14297, 14301, 25), (11763, 11769, 35)):
         assert network_distances(start, adj, max_m).get(end, math.inf) < max_m
     for start, end, max_m in ((18315, 18318, 17), (10495, 10891, 12), (4221, 4222, 2), (904, 1101, 8)):

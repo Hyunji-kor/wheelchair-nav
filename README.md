@@ -13,7 +13,7 @@
 | 위치 | 내용 |
 |---|---|
 | `index.html`, `nav-data.js`, `nav-config.js`, `nav-turns.js` | 휴대폰 화면, 지도 데이터, 공유 설정, 회전 안내 (GitHub Pages로 그대로 열림) |
-| `hazard-test/` | 주의 구역(공사·파손·턱·사고) 크라우드소싱 제보 시험 화면. 설명은 [hazard-crowdsourcing.md](docs/hazard-crowdsourcing.md) |
+| `hazard-test/` | 제보 시험 화면: 막힘(사진 포함, 바로 공개, 60분)과 주의 구역(공사·파손·턱·사고, 검수 후 표시). 길찾기 '여기 막힘 신고'가 여기로 이어진다. 설명은 [hazard-crowdsourcing.md](docs/hazard-crowdsourcing.md) |
 | `entrances/` | 현장 등록 출입구 49건(출입구 48, 장소 1, 11/30 기준): 원본(`entrances_raw.json`), 지도용(`entrances.geojson`), 표(`entrances.csv`), 사진 사본(`photos/`) |
 | `data/` | 칸 데이터 입력: 경사 2초 창, 편안함, 재질 관측, 격자 설정, 건물 목록, OSM 길, 높이 기준 건물, 출입구 빈 구간 목록 |
 | `scripts/` | `export_entrances.py`(출입구 내려받기) → `build_slope_cells.py`(경사·오르막 방향) → `build_nav_data.py`(화면 데이터) |

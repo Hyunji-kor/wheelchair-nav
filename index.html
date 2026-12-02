@@ -45,6 +45,7 @@ svg.i { width:20px; height:20px; stroke:currentColor; fill:none; stroke-width:2;
 #fab { position:fixed; z-index:900; right:10px; display:flex; flex-direction:column; gap:8px; }
 .fab { width:44px; height:44px; border-radius:12px; border:0; background:#fff; box-shadow:var(--shadow); display:flex; align-items:center; justify-content:center; color:var(--ink); }
 .fab.on { color:var(--blue); }
+#north-icon { transition:transform .1s linear; }
 #layers { position:fixed; z-index:950; right:62px; background:#fff; border-radius:12px; box-shadow:var(--shadow); padding:10px; width:min(300px, calc(100vw - 80px)); }
 .seg { display:flex; background:var(--soft); border-radius:10px; padding:3px; gap:3px; }
 .seg button { flex:1; border:0; border-radius:8px; background:transparent; padding:7px 4px; font-size:14px; color:var(--muted); }
@@ -195,6 +196,8 @@ h1 { font-size:16px; margin:0 0 8px; }
     <svg class="i" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg></button>
   <button id="btn-locate" class="fab" type="button" aria-label="내 위치 보기">
     <svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
+  <button id="btn-north" class="fab" type="button" aria-label="북쪽을 위로" title="북쪽을 위로" hidden>
+    <svg id="north-icon" viewBox="0 0 24 24" width="26" height="26"><path d="M12 2.5l4.2 9.5h-8.4z" fill="#dc2626"/><path d="M12 21.5l-4.2-9.5h8.4z" fill="#94a3b8"/></svg></button>
 </div>
 <div id="layers" hidden>
   <div class="muted" style="font-size:12px;margin-bottom:6px">지도 칸 표시</div>
@@ -281,6 +284,7 @@ h1 { font-size:16px; margin:0 0 8px; }
   <div class="s-foot">찾는 출입구가 없나요? <a href="entrance/">출입구 등록 (팀용)</a> · 막힘·공사·파손은 <a class="hz-link" href="hazard-test/">제보</a></div>
 </div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet-rotate@0.2.8/dist/leaflet-rotate.js"></script>
 <script src="nav-data.js"></script>
 <script src="nav-config.js"></script>
 <script src="hazard-test/config.js"></script>
@@ -303,7 +307,9 @@ let live = null, startRequest = 0;
 let routePoints = [], remainingLine = null;
 
 // ---------- 지도 ----------
-const map = L.map("map", {zoomControl:false, attributionControl:false, zoomSnap:0.25, preferCanvas:true}).setView(D.nodes[0].center, 17);
+// 두 손가락으로 돌리면 지도가 회전한다(leaflet-rotate). 플러그인을 못 불러와도 북쪽 고정 지도로 동작한다.
+const map = L.map("map", {zoomControl:false, attributionControl:false, zoomSnap:0.25, preferCanvas:true,
+  rotate:true, touchRotate:true, shiftKeyRotate:true, rotateControl:false, bearing:0}).setView(D.nodes[0].center, 17);
 L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom:20, maxNativeZoom:19,
   attribution:"© OpenStreetMap"}).addTo(map);
 // 칸(격자)은 기본으로 숨긴다. 오른쪽 '지도 칸 표시'에서 경사·편안함·재질을 고르면 보인다.
@@ -1047,6 +1053,13 @@ $("btn-layers").onclick = () => { $("layers").hidden = !$("layers").hidden; $("b
 const LAYER_BTNS = [["l-off", "off"], ["l-slope", "slope"], ["l-comfort", "comfort"], ["l-surface", "surface"]];
 for (const [id, m] of LAYER_BTNS) $(id).onclick = () => { layerMode = m;
   for (const [k] of LAYER_BTNS) $(k).classList.toggle("on", k === id); drawCells(); };
+// 지도 회전: 돌아가 있으면 나침반 단추가 나오고, 누르면 북쪽이 다시 위로 온다
+function updateNorth() {
+  const b = map.getBearing ? map.getBearing() : 0, rotated = Math.abs(((b % 360) + 540) % 360 - 180) > 0.5;
+  $("btn-north").hidden = !rotated;
+  $("north-icon").style.transform = `rotate(${b}deg)`;
+}
+if (map.setBearing) { map.on("rotate", updateNorth); $("btn-north").onclick = () => { map.setBearing(0); updateNorth(); }; }
 $("btn-locate").onclick = () => {
   if (live?.fix) return map.setView([live.fix.lat, live.fix.lng], 18);
   if (me) return map.setView(me.getLatLng(), 18);

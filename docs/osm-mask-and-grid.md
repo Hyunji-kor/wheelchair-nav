@@ -10,7 +10,7 @@
 | [buildings.json](../data/buildings.json) | OSM 건물 ID, 건물명, 외곽 다각형 |
 | [planting_areas.json](../data/planting_areas.json) | OSM에서 별도 윤곽이 확인된 잔디와 식재 영역 |
 | [field_corrections.json](../data/field_corrections.json) | 추가 건물 영역, 건물 아래 지상 통로, 통로의 표시 폭, 현장 확인 계단 |
-| [osm_building_paths.json](../data/osm_building_paths.json) | 건물 사이에서 보완할 지상 보행로의 OSM way ID와 중심선 좌표 |
+| [osm_building_paths.json](../data/osm_building_paths.json) | 건물 사이에서 보완할 지상 보행로와 현장 확인으로 연 보행로(`note`에 확인 내용)의 OSM way ID와 중심선 좌표 |
 | [osm_highways.json](../data/osm_highways.json) | 일부 출입구 앞 빈 구간을 연결하는 OSM 도로 꼭짓점 |
 | [entrances.geojson](../entrances/entrances.geojson) | 현장 등록 출입구와 장소의 위치 |
 
@@ -59,7 +59,7 @@
 - **화면 폭 확장**은 통행 칸의 상하좌우 중 기존 칸이 없는 쪽에 한 칸씩 추가한다. 각 추가 칸에 건물·녹지 차집합을 적용하고, 계단과 겹치거나 원래 칸에서 추가 칸으로 가는 직선에 장애물이 있으면 표시에서 제외한다. 하늘색 확장 면은 `road_display_cells`에 저장하며, 경로 계산과 위치 연결은 `nodes`와 `edges`를 사용한다. 세 칸 폭은 화면 표시이며 실제 도로 폭은 현장 측정이 필요하다.
 - **편안함 보간**은 경로 연결이 끝난 뒤 실행한다. 미리 들어 있던 실측값과 재질 추정값은 유지하고, 값이 빈 칸만 길망 거리 30m 이내의 실측 2~4칸으로 채운다. 이웃이 부족하면 40m까지 탐색한다. 이 단계는 기존 칸의 속성만 채운다. [길망 IDW 구현](../navtools/comfort_idw.py)
 
-최종 결과는 [nav-data.js](../nav-data.js)에 저장되고 [index.html](../index.html)의 Leaflet 지도에서 읽는다. 현재 파일에는 통행망 노드 2,027개, 휠체어 연결 3,731개, 보행 전용 연결 12개, 하늘색 표시용 칸 2,244개가 들어 있다. 통행망 노드 수에는 경로에서 제외되는 계단 표시 칸도 포함된다.
+최종 결과는 [nav-data.js](../nav-data.js)에 저장되고 [index.html](../index.html)의 Leaflet 지도에서 읽는다. 현재 파일에는 통행망 노드 2,038개, 휠체어 연결 3,750개, 보행 전용 연결 12개, 하늘색 표시용 칸 2,256개가 들어 있다. 통행망 노드 수에는 경로에서 제외되는 계단 표시 칸도 포함된다.
 
 ## 5. 직선 거리 IDW와 길망 거리 IDW 비교
 

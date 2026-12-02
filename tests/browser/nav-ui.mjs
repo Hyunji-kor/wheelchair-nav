@@ -54,6 +54,14 @@ try {
   assert.match(await page.locator('#f-dest').innerText(), /송도학사 A/);
 
 
+  // 지도 회전: 돌아가 있으면 나침반 단추가 나오고, 누르면 북쪽이 위로
+  assert.equal(await page.locator('#btn-north').isHidden(), true);
+  await page.evaluate(() => map.setBearing(45));
+  assert.equal(await page.locator('#btn-north').isVisible(), true);
+  await page.click('#btn-north');
+  assert.equal(await page.evaluate(() => map.getBearing()), 0);
+  assert.equal(await page.locator('#btn-north').isHidden(), true);
+
   // 시트 닫기(X): 경로를 지우고 지도만 남긴다
   await page.click('#sheet-close');
   assert.equal(await page.locator('#sheet').isHidden(), true);
@@ -66,5 +74,5 @@ try {
   assert.equal(await page.locator('#sheet').isHidden(), true);
 
   assert.deepEqual(errors, []);
-  console.log(`PASS: 검색으로 도착·출발, 추천 ${rec} / 최단 ${shortest}, 칸 숨김·경로 색, 시트 접기·X 닫기, 출입구 정보, 바꾸기, JS 오류 없음`);
+  console.log(`PASS: 검색으로 도착·출발, 추천 ${rec} / 최단 ${shortest}, 칸 숨김·경로 색, 지도 회전, 시트 접기·X 닫기, 출입구 정보, 바꾸기, JS 오류 없음`);
 } finally { await browser.close(); }

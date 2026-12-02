@@ -63,6 +63,8 @@ svg.i { width:20px; height:20px; stroke:currentColor; fill:none; stroke-width:2;
 #sheet.mini .tabs { display:none; }
 #sheet.mini .body { overflow:hidden; }
 #sheet.dragging { transition:none; }
+#sheet { -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }   /* 끌 때 글자가 선택되지 않게 */
+#sheet-close { position:absolute; top:4px; right:6px; z-index:2; }
 .handle { display:flex; justify-content:center; padding:8px 0 4px; cursor:pointer; flex:none; touch-action:none; }
 .ease { display:flex; height:8px; border-radius:4px; overflow:hidden; margin:10px 0 4px; background:var(--soft); }
 .ease i { display:block; height:100%; }
@@ -203,22 +205,13 @@ h1 { font-size:16px; margin:0 0 8px; }
 
 <section id="sheet" aria-label="경로와 출입구 정보">
   <div class="handle" id="sheet-handle" role="button" aria-label="펼치기·접기"><span></span></div>
+  <button id="sheet-close" class="icon" type="button" aria-label="닫기"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <div class="tabs" id="tabs" hidden>
     <button id="t-route" class="on" type="button">경로</button>
     <button id="t-ent" type="button">출입구 정보</button>
   </div>
   <div class="body">
-    <div id="v-home" class="view">
-      <div class="muted" style="margin-bottom:6px"><b style="color:var(--ink)">캠퍼스 휠체어 길찾기</b> · 3차 보완본 · 11/19~12/01 주행, 11/30 현장 확인</div>
-      <h2>어디로 갈까요?</h2>
-      <div class="muted">위의 도착 칸을 눌러 건물이나 출입구를 검색하세요. 지도의 점을 눌러도 됩니다.</div>
-      <div class="legend" style="margin-top:10px">
-        <span><i style="background:#15803d;border-radius:50%"></i>휠체어 접근 가능</span>
-        <span><i style="background:#d97706;border-radius:50%"></i>접근 불편</span>
-        <span><i style="background:#9f1239;border-radius:50%"></i>도움 필요</span>
-        <span><i style="background:#6d28d9;border-radius:50%"></i>장소</span>
-      </div>
-    </div>
+    <div id="v-home" class="view"></div>
     <div id="v-route" class="view" hidden>
       <div id="result"></div>
   <section id="navigation" aria-label="실시간 길안내">
@@ -361,7 +354,9 @@ const EASE = [["easy", "#16a34a", "편함"], ["mid", "#f59e0b", "보통"], ["har
 const easeLegend = () => `<div class="ease-legend">${EASE.map(([, c, t]) => `<span><b style="background:${c}"></b>${t}</span>`).join("")}</div>`;
 function legend() {
   if (layerMode === "off") {
-    $("legend").innerHTML = `<div>칸은 숨겨져 있습니다. 경로는 휠체어로 가기 편한 정도에 따라 색으로 표시합니다.</div>${easeLegend()}`
+    $("legend").innerHTML = `<div>출입구 점</div><div class="ease-legend">${[["#15803d", "휠체어 접근 가능"], ["#d97706", "접근 불편"], ["#9f1239", "도움 필요"], ["#6d28d9", "장소"]]
+        .map(([c, t]) => `<span><i style="background:${c};border-radius:50%;width:10px;height:10px"></i>${t}</span>`).join("")}</div>`
+      + `<div style="margin-top:6px">경로 색 (칸은 숨김)</div>${easeLegend()}`
       + `<div>편함 = 거의 평평하고 덜 흔들림, 힘듦 = 경사 약 5% 이상이거나 많이 흔들림. 경사·편안함·재질을 고르면 칸이 보입니다.</div>`;
     return;
   }
@@ -795,16 +790,18 @@ function layoutTop() {
 function showView(v) {
   if (v !== "settings") lastView = v;
   view = v;
+  // 처음 화면(도착 전)에는 아래 시트를 띄우지 않는다. 설정에는 자체 닫기가 있다.
+  $("sheet").hidden = v === "home"; $("sheet-close").hidden = v === "settings";
   for (const k of ["home", "route", "ent", "settings"]) $("v-" + k).hidden = k !== v;
   $("tabs").hidden = !(dest && dest.kind !== "point" && (v === "route" || v === "ent"));
   $("t-route").classList.toggle("on", v === "route"); $("t-ent").classList.toggle("on", v === "ent");
   setSheet(v === "ent" || v === "settings" ? 2 : 1);
   $("btn-settings").classList.toggle("on", v === "settings");
 }
-function fitTo(latlngs) {
+function fitTo(latlngs, animate = true) {
   const b = L.latLngBounds(latlngs), top = $("topcard").getBoundingClientRect().bottom;
-  if (isWide()) map.fitBounds(b, {paddingTopLeft:[420, 24], paddingBottomRight:[72, 24], maxZoom:18});
-  else map.fitBounds(b, {paddingTopLeft:[24, top + 16], paddingBottomRight:[64, $("sheet").getBoundingClientRect().height + 16], maxZoom:18});
+  if (isWide()) map.fitBounds(b, {paddingTopLeft:[420, 24], paddingBottomRight:[72, 24], maxZoom:18, animate});
+  else map.fitBounds(b, {paddingTopLeft:[24, top + 16], paddingBottomRight:[64, $("sheet").getBoundingClientRect().height + 16], maxZoom:18, animate});
 }
 function entLabel(e) { return e.kind === "point" ? e.name : `${e.building || ""} · ${e.name || (e.kind === "place" ? "장소" : "출입구")}`; }
 function entColor(e) { return e.kind === "place" ? "#6d28d9" : e.assist ? "#9f1239" : e.recommended ? "#15803d" : "#d97706"; }
@@ -925,7 +922,9 @@ function chooseDest(e) {
 }
 
 // 출입구 정보 (도착 칸을 누르거나 지도 점을 눌렀을 때)
+let entShown = null;   // 출입구 정보 탭에 보이는 출입구 id
 function renderEntrance(e) {
+  entShown = e.id;
   const isDest = !!dest && dest.id === e.id;
   const others = D.entrances.filter(x => x.building === e.building && x.id !== e.id && x.kind === "entrance")
     .sort((x, y) => (usable(y) ? 1 : 0) - (usable(x) ? 1 : 0));
@@ -982,7 +981,13 @@ for (const [id, m] of [["m-rec", "rec"], ["m-short", "short"]]) $(id).onclick = 
   $("m-rec").classList.toggle("on", m === "rec"); $("m-short").classList.toggle("on", m === "short");
   if (dest && start && view !== "route") showView("route"); plan(); };
 $("btn-settings").onclick = () => showView(view === "settings" ? lastView : "settings");
-$("settings-close").onclick = () => showView(lastView);
+$("settings-close").onclick = () => showView(lastView === "settings" ? "home" : lastView);
+// 시트 닫기(X): 도착이 아닌 곳의 정보면 이전 화면으로, 경로나 도착 정보면 도착을 지우고 지도만 남긴다
+$("sheet-close").onclick = () => {
+  if (view === "ent" && !(dest && dest.id === entShown)) { showView(dest ? "route" : "home"); return; }
+  if (live) stopNavigation();
+  dest = null; route = null; destLayer.clearLayers(); renderFields(); plan(); showView("home");
+};
 $("lim-up").onchange = $("lim-down").onchange = () => plan();
 
 // 시트
@@ -1246,7 +1251,7 @@ $("btn-report").onclick = async () => {
 drawCells(); drawEntrances(); renderFields(); showView("home"); layoutTop();
 const resumed = restoreResume();
 refreshReports();
-if (!resumed) fitTo(D.nodes.map(n => n.center));
+if (!resumed) fitTo(D.entrances.map(e => [e.lat, e.lon]), false);   // 칸은 숨기므로 출입구 점이 화면에 차도록
 setInterval(refreshReports, REFRESH_S * 1000);
 </script>
 </body>

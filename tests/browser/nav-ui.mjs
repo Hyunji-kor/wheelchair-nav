@@ -9,7 +9,7 @@ try {
   const errors = []; page.on('pageerror', e => errors.push(e.message));
   await page.route(/tile\.openstreetmap|supabase/, r => r.fulfill({status: 204}));
   await page.goto(url, {waitUntil: 'networkidle'});
-  assert.match(await page.locator('#v-home').innerText(), /어디로 갈까요/);
+  assert.equal(await page.locator('#sheet').isHidden(), true);   // 처음에는 아래 시트 없이 지도만
 
   // 도착: 위 도착 칸 → 검색 → 출입구
   await page.click('#f-dest'); await page.fill('#dest-search', '도서관');
@@ -53,6 +53,18 @@ try {
   assert.match(await page.locator('#f-start').innerText(), /언더우드 기념도서관/);
   assert.match(await page.locator('#f-dest').innerText(), /송도학사 A/);
 
+
+  // 시트 닫기(X): 경로를 지우고 지도만 남긴다
+  await page.click('#sheet-close');
+  assert.equal(await page.locator('#sheet').isHidden(), true);
+  assert.match(await page.locator('#f-dest').innerText(), /도착할 건물/);
+  assert.equal(await page.evaluate(() => route), null);
+  // 지도 점(출입구 정보)도 X로 닫힌다
+  await page.evaluate(() => showPlace(D.entrances.find(e => e.kind === 'entrance')));
+  assert.equal(await page.locator('#sheet').isVisible(), true);
+  await page.click('#sheet-close');
+  assert.equal(await page.locator('#sheet').isHidden(), true);
+
   assert.deepEqual(errors, []);
-  console.log(`PASS: 검색으로 도착·출발, 추천 ${rec} / 최단 ${shortest}, 칸 숨김·경로 색, 시트 접기, 출입구 정보, 바꾸기, JS 오류 없음`);
+  console.log(`PASS: 검색으로 도착·출발, 추천 ${rec} / 최단 ${shortest}, 칸 숨김·경로 색, 시트 접기·X 닫기, 출입구 정보, 바꾸기, JS 오류 없음`);
 } finally { await browser.close(); }

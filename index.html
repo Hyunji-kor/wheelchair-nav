@@ -485,7 +485,7 @@ function comfortColor(c) { return COMFORT_LEVELS.find(([upper]) => c != null && 
 const routeComfortColor = c => c == null ? "#778396" : comfortColor(c);
 function cellColor(n) { return layerMode === "slope" ? slopeColor(n.slope) : layerMode === "comfort" ? comfortColor(n.comfort)
   : (SURF_COLOR[n.surface] || "#c7ccd3"); }
-const EASE = [["easy", "#16a34a", "편함"], ["mid", "#f59e0b", "보통"], ["hard", "#dc2626", "힘듦"], ["unk", "#94a3b8", "경사 미측정"]];
+const EASE = [["easy", "#16a34a", "편함"], ["mid", "#f59e0b", "보통"], ["hard", "#dc2626", "힘듦"]];
 const comfortLegendItems = missing => [...COMFORT_LEVELS.map(([upper, color], i) =>
   [color, i === 0 ? `${upper.toFixed(3)} 미만` : !Number.isFinite(upper) ? `${COMFORT_RED.toFixed(3)} 이상 · 실측 기준 상위 약 20%`
     : `${COMFORT_LEVELS[i - 1][0].toFixed(3)} 이상 ~ ${upper.toFixed(3)} 미만`]), [missing, "값 없음"]];
@@ -499,7 +499,7 @@ function legend() {
       + `<div>${comfortLegendText}</div><div>↑/↓는 진행 방향 경사 5% 이상을 표시합니다.</div>`;
     return;
   }
-  const items = layerMode === "slope" ? [["#e8f3ef", "0~2%"], ["#fde3a7", "2~4%"], ["#fbb169", "4~6%"], ["#f07f3c", "6~8.3%"], ["#c2410c", "8.3% 이상"], ["#c7ccd3", "미측정"]]
+  const items = layerMode === "slope" ? [["#e8f3ef", "0~2%"], ["#fde3a7", "2~4%"], ["#fbb169", "4~6%"], ["#f07f3c", "6~8.3%"], ["#c2410c", "8.3% 이상"]]
     : layerMode === "comfort" ? comfortLegendItems("#c7ccd3")
     : Object.entries(SURF_COLOR).filter(([k]) => D.nodes.some(n => n.surface === k)).map(([k, c]) => [c, D.surface_ko[k] || k]).concat([["#c7ccd3", "재질 없음"]]);
   const reference = D.comfort_reference;
@@ -510,14 +510,14 @@ function legend() {
     + `<span><i style="background:#b2d4f0"></i>양옆 한 칸 확장 표시</span>`
     + `<span><i style="background:#b91c1c"></i>계단 · 보행 가능 · 휠체어 통행 불가</span>`
     + `<span><i style="background:#fff;border:1.5px dashed #475569"></i>주행 기록 없이 채운 칸 (기숙사 = 보도블록)</span>`
-    + `<span><i style="background:#d7ebf7;border:1.5px dashed #28658a"></i>OSM 건물 사이 보행로 (경사 미측정)</span>`
+    + `<span><i style="background:#d7ebf7;border:1.5px dashed #28658a"></i>OSM 건물 사이 보행로</span>`
     + `<span><i style="background:#fff;border:2px dashed #9f1239"></i>도움 필요 구간 (보도 없음)</span>`
     + `<span><i style="background:#9f1239;border-radius:50%"></i>도움 필요 출입구</span>`;
 }
 const COMPASS = ["동", "북동", "북", "북서", "서", "남서", "남", "남동"];
 function cellInfo(n) {
-  const s = n.slope == null ? "경사 미측정" : `경사 ${n.slope.toFixed(1)}% (가파른 부분 ${n.slope_p90.toFixed(1)}%, 창 ${n.slope_n}개)`;
-  const d = n.up ? `오르막 방향: ${COMPASS[Math.round(((Math.atan2(n.up[1], n.up[0]) * 180 / Math.PI) + 360) % 360 / 45) % 8]}쪽 (${n.dir_src})` : "";
+  const s = n.slope == null ? "" : `<br>경사 ${n.slope.toFixed(1)}% (가파른 부분 ${n.slope_p90.toFixed(1)}%, 창 ${n.slope_n}개)`;
+  const d = n.slope != null && n.up ? `<br>오르막 방향: ${COMPASS[Math.round(((Math.atan2(n.up[1], n.up[0]) * 180 / Math.PI) + 360) % 360 / 45) % 8]}쪽 (${n.dir_src})` : "";
   const comfortSource = n.comfort_radius_m ? `${n.comfort_from} · ${n.comfort_radius_m}m 반경` : n.comfort_from;
   const c = n.comfort == null ? "흔들림 지수 없음" : `흔들림 지수 ${n.comfort.toFixed(3)} (${comfortSource})${n.comfort >= COMFORT_RED ? " · 실측 기준 상위 약 20%" : ""}`;
   const sensor = n.comfort_from === "측정" ? [
@@ -525,7 +525,7 @@ function cellInfo(n) {
     n.shocks_per_10m == null ? "" : `충격 ${n.shocks_per_10m.toFixed(2)} 회/10m`
   ].filter(Boolean).join(" · ") : "";
   const m = n.surface ? `${D.surface_ko[n.surface] || n.surface}${n.surface_share ? " " + Math.round(n.surface_share * 100) + "%" : ""}` : "재질 없음";
-  return `칸 ${n.id} (기존 칸 ${n.parent})${n.source !== "주행" ? ` · ${n.source}` : ""}<br>${m}<br>${s}${d ? "<br>" + d : ""}<br>${c}`
+  return `칸 ${n.id} (기존 칸 ${n.parent})${n.source !== "주행" ? ` · ${n.source}` : ""}<br>${m}${s}${d}<br>${c}`
     + (sensor ? `<br>${sensor} (2초 측정 창 ${n.comfort_n}개의 중앙값)` : "")
     + (n.wheelchair_blocked_reason ? `<br><b>${esc(n.wheelchair_blocked_reason)}</b>` : "")
     + (n.assist ? `<br><b style="color:#9f1239">도움 필요 구간: 보도가 없어 차도를 지나야 함</b>` : "");
@@ -826,26 +826,25 @@ function nearestNode(latlng, profile = mode) {
   }
   return best;
 }
-// 거리 막대: 칸 절반마다 휠체어 부담(경로 비용의 거리당 배수)으로 편함·보통·힘듦을 나눈다.
+// 거리 막대는 경사가 기록된 칸 절반을 휠체어 부담에 따라 편함·보통·힘듦으로 나눈다.
 // 배수 = 1 + 3(오르막/8.33)² + 2(내리막/8.33)² + (옆 기울기/8.33)² + 0.5(편안함−1). 1.35 미만 편함(오르막 약 3% 미만), 2.2 이상 힘듦(오르막 약 5% 이상).
 function burden(x, n) {
-  if (!x.measured) return null;
   const gu = Math.max(x.g, 0), gd = Math.max(-x.g, 0);
   return 1 + W_UP * (gu / RAMP) ** 2 + W_DOWN * (gd / RAMP) ** 2 + W_CROSS * (x.cross / RAMP) ** 2 + W_COMFORT * ((n.comfort ?? 1) - 1);
 }
-const easeClass = b => b == null ? "unk" : b < 1.35 ? "easy" : b < 2.2 ? "mid" : "hard";
+const easeClass = b => b < 1.35 ? "easy" : b < 2.2 ? "mid" : "hard";
 function routeEase(path) {
-  const len = {easy:0, mid:0, hard:0, unk:0};
+  const len = {easy:0, mid:0, hard:0};
   for (let i = 1; i < path.length; i++) {
     const a = nodes.get(path[i - 1]), b = nodes.get(path[i]), h = halves(a, b);
     const half = meters(a.center, b.center) / 2;
-    len[easeClass(burden(h[0], a))] += half;
-    len[easeClass(burden(h[1], b))] += half;
+    if (h[0].measured) len[easeClass(burden(h[0], a))] += half;
+    if (h[1].measured) len[easeClass(burden(h[1], b))] += half;
   }
   return len;
 }
 function summarize(path) {
-  let dist = 0, steep = 0, maxUp = 0, maxDown = 0, upLen = 0, downLen = 0, unk = 0, noDir = 0, filled = 0, assist = 0, comfortSum = 0, comfortLen = 0, walkingOnly = false;
+  let dist = 0, steep = 0, maxUp = 0, maxDown = 0, upLen = 0, downLen = 0, noDir = 0, filled = 0, assist = 0, comfortSum = 0, comfortLen = 0, walkingOnly = false;
   const bySurf = {};
   for (let i = 1; i < path.length; i++) {
     const a = nodes.get(path[i - 1]), b = nodes.get(path[i]), d = meters(a.center, b.center), e = edgeGrade(a, b); dist += d;
@@ -860,8 +859,7 @@ function summarize(path) {
       if (!e.known) noDir++;
     }
   }
-  for (const id of path) if (nodes.get(id).slope == null) unk++;
-  return {dist, steep, maxUp, maxDown, upLen, downLen, unk, noDir, filled, assist, walkingOnly, comfort:comfortLen ? comfortSum / comfortLen : null, bySurf};
+  return {dist, steep, maxUp, maxDown, upLen, downLen, noDir, filled, assist, walkingOnly, comfort:comfortLen ? comfortSum / comfortLen : null, bySurf};
 }
 
 function midpoint(a, b) { return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; }
@@ -1035,7 +1033,7 @@ function plan() {
   const total = s.dist + lastLeg(dest, profile);
   const cautions = cautionsOn(path);
   const ease = routeEase(path);
-  const easeSum = Object.values(ease).reduce((x, y) => x + y, 0) || 1;
+  const easeSum = Object.values(ease).reduce((x, y) => x + y, 0);
   const idwCells = path.filter(id => nodes.get(id).comfort_radius_m != null).length;
   const surfaces = Object.entries(s.bySurf).sort((a, b) => b[1] - a[1]);
   const known = surfaces.reduce((total, [, distance]) => total + distance, 0);
@@ -1055,8 +1053,8 @@ function plan() {
   $("result").innerHTML = `<div class="sum"><span class="big">${Math.round(total)}m</span><span class="time">약 ${Math.max(1, Math.round(total / SPEED / 60))}분</span>
       <span class="pill rec">${approachOnly ? "휠체어 · 출입구 앞까지" : profile === "rec" ? "휠체어 추천" : "보행 최단"}</span></div>
     <div class="muted">${esc(start.label)} → ${esc(entLabel(dest))}${requestedBuilding && !approachOnly ? " · 가까운 출입구" : ""}</div>
-    <div class="ease" aria-hidden="true">${EASE.map(([k, c]) => ease[k] ? `<i style="width:${(ease[k] / easeSum * 100).toFixed(1)}%;background:${c}"></i>` : "").join("")}</div>
-    <div class="ease-legend">${EASE.filter(([k]) => ease[k] >= 1).map(([k, c, t]) => `<span><b style="background:${c}"></b>${t} ${Math.round(ease[k])}m</span>`).join("")}</div>
+    ${easeSum > 0 ? `<div class="ease" aria-hidden="true">${EASE.map(([k, c]) => ease[k] ? `<i style="width:${(ease[k] / easeSum * 100).toFixed(1)}%;background:${c}"></i>` : "").join("")}</div>
+    <div class="ease-legend">${EASE.filter(([k]) => ease[k] >= 1).map(([k, c, t]) => `<span><b style="background:${c}"></b>${t} ${Math.round(ease[k])}m</span>`).join("")}</div>` : ""}
     <div class="stats"><div class="stat"><b>${s.maxUp.toFixed(1)}%</b><span>오르막 최대</span></div>
       <div class="stat"><b>${s.maxDown.toFixed(1)}%</b><span>내리막 최대</span></div>
       <div class="stat"><b>${s.steep}칸</b><span>경사 5% 넘음</span></div></div>
@@ -1069,8 +1067,7 @@ function plan() {
     ${walkingOnly ? `<div class="warnline">계단 등 보행 전용 구간이 있습니다. 휠체어는 통행할 수 없습니다.</div>` : ""}
     ${cautions.length ? `<div class="warnline">주의 구역 ${cautions.length}곳을 지납니다: ${cautions.map(h => `<a href="#" data-h="${esc(h.id)}">${esc(h.title)}</a>`).join(", ")}</div>` : ""}
     ${s.assist >= 1 || dest.assist ? `<div class="assistline">도움 필요 구간 ${Math.round(s.assist)}m: 보도가 없어 차도를 지나야 해요. 혼자 가기 어려우면 도움을 요청하세요.</div>` : ""}
-    ${s.unk ? `<div class="warnline">경사 미측정 칸 ${s.unk}개${profile === "rec" ? " (5.2% 오르막으로 가정)" : ""}</div>` : ""}
-    ${s.filled >= 5 ? `<div class="warnline">지도 자료로 채운 구간 ${Math.round(s.filled)}m (경사 미측정)</div>` : ""}
+    ${s.filled >= 5 ? `<div class="warnline">지도 자료로 채운 구간 ${Math.round(s.filled)}m</div>` : ""}
     ${start.gap > 25 ? `<div class="warnline">출발지에서 가장 가까운 주행 칸까지 ${Math.round(start.gap)}m (확인 안 된 구간)</div>` : ""}
     ${stopsOutdoors && !approachOnly ? `<div class="warnline">장애물을 피하기 위해 바깥쪽 길까지만 안내합니다.</div>` : ""}
     ${!stopsOutdoors && dest.target_m > 15 ? `<div class="warnline">마지막 칸에서 출입구까지 ${Math.round(dest.target_m)}m는 주행 기록이 없는 구간</div>` : ""}
